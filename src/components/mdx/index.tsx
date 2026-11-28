@@ -161,6 +161,11 @@ export const mdxComponents = {
   blockquote: (props: ComponentProps<"blockquote">) => (
     <blockquote {...props} className="my-6 border-l-2 border-line pl-4 text-muted" />
   ),
+  // Warna teks Tier 3: <font color="#hex"> datang sebagai atribut string dari
+  // MDX (bukan ekspresi JS) lalu diterapkan lewat inline style React.
+  font: ({ color, children }: { color?: string; children?: ReactNode }) => (
+    <span style={{ color }}>{children}</span>
+  ),
   hr: (props: ComponentProps<"hr">) => <hr {...props} className="my-8 border-line" />,
   table: Table,
   th: (props: ComponentProps<"th">) => (

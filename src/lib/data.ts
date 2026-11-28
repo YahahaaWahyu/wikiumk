@@ -358,6 +358,16 @@ Tiga baris kosong di atas paragraf ini.
 Baris dengan trailing spaces di belakang.  
 Baris kedua setelah dua spasi.
 
+## Elemen Tier 3
+
+Format lanjutan: <u>teks bawah</u>, <mark>sorot</mark>, pangkat x<sup>2</sup>, indeks x<sub>2</sub>, <font color="#d32f2f">teks merah</font>, dan <font color="#1565c0">teks biru</font>.
+
+<div align="center">Paragraf rata tengah.</div>
+
+<div align="right">Paragraf rata kanan.</div>
+
+Emoji sebagai teks biasa: 🎓 📚 ✅ ⭐.
+
 ## Penutup
 
 Halaman ini selesai. Semua fitur di atas harus tampil tanpa error di console.
