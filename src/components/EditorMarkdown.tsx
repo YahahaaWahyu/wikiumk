@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { flushSync } from "react-dom";
+import { flushSync, createPortal } from "react-dom";
 import { MDXRemote, type MDXRemoteSerializeResult } from "next-mdx-remote";
 import { serializePreview } from "@/lib/serialize-preview";
 import { mdxComponents } from "@/components/mdx";
@@ -17,8 +17,16 @@ import {
   AlignRight,
   Asterisk,
   Bold,
+  ChevronDown,
   Code,
   Ellipsis,
+  Heading,
+  Heading1,
+  Heading2,
+  Heading3,
+  Heading4,
+  Heading5,
+  Heading6,
   Highlighter,
   Image as ImageIcon,
   Italic,
@@ -46,8 +54,6 @@ import "katex/dist/katex.min.css";
 
 const toolbarButton =
   "flex h-7 min-w-8 shrink-0 items-center justify-center rounded-md border border-line bg-paper px-1.5 text-[13px] hover:bg-chrome";
-const toolbarSelect =
-  "h-7 shrink-0 rounded-md border border-line bg-paper px-1.5 text-[13px]";
 // Baris tombol utama; discroll ke kanan bila tidak muat di layar sempit,
 // scrollbar disembunyikan supaya toolbar tetap satu baris.
 const toolbarRow =
@@ -63,6 +69,7 @@ const daftarWarna = [
   { label: "Oranye", hex: "#e65100" },
   { label: "Abu", hex: "#616161" },
 ];
+const headingIkon = [Heading1, Heading2, Heading3, Heading4, Heading5, Heading6];
 type AlatMenu = {
   label: string;
   Ikon: LucideIcon;
@@ -139,7 +146,7 @@ function ToolButton({
   );
 }
 
-/** Baris menu "..." — ikon + label; menutup menu setelah aksi dijalankan. */
+/** Baris menu — ikon + label; penutupan menu diurus pemanggil. */
 function MenuRow({
   label,
   Ikon,
@@ -179,8 +186,15 @@ export default function EditorMarkdown({
   const [tab, setTab] = useState<"tulis" | "pratinjau">("tulis");
   const [preview, setPreview] = useState<PreviewState>({ status: "loading" });
   const [menuAlat, setMenuAlat] = useState(false);
+  const [menuHeading, setMenuHeading] = useState(false);
+  const [posHeading, setPosHeading] = useState<{
+    left: number;
+    top: number;
+    naik: boolean;
+  }>({ left: 0, top: 0, naik: false });
   const [cari, setCari] = useState("");
   const taRef = useRef<HTMLTextAreaElement>(null);
+  const headingRef = useRef<HTMLDivElement>(null);
   const kosong = !value.trim();
 
   // Preview di-refresh di belakang layar saat mengetik (debounce 500ms) supaya
@@ -211,14 +225,18 @@ export default function EditorMarkdown({
     };
   }, [value, kosong]);
 
-  // Tutup menu "..." saat klik di luar atau menekan Escape.
+  // Tutup menu "..." dan dropdown heading saat klik di luar atau Escape.
   useEffect(() => {
-    if (!menuAlat) return;
+    if (!menuAlat && !menuHeading) return;
     const onDown = (e: MouseEvent) => {
-      if (!(e.target as HTMLElement).closest("[data-alat-lain]")) setMenuAlat(false);
+      const el = e.target as HTMLElement;
+      if (menuAlat && !el.closest("[data-alat-lain]")) setMenuAlat(false);
+      if (menuHeading && !el.closest("[data-heading]")) setMenuHeading(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuAlat(false);
+      if (e.key !== "Escape") return;
+      setMenuAlat(false);
+      setMenuHeading(false);
     };
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
@@ -226,7 +244,7 @@ export default function EditorMarkdown({
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, [menuAlat]);
+  }, [menuAlat, menuHeading]);
 
   /**
    * Jalankan rencana edit: pindah ke tab Tulis dulu bila sedang di Pratinjau
@@ -480,26 +498,57 @@ export default function EditorMarkdown({
               <Redo2 size={16} strokeWidth={1.75} aria-hidden />
             </ToolButton>
 
-            <select
-              aria-label="Tingkat judul"
-              title="Tingkat judul"
-              className={toolbarSelect}
-              onChange={(e) => {
-                const level = e.target.value;
-                e.target.value = "";
-                if (level) {
-                  jalankan((t, f, s) => toggleBlockPlan(t, f, s, specHeading(level)));
-                }
-              }}
-            >
-              <option value="">H</option>
-              <option value="#">H1</option>
-              <option value="##">H2</option>
-              <option value="###">H3</option>
-              <option value="####">H4</option>
-              <option value="#####">H5</option>
-              <option value="######">H6</option>
-            </select>
+            <div data-heading ref={headingRef} className="relative">
+              <ToolButton
+                label="Tingkat judul"
+                onClick={() => {
+                  if (!menuHeading && headingRef.current) {
+                    const r = headingRef.current.getBoundingClientRect();
+                    // Portal ke body agar tidak terpotong baris toolbar yang
+                    // overflow-x; buka ke atas bila ruang di bawah kurang.
+                    const naik = window.innerHeight - r.bottom < 200;
+                    setPosHeading({
+                      left: r.left + window.scrollX,
+                      top: (naik ? r.top - 4 : r.bottom + 4) + window.scrollY,
+                      naik,
+                    });
+                  }
+                  setMenuHeading((v) => !v);
+                }}
+              >
+                <span className="flex items-center gap-0.5">
+                  <Heading size={16} strokeWidth={1.75} aria-hidden />
+                  <ChevronDown size={10} strokeWidth={1.75} aria-hidden />
+                </span>
+              </ToolButton>
+            </div>
+            {menuHeading &&
+              createPortal(
+                <div
+                  data-heading
+                  style={{
+                    left: posHeading.left,
+                    top: posHeading.top,
+                    transform: posHeading.naik ? "translateY(-100%)" : undefined,
+                  }}
+                  className="absolute z-50 w-[150px] max-w-[calc(100vw-24px)] rounded-md border border-line bg-paper p-1 shadow-lg"
+                >
+                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                    <MenuRow
+                      key={n}
+                      label={`Heading ${n}`}
+                      Ikon={headingIkon[n - 1]}
+                      onClick={() => {
+                        jalankan((t, f, s) =>
+                          toggleBlockPlan(t, f, s, specHeading("#".repeat(n))),
+                        );
+                        setMenuHeading(false);
+                      }}
+                    />
+                  ))}
+                </div>,
+                document.body,
+              )}
 
             <ToolButton label="Tebal" onClick={() => bungkus("**", "**", "teks")}>
               <Bold size={16} strokeWidth={1.75} aria-hidden />
