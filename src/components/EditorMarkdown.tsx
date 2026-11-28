@@ -11,16 +11,65 @@ import {
   type BlockSpec,
   type EditPlan,
 } from "@/lib/editor-actions";
+import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  Asterisk,
+  Bold,
+  Code,
+  Ellipsis,
+  Highlighter,
+  Image as ImageIcon,
+  Italic,
+  Link as LinkIcon,
+  List,
+  ListChecks,
+  ListOrdered,
+  Minus,
+  Quote,
+  Redo2,
+  Search,
+  Sigma,
+  SquareCode,
+  SquareSigma,
+  Strikethrough,
+  Subscript,
+  Superscript,
+  Table as TableIcon,
+  Underline,
+  Undo2,
+  Workflow,
+  type LucideIcon,
+} from "lucide-react";
 import "katex/dist/katex.min.css";
 
 const toolbarButton =
-  "flex h-7 min-w-8 shrink-0 items-center justify-center rounded-md border border-line bg-paper px-2 text-[13px]";
+  "flex h-7 min-w-8 shrink-0 items-center justify-center rounded-md border border-line bg-paper px-1.5 text-[13px] hover:bg-chrome";
 const toolbarSelect =
   "h-7 shrink-0 rounded-md border border-line bg-paper px-1.5 text-[13px]";
 // Baris tombol utama; discroll ke kanan bila tidak muat di layar sempit,
 // scrollbar disembunyikan supaya toolbar tetap satu baris.
 const toolbarRow =
   "flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+// Judul kelompok di menu "..." — huruf besar kecil seperti referensi.
+const judulBagian =
+  "px-2 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted";
+const daftarEmoji = ["😀", "🎉", "✅", "❌", "⭐", "💡", "📌", "⚠️", "🔗", "📚", "🎓", "💬"];
+const daftarWarna = [
+  { label: "Merah", hex: "#d32f2f" },
+  { label: "Biru", hex: "#1565c0" },
+  { label: "Hijau", hex: "#2e7d32" },
+  { label: "Oranye", hex: "#e65100" },
+  { label: "Abu", hex: "#616161" },
+];
+type AlatMenu = {
+  label: string;
+  Ikon: LucideIcon;
+  // Rencana edit murni (tanpa ref) agar aman dibangun saat render;
+  // `jalankan` dipanggil hanya saat baris diklik.
+  plan: (t: string, f: number, s: number) => EditPlan | EditPlan[];
+};
 
 const stripDaftar = (l: string) =>
   l.replace(/^\s*(?:[-*+]|\d+\.)\s+(?:\[[ xX]\]\s+)?/, "");
@@ -90,6 +139,32 @@ function ToolButton({
   );
 }
 
+/** Baris menu "..." — ikon + label; menutup menu setelah aksi dijalankan. */
+function MenuRow({
+  label,
+  Ikon,
+  onClick,
+}: {
+  label: string;
+  Ikon: LucideIcon;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      // Cegah blur supaya seleksi textarea tidak hilang saat baris diklik.
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onClick}
+      className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] hover:bg-chrome"
+    >
+      <Ikon size={16} strokeWidth={1.75} className="shrink-0 text-muted" aria-hidden />
+      {label}
+    </button>
+  );
+}
+
 export default function EditorMarkdown({
   id,
   placeholder,
@@ -104,6 +179,7 @@ export default function EditorMarkdown({
   const [tab, setTab] = useState<"tulis" | "pratinjau">("tulis");
   const [preview, setPreview] = useState<PreviewState>({ status: "loading" });
   const [menuAlat, setMenuAlat] = useState(false);
+  const [cari, setCari] = useState("");
   const taRef = useRef<HTMLTextAreaElement>(null);
   const kosong = !value.trim();
 
@@ -194,6 +270,176 @@ export default function EditorMarkdown({
     document.execCommand(cmd);
   };
 
+  // Isi menu "...": baris berkelompok seperti menu "More tools" referensi.
+  const menuBagian: { judul: string; items: AlatMenu[] }[] = [
+    {
+      judul: "Sisipan",
+      items: [
+        {
+          label: "Tautan",
+          Ikon: LinkIcon,
+          plan: (t, f, s) => {
+            const inner = t.slice(f, s) || "tautan";
+            const url = "https://";
+            const insert = `[${inner}](${url})`;
+            const selStart = f + inner.length + 3;
+            return { from: f, to: s, insert, selStart, selEnd: selStart + url.length };
+          },
+        },
+        {
+          label: "Gambar",
+          Ikon: ImageIcon,
+          plan: (t, f, s) => {
+            const alt = t.slice(f, s) || "gambar";
+            const url = "https://";
+            const insert = `![${alt}](${url})`;
+            const selStart = f + alt.length + 4;
+            return { from: f, to: s, insert, selStart, selEnd: selStart + url.length };
+          },
+        },
+        {
+          label: "Tabel",
+          Ikon: TableIcon,
+          plan: (t, f, s) => {
+            const insert = blokInsert(t, s, "| Kolom 1 | Kolom 2 |\n| --- | --- |\n|  |  |");
+            const i = insert.indexOf("Kolom 1");
+            return { from: f, to: s, insert, selStart: f + i, selEnd: f + i + 7 };
+          },
+        },
+        {
+          label: "Garis pemisah",
+          Ikon: Minus,
+          plan: (t, f, s) => insertPlan(f, s, blokInsert(t, s, "---")),
+        },
+        {
+          label: "Catatan kaki",
+          Ikon: Asterisk,
+          plan: (t, f, s) => footnotePlan(t, f, s),
+        },
+      ],
+    },
+    {
+      judul: "Blok",
+      items: [
+        {
+          label: "Daftar butir",
+          Ikon: List,
+          plan: (t, f, s) => toggleBlockPlan(t, f, s, specUl),
+        },
+        {
+          label: "Daftar bernomor",
+          Ikon: ListOrdered,
+          plan: (t, f, s) => toggleBlockPlan(t, f, s, specOl),
+        },
+        {
+          label: "Daftar tugas",
+          Ikon: ListChecks,
+          plan: (t, f, s) => toggleBlockPlan(t, f, s, specTask),
+        },
+        {
+          label: "Kutipan",
+          Ikon: Quote,
+          plan: (t, f, s) => toggleBlockPlan(t, f, s, specQuote),
+        },
+        {
+          label: "Kode blok",
+          Ikon: SquareCode,
+          plan: (t, f, s) => {
+            const insert = blokInsert(t, s, "```plaintext\nkode\n```");
+            const i = insert.indexOf("kode");
+            return { from: f, to: s, insert, selStart: f + i, selEnd: f + i + 4 };
+          },
+        },
+        {
+          label: "Diagram mermaid",
+          Ikon: Workflow,
+          plan: (t, f, s) => {
+            const insert = blokInsert(
+              t,
+              s,
+              "```mermaid\nflowchart LR\n    A[Mulai] --> B[Selesai]\n```",
+            );
+            const i = insert.indexOf("Mulai");
+            return { from: f, to: s, insert, selStart: f + i, selEnd: f + i + 5 };
+          },
+        },
+      ],
+    },
+    {
+      judul: "Matematika",
+      items: [
+        {
+          label: "Matematika inline",
+          Ikon: Sigma,
+          plan: (t, f, s) => wrapPlan(t, f, s, "$", "$", "rumus"),
+        },
+        {
+          label: "Matematika blok",
+          Ikon: SquareSigma,
+          plan: (t, f, s) => {
+            const insert = blokInsert(t, s, "$$\nrumus\n$$");
+            const i = insert.indexOf("rumus");
+            return { from: f, to: s, insert, selStart: f + i, selEnd: f + i + 5 };
+          },
+        },
+      ],
+    },
+    {
+      judul: "Format",
+      items: [
+        {
+          label: "Sorot",
+          Ikon: Highlighter,
+          plan: (t, f, s) => wrapPlan(t, f, s, "<mark>", "</mark>", "teks"),
+        },
+        {
+          label: "Pangkat",
+          Ikon: Superscript,
+          plan: (t, f, s) => wrapPlan(t, f, s, "<sup>", "</sup>", "2"),
+        },
+        {
+          label: "Indeks",
+          Ikon: Subscript,
+          plan: (t, f, s) => wrapPlan(t, f, s, "<sub>", "</sub>", "2"),
+        },
+        {
+          label: "Kode inline",
+          Ikon: Code,
+          plan: (t, f, s) => wrapPlan(t, f, s, "`", "`", "kode"),
+        },
+      ],
+    },
+    {
+      judul: "Rata tulis",
+      items: [
+        {
+          label: "Rata kiri",
+          Ikon: AlignLeft,
+          plan: (t, f, s) => wrapPlan(t, f, s, '<div align="left">', "</div>", "teks"),
+        },
+        {
+          label: "Rata tengah",
+          Ikon: AlignCenter,
+          plan: (t, f, s) => wrapPlan(t, f, s, '<div align="center">', "</div>", "teks"),
+        },
+        {
+          label: "Rata kanan",
+          Ikon: AlignRight,
+          plan: (t, f, s) => wrapPlan(t, f, s, '<div align="right">', "</div>", "teks"),
+        },
+      ],
+    },
+  ];
+
+  const cq = cari.trim().toLowerCase();
+  const cocok = (t: string) => !cq || t.toLowerCase().includes(cq);
+  const emojiTampil = daftarEmoji.filter((e) => cocok(`emoji ${e}`));
+  const warnaTampil = daftarWarna.filter((w) => cocok(`warna ${w.label}`));
+  const menuKosong =
+    !menuBagian.some((b) => b.items.some((a) => cocok(`${b.judul} ${a.label}`))) &&
+    emojiTampil.length === 0 &&
+    warnaTampil.length === 0;
+
   return (
     <div className="w-full max-w-[800px] overflow-hidden rounded-md border border-line">
       <div className="flex h-8 items-stretch bg-chrome text-[13px]">
@@ -228,10 +474,10 @@ export default function EditorMarkdown({
           {/* Tombol utama; di layar sempit baris ini discroll ke kanan. */}
           <div className={`min-w-0 flex-1 ${toolbarRow}`}>
             <ToolButton label="Urungkan" onClick={() => riwayat("undo")}>
-              ↶
+              <Undo2 size={16} strokeWidth={1.75} aria-hidden />
             </ToolButton>
             <ToolButton label="Ulangi" onClick={() => riwayat("redo")}>
-              ↷
+              <Redo2 size={16} strokeWidth={1.75} aria-hidden />
             </ToolButton>
 
             <select
@@ -256,227 +502,104 @@ export default function EditorMarkdown({
             </select>
 
             <ToolButton label="Tebal" onClick={() => bungkus("**", "**", "teks")}>
-              B
+              <Bold size={16} strokeWidth={1.75} aria-hidden />
             </ToolButton>
             <ToolButton label="Miring" onClick={() => bungkus("*", "*", "teks")}>
-              I
+              <Italic size={16} strokeWidth={1.75} aria-hidden />
             </ToolButton>
             <ToolButton label="Bawah" onClick={() => bungkus("<u>", "</u>", "teks")}>
-              <span className="underline">U</span>
+              <Underline size={16} strokeWidth={1.75} aria-hidden />
             </ToolButton>
             <ToolButton label="Coret" onClick={() => bungkus("~~", "~~", "teks")}>
-              <span className="line-through">S</span>
+              <Strikethrough size={16} strokeWidth={1.75} aria-hidden />
             </ToolButton>
           </div>
 
           <div data-alat-lain className="relative shrink-0">
             <ToolButton label="Alat lainnya" onClick={() => setMenuAlat((v) => !v)}>
-              ⋯
+              <Ellipsis size={16} strokeWidth={1.75} aria-hidden />
             </ToolButton>
             {menuAlat && (
-              <div
-                onClick={(e) => {
-                  // Tutup hanya saat tombol item diklik; select biar tetap terbuka
-                  // supaya beberapa pilihan bisa dilakukan berturut-turut.
-                  if ((e.target as HTMLElement).closest("button")) setMenuAlat(false);
-                }}
-                className="absolute right-0 top-full z-20 mt-1 flex w-[302px] max-w-[calc(100vw-48px)] flex-wrap gap-1 rounded-md border border-line bg-paper p-2 shadow-lg"
-              >
-                <ToolButton
-                  label="Tautan"
-                  onClick={() =>
-                    jalankan((t, f, s) => {
-                      const inner = t.slice(f, s) || "tautan";
-                      const url = "https://";
-                      const insert = `[${inner}](${url})`;
-                      const selStart = f + inner.length + 3;
-                      return { from: f, to: s, insert, selStart, selEnd: selStart + url.length };
-                    })
-                  }
-                >
-                  Tautan
-                </ToolButton>
-                <ToolButton
-                  label="Gambar"
-                  onClick={() =>
-                    jalankan((t, f, s) => {
-                      const alt = t.slice(f, s) || "gambar";
-                      const url = "https://";
-                      const insert = `![${alt}](${url})`;
-                      const selStart = f + alt.length + 4;
-                      return { from: f, to: s, insert, selStart, selEnd: selStart + url.length };
-                    })
-                  }
-                >
-                  Gambar
-                </ToolButton>
-                <ToolButton label="Sorot" onClick={() => bungkus("<mark>", "</mark>", "teks")}>
-                  ==
-                </ToolButton>
-                <ToolButton label="Pangkat" onClick={() => bungkus("<sup>", "</sup>", "2")}>
-                  x²
-                </ToolButton>
-                <ToolButton label="Indeks" onClick={() => bungkus("<sub>", "</sub>", "2")}>
-                  x₂
-                </ToolButton>
-                <ToolButton label="Kode inline" onClick={() => bungkus("`", "`", "kode")}>
-                  &lt;&gt;
-                </ToolButton>
-                <ToolButton
-                  label="Kode blok"
-                  onClick={() =>
-                    jalankan((t, f, s) => {
-                      const insert = blokInsert(t, s, "```plaintext\nkode\n```");
-                      const i = insert.indexOf("kode");
-                      return { from: f, to: s, insert, selStart: f + i, selEnd: f + i + 4 };
-                    })
-                  }
-                >
-                  {"```"}
-                </ToolButton>
-                <ToolButton
-                  label="Daftar butir"
-                  onClick={() => jalankan((t, f, s) => toggleBlockPlan(t, f, s, specUl))}
-                >
-                  •
-                </ToolButton>
-                <ToolButton
-                  label="Daftar bernomor"
-                  onClick={() => jalankan((t, f, s) => toggleBlockPlan(t, f, s, specOl))}
-                >
-                  1.
-                </ToolButton>
-                <ToolButton
-                  label="Daftar tugas"
-                  onClick={() => jalankan((t, f, s) => toggleBlockPlan(t, f, s, specTask))}
-                >
-                  ✓
-                </ToolButton>
-                <ToolButton
-                  label="Kutipan"
-                  onClick={() => jalankan((t, f, s) => toggleBlockPlan(t, f, s, specQuote))}
-                >
-                  &quot;
-                </ToolButton>
-                <ToolButton
-                  label="Tabel"
-                  onClick={() =>
-                    jalankan((t, f, s) => {
-                      const insert = blokInsert(
-                        t,
-                        s,
-                        "| Kolom 1 | Kolom 2 |\n| --- | --- |\n|  |  |",
-                      );
-                      const i = insert.indexOf("Kolom 1");
-                      return { from: f, to: s, insert, selStart: f + i, selEnd: f + i + 7 };
-                    })
-                  }
-                >
-                  Tabel
-                </ToolButton>
-                <ToolButton
-                  label="Garis pemisah"
-                  onClick={() =>
-                    jalankan((t, f, s) =>
-                      insertPlan(f, s, blokInsert(t, s, "---")),
-                    )
-                  }
-                >
-                  —
-                </ToolButton>
-                <ToolButton label="Matematika inline" onClick={() => bungkus("$", "$", "rumus")}>
-                  $
-                </ToolButton>
-                <ToolButton
-                  label="Matematika blok"
-                  onClick={() =>
-                    jalankan((t, f, s) => {
-                      const insert = blokInsert(t, s, "$$\nrumus\n$$");
-                      const i = insert.indexOf("rumus");
-                      return { from: f, to: s, insert, selStart: f + i, selEnd: f + i + 5 };
-                    })
-                  }
-                >
-                  $$
-                </ToolButton>
-                <ToolButton
-                  label="Diagram mermaid"
-                  onClick={() =>
-                    jalankan((t, f, s) => {
-                      const insert = blokInsert(
-                        t,
-                        s,
-                        "```mermaid\nflowchart LR\n    A[Mulai] --> B[Selesai]\n```",
-                      );
-                      const i = insert.indexOf("Mulai");
-                      return { from: f, to: s, insert, selStart: f + i, selEnd: f + i + 5 };
-                    })
-                  }
-                >
-                  ◇
-                </ToolButton>
-                <ToolButton
-                  label="Catatan kaki"
-                  onClick={() => jalankan((t, f, s) => footnotePlan(t, f, s))}
-                >
-                  ※
-                </ToolButton>
+              <div className="absolute right-0 top-full z-20 mt-1 flex max-h-[240px] w-[256px] max-w-[calc(100vw-48px)] flex-col overflow-y-auto rounded-md border border-line bg-paper p-1 shadow-lg">
+                <div className="sticky top-0 z-10 bg-paper pb-1">
+                  <Search
+                    size={14}
+                    strokeWidth={1.75}
+                    className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-muted"
+                    aria-hidden
+                  />
+                  <input
+                    type="text"
+                    value={cari}
+                    onChange={(e) => setCari(e.target.value)}
+                    placeholder="Cari alat..."
+                    aria-label="Cari alat"
+                    className="h-7 w-full rounded-md border border-line bg-paper pl-7 pr-2 text-[13px] placeholder:text-muted focus:outline-none"
+                  />
+                </div>
+                {menuBagian.map(({ judul, items }) => {
+                  const vis = items.filter((a) => cocok(`${judul} ${a.label}`));
+                  if (vis.length === 0) return null;
+                  return (
+                    <div key={judul} className="mt-1">
+                      <div className={judulBagian}>{judul}</div>
+                      {vis.map((a) => (
+                        <MenuRow
+                          key={a.label}
+                          label={a.label}
+                          Ikon={a.Ikon}
+                          onClick={() => {
+                            jalankan(a.plan);
+                            setMenuAlat(false);
+                          }}
+                        />
+                      ))}
+                    </div>
+                  );
+                })}
 
-                <select
-                  aria-label="Emoji"
-                  title="Emoji"
-                  className={toolbarSelect}
-                  onChange={(e) => {
-                    const emoji = e.target.value;
-                    e.target.value = "";
-                    if (emoji) jalankan((t, f, s) => insertPlan(f, s, emoji));
-                  }}
-                >
-                  <option value="">Emoji</option>
-                  <option value="😀">😀</option>
-                  <option value="🎉">🎉</option>
-                  <option value="✅">✅</option>
-                  <option value="❌">❌</option>
-                  <option value="⭐">⭐</option>
-                  <option value="💡">💡</option>
-                  <option value="📌">📌</option>
-                  <option value="⚠️">⚠️</option>
-                  <option value="🔗">🔗</option>
-                  <option value="📚">📚</option>
-                  <option value="🎓">🎓</option>
-                  <option value="💬">💬</option>
-                </select>
-                <select
-                  aria-label="Warna teks"
-                  title="Warna teks"
-                  className={toolbarSelect}
-                  onChange={(e) => {
-                    const color = e.target.value;
-                    e.target.value = "";
-                    if (color) bungkus(`<font color="${color}">`, "</font>", "teks");
-                  }}
-                >
-                  <option value="">Warna</option>
-                  <option value="#d32f2f">Merah</option>
-                  <option value="#1565c0">Biru</option>
-                  <option value="#2e7d32">Hijau</option>
-                  <option value="#e65100">Oranye</option>
-                  <option value="#616161">Abu</option>
-                </select>
-                <select
-                  aria-label="Rata teks"
-                  title="Rata teks"
-                  className={toolbarSelect}
-                  onChange={(e) => {
-                    const align = e.target.value;
-                    e.target.value = "";
-                    if (align) bungkus(`<div align="${align}">`, "</div>", "teks");
-                  }}
-                >
-                  <option value="">Rata</option>
-                  <option value="center">Tengah</option>
-                  <option value="right">Kanan</option>
-                </select>
+                {emojiTampil.length > 0 && (
+                  <div className="mt-1">
+                    <div className={judulBagian}>Emoji</div>
+                    <div className="flex flex-wrap gap-1 px-2">
+                      {emojiTampil.map((e) => (
+                        <ToolButton
+                          key={e}
+                          label={`Emoji ${e}`}
+                          onClick={() => jalankan((t, f, s) => insertPlan(f, s, e))}
+                        >
+                          {e}
+                        </ToolButton>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {warnaTampil.length > 0 && (
+                  <div className="mt-1">
+                    <div className={judulBagian}>Warna</div>
+                    <div className="flex flex-wrap gap-1 px-2">
+                      {warnaTampil.map((w) => (
+                        <button
+                          key={w.hex}
+                          type="button"
+                          title={`Warna ${w.label}`}
+                          aria-label={`Warna ${w.label}`}
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => bungkus(`<font color="${w.hex}">`, "</font>", "teks")}
+                          className="h-7 w-7 rounded-md border border-line"
+                          style={{ backgroundColor: w.hex }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {menuKosong && (
+                  <div className="px-2 py-3 text-[13px] text-muted">
+                    Tidak ada alat yang cocok
+                  </div>
+                )}
               </div>
             )}
           </div>
