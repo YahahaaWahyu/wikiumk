@@ -14,12 +14,11 @@ import {
 import "katex/dist/katex.min.css";
 
 const toolbarButton =
-  "flex h-7 min-w-9 shrink-0 items-center justify-center rounded-md border border-line bg-paper px-2 text-[13px]";
+  "flex h-7 min-w-8 shrink-0 items-center justify-center rounded-md border border-line bg-paper px-2 text-[13px]";
 const toolbarSelect =
   "h-7 shrink-0 rounded-md border border-line bg-paper px-1.5 text-[13px]";
-const divider = <span className="mx-1 h-4 w-px shrink-0 bg-line" aria-hidden />;
-// Dua baris yang discroll horizontal; scrollbar disembunyikan supaya tinggi
-// toolbar tetap pas dua baris.
+// Baris tombol utama; discroll ke kanan bila tidak muat di layar sempit,
+// scrollbar disembunyikan supaya toolbar tetap satu baris.
 const toolbarRow =
   "flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
@@ -104,6 +103,7 @@ export default function EditorMarkdown({
 }) {
   const [tab, setTab] = useState<"tulis" | "pratinjau">("tulis");
   const [preview, setPreview] = useState<PreviewState>({ status: "loading" });
+  const [menuAlat, setMenuAlat] = useState(false);
   const taRef = useRef<HTMLTextAreaElement>(null);
   const kosong = !value.trim();
 
@@ -134,6 +134,23 @@ export default function EditorMarkdown({
       clearTimeout(timer);
     };
   }, [value, kosong]);
+
+  // Tutup menu "..." saat klik di luar atau menekan Escape.
+  useEffect(() => {
+    if (!menuAlat) return;
+    const onDown = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest("[data-alat-lain]")) setMenuAlat(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuAlat(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuAlat]);
 
   /**
    * Jalankan rencana edit: pindah ke tab Tulis dulu bila sedang di Pratinjau
@@ -206,264 +223,263 @@ export default function EditorMarkdown({
         </button>
       </div>
 
-      <div className="border-b border-line px-3 py-1.5 text-[13px]">
-        {/* Baris 1: riwayat, judul, gaya karakter, tautan — yang paling sering dipakai. */}
-        <div className={toolbarRow}>
-          <ToolButton label="Urungkan" onClick={() => riwayat("undo")}>
-            ↶
-          </ToolButton>
-          <ToolButton label="Ulangi" onClick={() => riwayat("redo")}>
-            ↷
-          </ToolButton>
+      <div className="border-b border-line px-2 py-1.5 text-[13px]">
+        <div className="flex items-center gap-1">
+          {/* Tombol utama; di layar sempit baris ini discroll ke kanan. */}
+          <div className={`min-w-0 flex-1 ${toolbarRow}`}>
+            <ToolButton label="Urungkan" onClick={() => riwayat("undo")}>
+              ↶
+            </ToolButton>
+            <ToolButton label="Ulangi" onClick={() => riwayat("redo")}>
+              ↷
+            </ToolButton>
 
-          {divider}
+            <select
+              aria-label="Tingkat judul"
+              title="Tingkat judul"
+              className={toolbarSelect}
+              onChange={(e) => {
+                const level = e.target.value;
+                e.target.value = "";
+                if (level) {
+                  jalankan((t, f, s) => toggleBlockPlan(t, f, s, specHeading(level)));
+                }
+              }}
+            >
+              <option value="">H</option>
+              <option value="#">H1</option>
+              <option value="##">H2</option>
+              <option value="###">H3</option>
+              <option value="####">H4</option>
+              <option value="#####">H5</option>
+              <option value="######">H6</option>
+            </select>
 
-          <select
-            aria-label="Tingkat judul"
-            title="Tingkat judul"
-            className={toolbarSelect}
-            onChange={(e) => {
-              const level = e.target.value;
-              e.target.value = "";
-              if (level) {
-                jalankan((t, f, s) => toggleBlockPlan(t, f, s, specHeading(level)));
-              }
-            }}
-          >
-            <option value="">H</option>
-            <option value="#">H1</option>
-            <option value="##">H2</option>
-            <option value="###">H3</option>
-            <option value="####">H4</option>
-            <option value="#####">H5</option>
-            <option value="######">H6</option>
-          </select>
+            <ToolButton label="Tebal" onClick={() => bungkus("**", "**", "teks")}>
+              B
+            </ToolButton>
+            <ToolButton label="Miring" onClick={() => bungkus("*", "*", "teks")}>
+              I
+            </ToolButton>
+            <ToolButton label="Bawah" onClick={() => bungkus("<u>", "</u>", "teks")}>
+              <span className="underline">U</span>
+            </ToolButton>
+            <ToolButton label="Coret" onClick={() => bungkus("~~", "~~", "teks")}>
+              <span className="line-through">S</span>
+            </ToolButton>
+          </div>
 
-          <ToolButton label="Tebal" onClick={() => bungkus("**", "**", "teks")}>
-            B
-          </ToolButton>
-          <ToolButton label="Miring" onClick={() => bungkus("*", "*", "teks")}>
-            I
-          </ToolButton>
-          <ToolButton label="Bawah" onClick={() => bungkus("<u>", "</u>", "teks")}>
-            <span className="underline">U</span>
-          </ToolButton>
-          <ToolButton label="Coret" onClick={() => bungkus("~~", "~~", "teks")}>
-            <span className="line-through">S</span>
-          </ToolButton>
-          <ToolButton label="Sorot" onClick={() => bungkus("<mark>", "</mark>", "teks")}>
-            ==
-          </ToolButton>
-          <ToolButton label="Pangkat" onClick={() => bungkus("<sup>", "</sup>", "2")}>
-            x²
-          </ToolButton>
-          <ToolButton label="Indeks" onClick={() => bungkus("<sub>", "</sub>", "2")}>
-            x₂
-          </ToolButton>
-          <ToolButton label="Kode inline" onClick={() => bungkus("`", "`", "kode")}>
-            &lt;&gt;
-          </ToolButton>
+          <div data-alat-lain className="relative shrink-0">
+            <ToolButton label="Alat lainnya" onClick={() => setMenuAlat((v) => !v)}>
+              ⋯
+            </ToolButton>
+            {menuAlat && (
+              <div
+                onClick={(e) => {
+                  // Tutup hanya saat tombol item diklik; select biar tetap terbuka
+                  // supaya beberapa pilihan bisa dilakukan berturut-turut.
+                  if ((e.target as HTMLElement).closest("button")) setMenuAlat(false);
+                }}
+                className="absolute right-0 top-full z-20 mt-1 flex w-[302px] max-w-[calc(100vw-48px)] flex-wrap gap-1 rounded-md border border-line bg-paper p-2 shadow-lg"
+              >
+                <ToolButton
+                  label="Tautan"
+                  onClick={() =>
+                    jalankan((t, f, s) => {
+                      const inner = t.slice(f, s) || "tautan";
+                      const url = "https://";
+                      const insert = `[${inner}](${url})`;
+                      const selStart = f + inner.length + 3;
+                      return { from: f, to: s, insert, selStart, selEnd: selStart + url.length };
+                    })
+                  }
+                >
+                  Tautan
+                </ToolButton>
+                <ToolButton
+                  label="Gambar"
+                  onClick={() =>
+                    jalankan((t, f, s) => {
+                      const alt = t.slice(f, s) || "gambar";
+                      const url = "https://";
+                      const insert = `![${alt}](${url})`;
+                      const selStart = f + alt.length + 4;
+                      return { from: f, to: s, insert, selStart, selEnd: selStart + url.length };
+                    })
+                  }
+                >
+                  Gambar
+                </ToolButton>
+                <ToolButton label="Sorot" onClick={() => bungkus("<mark>", "</mark>", "teks")}>
+                  ==
+                </ToolButton>
+                <ToolButton label="Pangkat" onClick={() => bungkus("<sup>", "</sup>", "2")}>
+                  x²
+                </ToolButton>
+                <ToolButton label="Indeks" onClick={() => bungkus("<sub>", "</sub>", "2")}>
+                  x₂
+                </ToolButton>
+                <ToolButton label="Kode inline" onClick={() => bungkus("`", "`", "kode")}>
+                  &lt;&gt;
+                </ToolButton>
+                <ToolButton
+                  label="Kode blok"
+                  onClick={() =>
+                    jalankan((t, f, s) => {
+                      const insert = blokInsert(t, s, "```plaintext\nkode\n```");
+                      const i = insert.indexOf("kode");
+                      return { from: f, to: s, insert, selStart: f + i, selEnd: f + i + 4 };
+                    })
+                  }
+                >
+                  {"```"}
+                </ToolButton>
+                <ToolButton
+                  label="Daftar butir"
+                  onClick={() => jalankan((t, f, s) => toggleBlockPlan(t, f, s, specUl))}
+                >
+                  •
+                </ToolButton>
+                <ToolButton
+                  label="Daftar bernomor"
+                  onClick={() => jalankan((t, f, s) => toggleBlockPlan(t, f, s, specOl))}
+                >
+                  1.
+                </ToolButton>
+                <ToolButton
+                  label="Daftar tugas"
+                  onClick={() => jalankan((t, f, s) => toggleBlockPlan(t, f, s, specTask))}
+                >
+                  ✓
+                </ToolButton>
+                <ToolButton
+                  label="Kutipan"
+                  onClick={() => jalankan((t, f, s) => toggleBlockPlan(t, f, s, specQuote))}
+                >
+                  &quot;
+                </ToolButton>
+                <ToolButton
+                  label="Tabel"
+                  onClick={() =>
+                    jalankan((t, f, s) => {
+                      const insert = blokInsert(
+                        t,
+                        s,
+                        "| Kolom 1 | Kolom 2 |\n| --- | --- |\n|  |  |",
+                      );
+                      const i = insert.indexOf("Kolom 1");
+                      return { from: f, to: s, insert, selStart: f + i, selEnd: f + i + 7 };
+                    })
+                  }
+                >
+                  Tabel
+                </ToolButton>
+                <ToolButton
+                  label="Garis pemisah"
+                  onClick={() =>
+                    jalankan((t, f, s) =>
+                      insertPlan(f, s, blokInsert(t, s, "---")),
+                    )
+                  }
+                >
+                  —
+                </ToolButton>
+                <ToolButton label="Matematika inline" onClick={() => bungkus("$", "$", "rumus")}>
+                  $
+                </ToolButton>
+                <ToolButton
+                  label="Matematika blok"
+                  onClick={() =>
+                    jalankan((t, f, s) => {
+                      const insert = blokInsert(t, s, "$$\nrumus\n$$");
+                      const i = insert.indexOf("rumus");
+                      return { from: f, to: s, insert, selStart: f + i, selEnd: f + i + 5 };
+                    })
+                  }
+                >
+                  $$
+                </ToolButton>
+                <ToolButton
+                  label="Diagram mermaid"
+                  onClick={() =>
+                    jalankan((t, f, s) => {
+                      const insert = blokInsert(
+                        t,
+                        s,
+                        "```mermaid\nflowchart LR\n    A[Mulai] --> B[Selesai]\n```",
+                      );
+                      const i = insert.indexOf("Mulai");
+                      return { from: f, to: s, insert, selStart: f + i, selEnd: f + i + 5 };
+                    })
+                  }
+                >
+                  ◇
+                </ToolButton>
+                <ToolButton
+                  label="Catatan kaki"
+                  onClick={() => jalankan((t, f, s) => footnotePlan(t, f, s))}
+                >
+                  ※
+                </ToolButton>
 
-          {divider}
-
-          <ToolButton
-            label="Tautan"
-            onClick={() =>
-              jalankan((t, f, s) => {
-                const inner = t.slice(f, s) || "tautan";
-                const url = "https://";
-                const insert = `[${inner}](${url})`;
-                const selStart = f + inner.length + 3;
-                return { from: f, to: s, insert, selStart, selEnd: selStart + url.length };
-              })
-            }
-          >
-            Tautan
-          </ToolButton>
-          <ToolButton
-            label="Gambar"
-            onClick={() =>
-              jalankan((t, f, s) => {
-                const alt = t.slice(f, s) || "gambar";
-                const url = "https://";
-                const insert = `![${alt}](${url})`;
-                const selStart = f + alt.length + 4;
-                return { from: f, to: s, insert, selStart, selEnd: selStart + url.length };
-              })
-            }
-          >
-            Gambar
-          </ToolButton>
-
-          {divider}
-
-          <select
-            aria-label="Emoji"
-            title="Emoji"
-            className={toolbarSelect}
-            onChange={(e) => {
-              const emoji = e.target.value;
-              e.target.value = "";
-              if (emoji) jalankan((t, f, s) => insertPlan(f, s, emoji));
-            }}
-          >
-            <option value="">Emoji</option>
-            <option value="😀">😀</option>
-            <option value="🎉">🎉</option>
-            <option value="✅">✅</option>
-            <option value="❌">❌</option>
-            <option value="⭐">⭐</option>
-            <option value="💡">💡</option>
-            <option value="📌">📌</option>
-            <option value="⚠️">⚠️</option>
-            <option value="🔗">🔗</option>
-            <option value="📚">📚</option>
-            <option value="🎓">🎓</option>
-            <option value="💬">💬</option>
-          </select>
-          <select
-            aria-label="Warna teks"
-            title="Warna teks"
-            className={toolbarSelect}
-            onChange={(e) => {
-              const color = e.target.value;
-              e.target.value = "";
-              if (color) bungkus(`<font color="${color}">`, "</font>", "teks");
-            }}
-          >
-            <option value="">Warna</option>
-            <option value="#d32f2f">Merah</option>
-            <option value="#1565c0">Biru</option>
-            <option value="#2e7d32">Hijau</option>
-            <option value="#e65100">Oranye</option>
-            <option value="#616161">Abu</option>
-          </select>
-        </div>
-
-        {/* Baris 2: daftar, elemen blok, sisipan khusus, rata teks. */}
-        <div className={`mt-1.5 ${toolbarRow}`}>
-          <ToolButton
-            label="Daftar butir"
-            onClick={() => jalankan((t, f, s) => toggleBlockPlan(t, f, s, specUl))}
-          >
-            •
-          </ToolButton>
-          <ToolButton
-            label="Daftar bernomor"
-            onClick={() => jalankan((t, f, s) => toggleBlockPlan(t, f, s, specOl))}
-          >
-            1.
-          </ToolButton>
-          <ToolButton
-            label="Daftar tugas"
-            onClick={() => jalankan((t, f, s) => toggleBlockPlan(t, f, s, specTask))}
-          >
-            ✓
-          </ToolButton>
-
-          {divider}
-
-          <ToolButton
-            label="Kutipan"
-            onClick={() => jalankan((t, f, s) => toggleBlockPlan(t, f, s, specQuote))}
-          >
-            &quot;
-          </ToolButton>
-          <ToolButton
-            label="Kode blok"
-            onClick={() =>
-              jalankan((t, f, s) => {
-                const insert = blokInsert(t, s, "```plaintext\nkode\n```");
-                const i = insert.indexOf("kode");
-                return { from: f, to: s, insert, selStart: f + i, selEnd: f + i + 4 };
-              })
-            }
-          >
-            {"```"}
-          </ToolButton>
-          <ToolButton
-            label="Tabel"
-            onClick={() =>
-              jalankan((t, f, s) => {
-                const insert = blokInsert(
-                  t,
-                  s,
-                  "| Kolom 1 | Kolom 2 |\n| --- | --- |\n|  |  |",
-                );
-                const i = insert.indexOf("Kolom 1");
-                return { from: f, to: s, insert, selStart: f + i, selEnd: f + i + 7 };
-              })
-            }
-          >
-            Tabel
-          </ToolButton>
-          <ToolButton
-            label="Garis pemisah"
-            onClick={() =>
-              jalankan((t, f, s) =>
-                insertPlan(f, s, blokInsert(t, s, "---")),
-              )
-            }
-          >
-            —
-          </ToolButton>
-
-          {divider}
-
-          <ToolButton label="Matematika inline" onClick={() => bungkus("$", "$", "rumus")}>
-            $
-          </ToolButton>
-          <ToolButton
-            label="Matematika blok"
-            onClick={() =>
-              jalankan((t, f, s) => {
-                const insert = blokInsert(t, s, "$$\nrumus\n$$");
-                const i = insert.indexOf("rumus");
-                return { from: f, to: s, insert, selStart: f + i, selEnd: f + i + 5 };
-              })
-            }
-          >
-            $$
-          </ToolButton>
-          <ToolButton
-            label="Diagram mermaid"
-            onClick={() =>
-              jalankan((t, f, s) => {
-                const insert = blokInsert(
-                  t,
-                  s,
-                  "```mermaid\nflowchart LR\n    A[Mulai] --> B[Selesai]\n```",
-                );
-                const i = insert.indexOf("Mulai");
-                return { from: f, to: s, insert, selStart: f + i, selEnd: f + i + 5 };
-              })
-            }
-          >
-            ◇
-          </ToolButton>
-          <ToolButton
-            label="Catatan kaki"
-            onClick={() => jalankan((t, f, s) => footnotePlan(t, f, s))}
-          >
-            ※
-          </ToolButton>
-
-          {divider}
-
-          <select
-            aria-label="Rata teks"
-            title="Rata teks"
-            className={toolbarSelect}
-            onChange={(e) => {
-              const align = e.target.value;
-              e.target.value = "";
-              if (align) bungkus(`<div align="${align}">`, "</div>", "teks");
-            }}
-          >
-            <option value="">Rata</option>
-            <option value="center">Tengah</option>
-            <option value="right">Kanan</option>
-          </select>
+                <select
+                  aria-label="Emoji"
+                  title="Emoji"
+                  className={toolbarSelect}
+                  onChange={(e) => {
+                    const emoji = e.target.value;
+                    e.target.value = "";
+                    if (emoji) jalankan((t, f, s) => insertPlan(f, s, emoji));
+                  }}
+                >
+                  <option value="">Emoji</option>
+                  <option value="😀">😀</option>
+                  <option value="🎉">🎉</option>
+                  <option value="✅">✅</option>
+                  <option value="❌">❌</option>
+                  <option value="⭐">⭐</option>
+                  <option value="💡">💡</option>
+                  <option value="📌">📌</option>
+                  <option value="⚠️">⚠️</option>
+                  <option value="🔗">🔗</option>
+                  <option value="📚">📚</option>
+                  <option value="🎓">🎓</option>
+                  <option value="💬">💬</option>
+                </select>
+                <select
+                  aria-label="Warna teks"
+                  title="Warna teks"
+                  className={toolbarSelect}
+                  onChange={(e) => {
+                    const color = e.target.value;
+                    e.target.value = "";
+                    if (color) bungkus(`<font color="${color}">`, "</font>", "teks");
+                  }}
+                >
+                  <option value="">Warna</option>
+                  <option value="#d32f2f">Merah</option>
+                  <option value="#1565c0">Biru</option>
+                  <option value="#2e7d32">Hijau</option>
+                  <option value="#e65100">Oranye</option>
+                  <option value="#616161">Abu</option>
+                </select>
+                <select
+                  aria-label="Rata teks"
+                  title="Rata teks"
+                  className={toolbarSelect}
+                  onChange={(e) => {
+                    const align = e.target.value;
+                    e.target.value = "";
+                    if (align) bungkus(`<div align="${align}">`, "</div>", "teks");
+                  }}
+                >
+                  <option value="">Rata</option>
+                  <option value="center">Tengah</option>
+                  <option value="right">Kanan</option>
+                </select>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
