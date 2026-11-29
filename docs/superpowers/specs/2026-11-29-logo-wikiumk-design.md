@@ -27,10 +27,11 @@ sesuai Acceptance Criteria SCRUM-41.
 ## Keputusan (sebagaimana disetujui)
 - `public/logo.svg` = salinan `logo-wikiumk-fix.svg` (jalur literal AC); varian
   lain tetap di `public/logo/`.
-- Navbar: `<img src="/logo.svg" alt="Wiki UMK">` setinggi `h-8`, `shrink-0`,
+- Navbar: `<img src="/logo.svg" alt="Logo Wiki UMK">` setinggi `h-14`, `shrink-0`,
   menggantikan `<span class="bg-dark">` + teks "Wiki UMK"; area brand tetap
-  `lg:w-[300px]`, tinggi baris tetap `h-16`.
-- Footer: logo setinggi `h-7` menggantikan `<p class="font-bold">Wiki UMK</p>`.
+  `lg:w-[300px]`, tinggi baris tetap `h-16`. (`h-14` mengalahkan `h-8` awal:
+  bbox konten hanya 47% tinggi kanvas, per hitungan di rencana.)
+- Footer: logo setinggi `h-10` menggantikan `<p class="font-bold">Wiki UMK</p>`.
 - Halaman 404: tanpa kode tambahan — `NotFoundPage` sudah merender Navbar+Footer.
 - Alur tiket: cabang baru `feat/logo-wikiumk` → PR → tunggu review PO →
   komentar PR di SCRUM-41 (status tiket sudah "In Review").
