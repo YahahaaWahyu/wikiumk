@@ -27,7 +27,13 @@ export default function Login() {
       setError(error.message ?? "Email atau password salah.");
       return;
     }
-    router.push("/");
+    // ?next= dari proxy: hanya izinkan path dalam situs (tolak // dan /\).
+    const next = new URLSearchParams(window.location.search).get("next");
+    router.push(
+      next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\")
+        ? next
+        : "/",
+    );
   }
 
   return (
