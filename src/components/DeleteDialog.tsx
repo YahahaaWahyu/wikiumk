@@ -35,7 +35,7 @@ export default function DeleteDialog({
 
         {status === "error" && (
           <p className="mt-3 rounded-md border border-line bg-chrome px-3 py-2 text-[13px] text-muted">
-            Gagal menghapus artikel. Silakan coba lagi.
+            Fitur hapus belum tersedia.
           </p>
         )}
 
@@ -48,7 +48,7 @@ export default function DeleteDialog({
             Batal
           </button>
           <button
-            onClick={onConfirm}
+            onClick={status === "error" ? onCancel : onConfirm}
             disabled={status === "deleting"}
             className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-dark px-5 text-[13px] text-paper hover:opacity-90 disabled:opacity-60 transition-opacity"
           >
@@ -75,7 +75,7 @@ export default function DeleteDialog({
                 />
               </svg>
             )}
-            {status === "error" ? "Coba lagi" : "Hapus"}
+            {status === "error" ? "Tutup" : "Hapus"}
           </button>
         </div>
       </div>
