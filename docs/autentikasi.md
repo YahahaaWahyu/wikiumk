@@ -97,12 +97,12 @@ Jalankan setelah `prisma migrate` dan `prisma generate`. Password disimpan sebag
 
 ## Role dan proteksi `/admin`
 
-Setiap akun punya kolom `role` di tabel `user`: `USER` (default) atau `ADMIN`. Role dikelola plugin `admin` Better Auth di `src/lib/auth.ts` bersama access control:
+Setiap akun punya kolom `role` di tabel `user`: `USER` (default) atau `ADMIN`. Role dikelola plugin `admin` Better Auth di `src/lib/auth.ts`; daftar `roles` memetakan nilai database (huruf besar) ke peran bawaan plugin (huruf kecil):
 
 | Role | Izin |
 |---|---|
-| `ADMIN` | `article:create`, `article:update`, `article:delete`, `user:read` |
-| `USER` | `user:read` |
+| `ADMIN` | semua izin plugin admin (`user:*`, `session:*`): set-role, ban, impersonate, dsb. |
+| `USER` | tanpa izin plugin admin |
 
 Pendaftaran baru selalu mendapat `USER` (`input: false`, tidak bisa dikirim dari klien). Rute `/admin` dijaga dua lapis:
 

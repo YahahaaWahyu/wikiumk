@@ -1,23 +1,13 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { admin } from "better-auth/plugins/admin";
-import { createAccessControl } from "better-auth/plugins/access";
+import { defaultRoles } from "better-auth/plugins/admin/access";
 import { prisma } from "./prisma";
 
-const ac = createAccessControl({
-  article: ["create", "update", "delete"],
-  user: ["read"],
-});
-
-const roles = {
-  ADMIN: ac.newRole({
-    article: ["create", "update", "delete"],
-    user: ["read"],
-  }),
-  USER: ac.newRole({
-    user: ["read"],
-  }),
-} as const;
+// Nilai role di database memakai huruf besar ("ADMIN"/"USER") sedangkan peran
+// bawaan plugin memakai huruf kecil — petakan ulang supaya izin endpoint
+// admin plugin (set-role, ban, ...) dikenali untuk ADMIN.
+const roles = { ADMIN: defaultRoles.admin, USER: defaultRoles.user };
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -30,7 +20,6 @@ export const auth = betterAuth({
     admin({
       defaultRole: "USER",
       adminRoles: ["ADMIN"],
-      ac,
       roles,
     }),
   ],
