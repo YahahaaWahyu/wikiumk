@@ -139,6 +139,13 @@ html {
   mix-blend-mode: normal;
 }
 
+/* KaTeX display nowrap tanpa overflow bawaan — tanpa aturan ini rumus panjang
+   memaksa seluruh halaman bergeser di layar sempit. */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
 /* Satu cincin fokus untuk seluruh halaman supaya navigasi keyboard terlihat. */
 :focus-visible {
   outline: 2px solid var(--color-dark);
