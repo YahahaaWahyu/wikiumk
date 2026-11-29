@@ -14,7 +14,7 @@ export default function Footer() {
     >
       <div className="flex flex-col gap-8 lg:flex-row">
         <div className="flex-1">
-          <p className="text-[15px] font-bold">Wiki UMK</p>
+          <img src="/logo.svg" alt="Logo Wiki UMK" className="h-10 w-auto" />
           <p className="mt-[9px] text-[13px] text-muted">
             Platform informasi akademik mahasiswa Universitas Muria Kudus.
           </p>
