@@ -14,6 +14,8 @@ export default function Footer() {
     >
       <div className="flex flex-col gap-8 lg:flex-row">
         <div className="flex-1">
+          {/* Logo SVG tidak diolah next/image, jadi img biasa yang dipakai. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.svg" alt="Logo Wiki UMK" className="h-10 w-auto" />
           <p className="mt-[9px] text-[13px] text-muted">
             Platform informasi akademik mahasiswa Universitas Muria Kudus.
