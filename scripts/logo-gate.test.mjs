@@ -44,4 +44,17 @@ const tagLogo = (html) => html.match(/<img[^>]+src="\/logo\.svg"[^>]*>/g) ?? [];
   ok("halaman 404 menampilkan logo");
 }
 
+// 4. Tab browser: ikon <head> = logo SVG (app/icon.svg, bukan favicon template).
+{
+  const html = await (await fetch(`${BASE}/`)).text();
+  const link = html.match(/<link rel="icon" href="\/icon\.svg\?[^"]*"[^>]*>/);
+  assert.ok(link, "link rel=icon ke /icon.svg? (ikon SVG logo) tidak ada di <head>");
+  const href = link[0].match(/href="([^"]+)"/)[1];
+  const r = await fetch(`${BASE}${href}`);
+  assert.equal(r.status, 200, `GET ${href} → ${r.status}`);
+  assert.match(r.headers.get("content-type") ?? "", /image\/svg\+xml/, "tipe ikon harus image/svg+xml");
+  assert.ok((await r.text()).includes("<svg"), "isi ikon bukan SVG");
+  ok(`tab: ikon = logo SVG (${href})`);
+}
+
 console.log(`\nTOTAL: ${lulus} pemeriksaan lulus ✓`);
