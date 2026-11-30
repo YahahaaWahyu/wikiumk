@@ -92,7 +92,7 @@ export default function TentangPage() {
                   Jelajahi Artikel
                 </Link>
                 <Link
-                  href="/kategori"
+                  href="/beranda#kategori"
                   className="inline-flex h-9 items-center justify-center rounded-md border border-line bg-chrome px-4 text-[13px] text-ink transition-colors hover:bg-fill"
                 >
                   Lihat Semua Kategori

@@ -1,46 +1,24 @@
 import Link from "next/link";
-import ArticleCard from "@/components/ArticleCard";
-import CategoryChip from "@/components/CategoryChip";
-import Pagination from "@/components/Pagination";
+import ArticleBrowser from "@/components/ArticleBrowser";
+import CategoryTabs from "@/components/CategoryTabs";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import ParticleBackground from "@/components/ParticleBackground";
 import Reveal from "@/components/Reveal";
 import Ribbon3DBackground from "@/components/Ribbon3DBackground";
 import ScrollMotionBlur from "@/components/ScrollMotionBlur";
-import { articles, searchArticles, categories } from "@/lib/data";
+import { articles, categories } from "@/lib/data";
 
-// searchParams menentukan isi halaman, jadi route ini wajib dirender per-request.
-export const instant = false;
-
-type Params = { [key: string]: string | string[] | undefined };
-
-const CATEGORY_DESCRIPTIONS: Record<string, string> = {
-  akademik:
-    "Jadwal perkuliahan, ujian, kalender akademik, beasiswa, KKN, serta panduan skripsi dan tugas akhir.",
-  organisasi:
-    "Informasi kegiatan UKM, BEM, himpunan mahasiswa, lomba, seminar, dan pelatihan kepemimpinan.",
-  lainnya:
-    "Pengumuman fasilitas kampus, perpustakaan digital, karya seni mahasiswa, dan info umum lainnya.",
-};
-
-export default async function Beranda({ searchParams }: { searchParams: Promise<Params> }) {
-  const sp = await searchParams;
-  const q = typeof sp.q === "string" ? sp.q : "";
-  const selectedCategory = typeof sp.category === "string" ? sp.category : "";
-  const rawPage = typeof sp.page === "string" ? Number(sp.page) : 1;
-  const page = Number.isFinite(rawPage) && rawPage > 1 ? rawPage : 1;
-
-  const { data, pagination } = searchArticles(q, selectedCategory, page, 21);
-
-  const buildLink = (target: number, categorySlug?: string) => {
-    const params = new URLSearchParams();
-    if (q) params.set("q", q);
-    if (categorySlug) params.set("category", categorySlug);
-    if (target > 1) params.set("page", String(target));
-    const qs = params.toString();
-    return qs ? `/beranda?${qs}` : "/beranda";
-  };
+export default function Beranda() {
+  const cardArticles = articles.map((a) => ({
+    slug: a.slug,
+    title: a.title,
+    summary: a.summary,
+    category: a.category,
+    author: a.author,
+    createdAt: a.createdAt,
+    readCount: a.readCount,
+  }));
 
   return (
     <>
@@ -53,53 +31,12 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
         />
 
         {/* Bagian 1: Artikel Wiki — background 3D Twisted Ribbon */}
-        <section className="relative -mx-4 overflow-x-clip px-4 pt-12 pb-16 lg:-mx-[120px] lg:px-[120px]">
+        <section
+          id="artikel"
+          className="relative -mx-4 overflow-x-clip px-4 pt-12 pb-16 scroll-mt-16 lg:-mx-[120px] lg:px-[120px]"
+        >
           <Ribbon3DBackground />
-          <ScrollMotionBlur>
-          <div className="relative z-10">
-            <Reveal>
-              <h1 className="text-[24px] font-bold leading-[29px]">Artikel Wiki</h1>
-              <p className="mt-3 text-[13px] leading-4 text-muted">
-                Informasi akademik dan kegiatan mahasiswa Universitas Muria Kudus.
-              </p>
-            </Reveal>
-
-            <div className="mt-7 flex flex-wrap gap-3">
-              <CategoryChip href={buildLink(1)} active={!selectedCategory}>
-                Semua
-              </CategoryChip>
-              {categories.map((c) => (
-                <CategoryChip
-                  key={c.slug}
-                  href={buildLink(1, c.slug)}
-                  active={selectedCategory === c.slug}
-                >
-                  {c.name} {c.articleCount}
-                </CategoryChip>
-              ))}
-            </div>
-
-            {data.length === 0 ? (
-              <p className="mt-[60px] text-[13px] text-muted">Tidak ada hasil.</p>
-            ) : (
-              <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {data.map((article, idx) => (
-                  <Reveal key={article.slug} delayMs={(idx % 3) * 75}>
-                    <ArticleCard article={article} />
-                  </Reveal>
-                ))}
-              </div>
-            )}
-
-            <div className="mt-20">
-              <Pagination
-                page={pagination.page}
-                totalPages={pagination.totalPages}
-                buildHref={(n) => buildLink(n, selectedCategory || undefined)}
-              />
-            </div>
-          </div>
-          </ScrollMotionBlur>
+          <ArticleBrowser articles={cardArticles} />
         </section>
 
         {/* Bagian 2: Kategori — background partikel titik */}
@@ -111,70 +48,13 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
           <ScrollMotionBlur>
           <div className="relative z-10">
             <Reveal>
-              <h2 className="text-[24px] font-bold leading-[29px]">Kategori Artikel</h2>
-              <p className="mt-3 text-[13px] leading-4 text-muted">
+              <h2 className="text-center text-5xl font-bold sm:text-6xl">Kategori Artikel</h2>
+              <p className="mt-3 text-center text-[13px] leading-4 text-muted">
                 Telusuri informasi akademik dan kegiatan mahasiswa Universitas Muria Kudus berdasarkan topik.
               </p>
             </Reveal>
 
-            <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {categories.map((c, idx) => {
-                const latest = articles
-                  .filter((a) => a.category.slug === c.slug)
-                  .slice(0, 3);
-
-                return (
-                  <Reveal key={c.slug} delayMs={idx * 90}>
-                    <article
-                      className="liquid-glass flex h-full flex-col justify-between rounded-[14px] p-6 transition-transform duration-200 hover:-translate-y-0.5"
-                    >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-[18px] font-bold leading-[22px] text-ink">
-                        {c.name}
-                      </h3>
-                      <span className="rounded-md border border-line bg-chrome px-2.5 py-0.5 text-[12px] text-muted">
-                        {c.articleCount} artikel
-                      </span>
-                    </div>
-
-                    <p className="mt-3 text-[13px] leading-5 text-muted">
-                      {CATEGORY_DESCRIPTIONS[c.slug] ??
-                        `Kumpulan artikel dalam kategori ${c.name}.`}
-                    </p>
-
-                    {latest.length > 0 && (
-                      <div className="mt-5 border-t border-line/60 pt-4">
-                        <p className="text-[11px] font-medium uppercase tracking-wide text-muted">
-                          Terbaru di {c.name}
-                        </p>
-                        <ul className="mt-2.5 space-y-2">
-                          {latest.map((item) => (
-                            <li key={item.slug}>
-                              <Link
-                                href={`/artikel/${item.slug}`}
-                                className="line-clamp-1 text-[13px] text-ink hover:underline"
-                              >
-                                {item.title}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-
-                  <Link
-                    href={`/beranda?category=${c.slug}`}
-                    className="mt-6 inline-flex h-9 w-full items-center justify-center rounded-md bg-dark px-4 text-[13px] text-paper transition-opacity hover:opacity-90"
-                  >
-                    Lihat artikel {c.name}
-                  </Link>
-                    </article>
-                  </Reveal>
-                );
-              })}
-            </div>
+            <CategoryTabs articles={cardArticles} />
           </div>
           </ScrollMotionBlur>
         </section>

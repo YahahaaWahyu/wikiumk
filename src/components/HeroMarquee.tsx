@@ -168,13 +168,10 @@ export default function HeroMarquee() {
       {/* Hero Content — pointer-events-none di container, pointer-events-auto di blok teks supaya area lain tembus ke kartu */}
       <div className="pointer-events-none relative z-10 flex h-full flex-col justify-end px-6 pb-16 lg:px-[120px] lg:pb-24">
         <div className="pointer-events-auto w-fit">
-          <span className="inline-block w-fit rounded-full border border-zinc-300 bg-zinc-200/80 px-3 py-1 text-[11px] font-medium tracking-wide text-zinc-600 uppercase
-                           dark:border-white/20 dark:bg-white/10 dark:text-zinc-200">
-            Wiki UMK · Arsip Pengetahuan
-          </span>
-
-          <h1 className="mt-4 max-w-xl text-[40px] font-bold leading-tight tracking-tight text-zinc-900 dark:text-white sm:text-[56px]">
-            Wiki UMK
+          {/* -mb: netralkan padding bawah SVG (33% tinggi frame) biar jarak ke deskripsi sama kayak judul teks dulu */}
+          <h1 className="-mb-10 max-w-xl sm:-mb-14">
+            <img src="/logo/logo-wikiumk-fix.svg" alt="Wiki UMK" className="block h-36 w-auto dark:hidden" />
+            <img src="/logo/logo-dark.svg" alt="" aria-hidden className="hidden h-36 w-auto dark:block" />
           </h1>
 
           <p className="mt-3 max-w-md text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-300">

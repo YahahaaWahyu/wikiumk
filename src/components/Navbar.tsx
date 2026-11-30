@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { authClient } from "@/lib/auth-client";
@@ -17,15 +17,26 @@ const ADMIN_LINKS = [
   { href: "/admin", label: "Kelola artikel" },
 ];
 
-const searchClass =
-  "h-8 w-full rounded-md border border-line bg-paper px-4 text-[13px] placeholder:text-muted";
-
 export default function Navbar({ variant = "guest" }: { variant?: "guest" | "admin" }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
   const { data: session } = authClient.useSession();
   const links = variant === "admin" ? ADMIN_LINKS : GUEST_LINKS;
-  const action = variant === "admin" ? "/admin" : "/beranda";
+
+  // Link ke path yang sama: Next tidak scroll, jadi kita yang scroll.
+  function handleLinkClick(e: React.MouseEvent<HTMLAnchorElement>, href: string) {
+    const [path, hash] = href.split("#");
+    if (path !== pathname) return;
+    e.preventDefault();
+    if (hash) {
+      document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" });
+      history.replaceState(null, "", href);
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      history.replaceState(null, "", href);
+    }
+  }
 
   async function handleSignOut() {
     await authClient.signOut();
@@ -35,14 +46,18 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
   return (
     <header className="sticky top-0 z-50 shrink-0 border-b border-line bg-paper/85 backdrop-blur-md">
       <div className="flex h-16 items-center px-4 lg:px-[120px]">
-        <Link href="/" className="flex items-center gap-3 lg:w-[300px] lg:shrink-0">
-          <span className="h-7 w-7 shrink-0 rounded-md bg-dark" aria-hidden />
-          <span className="text-[15px] font-bold">Wiki UMK</span>
+        <Link href="/" className="flex items-center lg:w-[300px] lg:shrink-0">
+          <img src="/logo/logo-light.svg" alt="Wiki UMK" className="h-16 w-auto dark:hidden" />
+          <img src="/logo/logo-dark.svg" alt="" aria-hidden className="hidden h-16 w-auto dark:block" />
         </Link>
 
         <nav className="ml-12 hidden items-center gap-12 text-[13px] lg:flex">
           {links.map((l) => (
-            <Link key={l.href} href={l.href}>
+            <Link
+              key={l.href}
+              href={l.href}
+              onClick={(e) => handleLinkClick(e, l.href)}
+            >
               {l.label}
             </Link>
           ))}
@@ -50,9 +65,6 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
 
         {variant === "admin" ? (
           <div className="ml-auto hidden items-center gap-3 lg:flex">
-            <form method="get" action={action} className="w-[300px]">
-              <input name="q" aria-label="Cari artikel" placeholder="Cari artikel..." className={searchClass} />
-            </form>
             <div className="ml-6 flex items-center gap-[13px]">
               <span className="h-8 w-8 rounded-md bg-fill" aria-hidden />
               <span className="text-[13px]">Admin</span>
@@ -68,9 +80,6 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
           </div>
         ) : (
           <div className="ml-auto hidden items-center gap-3 lg:flex">
-            <form method="get" action={action} className="w-[300px]">
-              <input name="q" aria-label="Cari artikel" placeholder="Cari artikel..." className={searchClass} />
-            </form>
             {session ? (
               <>
                 <div className="ml-6 flex items-center gap-[13px]">
@@ -117,7 +126,22 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
         <div className="border-t border-line px-4 py-4 lg:hidden">
           <nav className="flex flex-col gap-4 text-[13px]">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} onClick={() => setOpen(false)}>
+              <Link
+                key={l.href}
+                href={l.href}
+                onClick={(e) => {
+                  // Menu tertutup mengubah tinggi layout, jadi scroll setelah DOM update.
+                  const [path] = l.href.split("#");
+                  if (path === pathname) {
+                    e.preventDefault();
+                    setOpen(false);
+                    setTimeout(() => handleLinkClick(e, l.href), 0);
+                  } else {
+                    handleLinkClick(e, l.href);
+                    setOpen(false);
+                  }
+                }}
+              >
                 {l.label}
               </Link>
             ))}
@@ -132,14 +156,6 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
                 </Link>
               ))}
           </nav>
-          <form method="get" action={action} className="mt-4">
-            <input
-              name="q"
-              aria-label="Cari artikel"
-              placeholder="Cari artikel..."
-              className={`${searchClass} h-10`}
-            />
-          </form>
         </div>
       )}
     </header>
