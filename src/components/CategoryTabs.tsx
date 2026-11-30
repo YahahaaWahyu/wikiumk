@@ -1,17 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ArticleCard from "@/components/ArticleCard";
 import Pagination from "@/components/Pagination";
-import { categories, type ArticleSummary } from "@/lib/data";
+import Reveal from "@/components/Reveal";
+import { categories, PER_PAGE, type ArticleSummary } from "@/lib/data";
 
 type CardArticle = ArticleSummary & { readCount?: number };
-
-const PER_PAGE = 9;
 
 export default function CategoryTabs({ articles }: { articles: CardArticle[] }) {
   const [active, setActive] = useState("");
   const [page, setPage] = useState(1);
+
+  // Breadcrumb artikel menaut ke /beranda?category=slug — auto-select tab + langsung ke section kategori
+  useEffect(() => {
+    const c = new URLSearchParams(window.location.search).get("category");
+    if (c && categories.some((x) => x.slug === c)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sinkron URL → tab sekali saat mount, bukan cascading render
+      setActive(c);
+      // Instant (bukan smooth) karena ini landing dari halaman lain, bukan klik tab di tempat
+      document.getElementById("kategori")?.scrollIntoView({ behavior: "instant" });
+    }
+  }, []);
 
   const filtered = active
     ? articles.filter((a) => a.category.slug === active)
@@ -78,11 +88,15 @@ export default function CategoryTabs({ articles }: { articles: CardArticle[] }) 
         </p>
       ) : (
         <>
-          <div className="mt-10 columns-1 gap-6 sm:columns-2 lg:columns-3">
-            {visible.map((article) => (
-              <div key={article.slug} className="mb-6 break-inside-avoid">
-                <ArticleCard article={article} />
-              </div>
+          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {visible.map((article, idx) => (
+              <Reveal
+                key={article.slug}
+                delayMs={(idx % 3) * 75}
+                className={idx === 0 ? "h-full sm:col-span-2 lg:col-span-3" : "h-full"}
+              >
+                <ArticleCard article={article} featured={idx === 0} />
+              </Reveal>
             ))}
           </div>
 

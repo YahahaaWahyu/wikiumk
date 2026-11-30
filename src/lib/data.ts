@@ -47,6 +47,12 @@ export const categories: Category[] = [
   { slug: "lainnya", name: "Lainnya", articleCount: 4 },
 ];
 
+export function categoryChipClass(slug: string) {
+  if (slug === "akademik") return "bg-brand text-white";
+  if (slug === "organisasi") return "bg-[#48cb8f] text-zinc-900";
+  return "bg-chrome text-muted";
+}
+
 const sampleContent = `## Latar belakang
 
 Pengumuman ini berlaku untuk seluruh mahasiswa Universitas Muria Kudus pada semester berjalan. Mahasiswa diminta membaca ketentuan di bawah ini sebelum mengirimkan berkas.

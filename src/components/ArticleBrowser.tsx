@@ -1,15 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import ArticleCard from "@/components/ArticleCard";
 import Pagination from "@/components/Pagination";
-import type { ArticleSummary } from "@/lib/data";
+import Reveal from "@/components/Reveal";
+import { PER_PAGE, type ArticleSummary } from "@/lib/data";
 
 type CardArticle = ArticleSummary & { readCount: number };
-
-const PER_PAGE = 9;
 
 export default function ArticleBrowser({ articles }: { articles: CardArticle[] }) {
   const [query, setQuery] = useState("");
@@ -32,6 +31,22 @@ export default function ArticleBrowser({ articles }: { articles: CardArticle[] }
     .sort((a, b) => b.readCount - a.readCount)
     .slice(0, 5);
 
+  const firstQuery = useRef(true);
+
+  // Saat pita sudah nempel (sticky) dan user mengetik, langsung bawa hasil ke atas
+  // supaya "Artikel tidak ditemukan" dll terlihat tanpa scroll manual.
+  useEffect(() => {
+    if (firstQuery.current) {
+      firstQuery.current = false;
+      return;
+    }
+    const bar = document.getElementById("pita-search");
+    // top-16 = 64px: hanya scroll kalau pita sedang menempel di bawah navbar
+    if (bar && Math.abs(bar.getBoundingClientRect().top - 64) < 2) {
+      document.getElementById("hasil")?.scrollIntoView({ behavior: "instant" });
+    }
+  }, [query]);
+
   function goToPage(p: number) {
     setPage(p);
     document.getElementById("artikel")?.scrollIntoView({ behavior: "smooth" });
@@ -40,17 +55,21 @@ export default function ArticleBrowser({ articles }: { articles: CardArticle[] }
   return (
     <>
       <div className="relative z-10">
-        <h1 className="text-center text-[28px] font-semibold leading-9 sm:text-[40px] sm:leading-[48px]">
+        <h1 className="text-[28px] font-semibold leading-9 sm:text-[40px] sm:leading-[48px]">
           Artikel Wiki
         </h1>
-        <p className="mt-3 text-center text-[13px] leading-5 text-muted">
+        <p className="mt-3 text-[13px] leading-5 text-muted">
           Informasi akademik dan kegiatan mahasiswa Universitas Muria Kudus
         </p>
       </div>
 
       {/* Pita toolbar full-bleed, menempel di bawah navbar supaya konten lewat di baliknya */}
-      <div className="sticky top-16 z-40 -mx-4 mt-4 border-b border-line bg-paper px-4 py-3 lg:-mx-[120px] lg:px-[120px]">
-        <div className="relative mx-auto max-w-xl">
+      <div
+        id="pita-search"
+        className="sticky top-16 z-40 -mx-4 mt-4 border-b border-line bg-paper px-4 py-3 lg:-mx-[120px] lg:px-[120px]"
+      >
+        {/* Selebar kolom grid kartu — di desktop menepi dari sidebar populer (300 + gap 32) */}
+        <div className="relative w-full lg:pr-[332px]">
           <Search
             aria-hidden="true"
             className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted"
@@ -70,53 +89,69 @@ export default function ArticleBrowser({ articles }: { articles: CardArticle[] }
         </div>
       </div>
 
-      <div className="relative z-10 mt-12 flex flex-col gap-6 lg:flex-row lg:gap-8">
+      {/* scroll-mt: navbar 64 + pita sticky ~64, jadi hasil tepat di bawah pita */}
+      <div
+        id="hasil"
+        className="relative z-10 mt-12 flex scroll-mt-32 flex-col gap-6 lg:flex-row lg:gap-8"
+      >
         <div className="min-w-0 flex-1">
           {visible.length === 0 ? (
             <p className="text-[13px] text-muted">Artikel tidak ditemukan</p>
           ) : (
-            <div className="columns-1 gap-6 sm:columns-2 lg:columns-3">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {visible.map((article, idx) => (
-                <div key={article.slug} className="mb-6 break-inside-avoid">
-                  <ArticleCard article={article} tall={idx % 4 === 0} />
-                </div>
+                <Reveal
+                  key={article.slug}
+                  delayMs={(idx % 3) * 75}
+                  className={idx === 0 ? "h-full sm:col-span-2 lg:col-span-3" : "h-full"}
+                >
+                  <ArticleCard
+                    article={article}
+                    featured={idx === 0}
+                    tall={idx % 4 === 0 && idx !== 0}
+                  />
+                </Reveal>
               ))}
             </div>
           )}
-
-          <div className="mt-20">
-            <Pagination page={current} totalPages={totalPages} onPage={goToPage} />
-          </div>
         </div>
 
-        <aside className="order-first w-full shrink-0 lg:order-none lg:sticky lg:top-40 lg:self-start lg:w-[300px]">
-          <h2 className="text-[15px] font-medium leading-5">Artikel Populer</h2>
+        <aside className="order-first w-full shrink-0 lg:order-none lg:sticky lg:top-[144px] lg:self-start lg:w-[300px]">
+          <Reveal>
+            <h2 className="text-[15px] font-medium leading-5">Artikel Populer</h2>
+          </Reveal>
           <ol className="mt-4 space-y-4">
             {popular.map((article, idx) => (
               <li
                 key={article.slug}
                 className="border-b border-line/50 pb-4 last:border-0 last:pb-0"
               >
-                <div className="flex gap-3">
-                  <span className="w-5 shrink-0 text-[13px] font-medium tabular-nums text-muted">
-                    {idx + 1}
-                  </span>
-                  <div className="min-w-0">
-                    <Link
-                      href={`/artikel/${article.slug}`}
-                      className="block text-[13px] font-medium leading-5 text-ink hover:underline"
-                    >
-                      {article.title}
-                    </Link>
-                    <span className="mt-1 block font-mono text-[12px] leading-4 tabular-nums text-muted">
-                      {article.readCount} dibaca
+                <Reveal delayMs={idx * 75}>
+                  <div className="flex gap-3">
+                    <span className="w-5 shrink-0 text-[13px] font-medium tabular-nums text-muted">
+                      {idx + 1}
                     </span>
+                    <div className="min-w-0">
+                      <Link
+                        href={`/artikel/${article.slug}`}
+                        className="block text-[13px] font-medium leading-5 text-ink hover:underline"
+                      >
+                        {article.title}
+                      </Link>
+                      <span className="mt-1 block font-mono text-[12px] leading-4 tabular-nums text-muted">
+                        {article.readCount} dibaca
+                      </span>
+                    </div>
                   </div>
-                </div>
+                </Reveal>
               </li>
             ))}
           </ol>
         </aside>
+      </div>
+
+      <div className="relative z-10 mt-20 lg:pr-[332px]">
+        <Pagination page={current} totalPages={totalPages} onPage={goToPage} />
       </div>
     </>
   );

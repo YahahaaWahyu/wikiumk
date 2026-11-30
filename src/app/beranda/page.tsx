@@ -3,6 +3,7 @@ import ArticleBrowser from "@/components/ArticleBrowser";
 import CategoryTabs from "@/components/CategoryTabs";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import Reveal from "@/components/Reveal";
 import { articles, categories } from "@/lib/data";
 
 export default function Beranda() {
@@ -40,12 +41,14 @@ export default function Beranda() {
           className="relative isolate -mx-4 mt-8 scroll-mt-24 overflow-hidden border-t border-line/60 px-4 pt-16 pb-20 lg:-mx-[120px] lg:px-[120px]"
         >
           <div className="relative z-10">
-            <h2 className="text-center text-[28px] font-semibold leading-9 sm:text-[40px] sm:leading-[48px]">
-              Kategori Artikel
-            </h2>
-            <p className="mt-3 text-center text-[13px] leading-5 text-muted">
-              Telusuri informasi akademik dan kegiatan mahasiswa Universitas Muria Kudus berdasarkan topik
-            </p>
+            <Reveal>
+              <h2 className="text-[28px] font-semibold leading-9 sm:text-[40px] sm:leading-[48px]">
+                Kategori Artikel
+              </h2>
+              <p className="mt-3 text-[13px] leading-5 text-muted">
+                Telusuri informasi akademik dan kegiatan mahasiswa Universitas Muria Kudus berdasarkan topik
+              </p>
+            </Reveal>
 
             <CategoryTabs articles={cardArticles} />
           </div>
@@ -57,94 +60,106 @@ export default function Beranda() {
           className="relative isolate -mx-4 mt-8 scroll-mt-24 overflow-hidden border-t border-line/60 px-4 pt-16 pb-12 lg:-mx-[120px] lg:px-[120px]"
         >
           <div className="relative z-10">
-            <h2 className="text-[24px] font-semibold leading-8">Tentang Wiki UMK</h2>
-            <p className="mt-3 text-[13px] leading-5 text-muted">
-              Platform arsip pengetahuan dan informasi akademik mahasiswa Universitas Muria Kudus
-            </p>
+            <Reveal>
+              <h2 className="text-[24px] font-semibold leading-8">Tentang Wiki UMK</h2>
+              <p className="mt-3 text-[13px] leading-5 text-muted">
+                Platform arsip pengetahuan dan informasi akademik mahasiswa Universitas Muria Kudus
+              </p>
+            </Reveal>
 
             <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
-              <section className="surface rounded-xl p-6 lg:col-span-2">
-                <h3 className="text-[15px] font-medium leading-5 text-ink">
-                  Apa itu Wiki UMK?
-                </h3>
-                <p className="mt-3 text-[13px] leading-6 text-muted">
-                  Wiki UMK adalah pusat dokumentasi dan informasi kampus yang dirancang untuk
-                  memudahkan mahasiswa Universitas Muria Kudus menemukan pengumuman akademik,
-                  jadwal penting, informasi beasiswa, panduan tugas akhir, serta agenda kegiatan
-                  organisasi kemahasiswaan dalam satu tempat yang rapi dan mudah dicari.
-                </p>
-              </section>
+              <Reveal delayMs={60} className="lg:col-span-2">
+                <section className="surface h-full rounded-xl p-6">
+                  <h3 className="text-[15px] font-medium leading-5 text-ink">
+                    Apa itu Wiki UMK?
+                  </h3>
+                  <p className="mt-3 text-[13px] leading-6 text-muted">
+                    Wiki UMK adalah pusat dokumentasi dan informasi kampus yang dirancang untuk
+                    memudahkan mahasiswa Universitas Muria Kudus menemukan pengumuman akademik,
+                    jadwal penting, informasi beasiswa, panduan tugas akhir, serta agenda kegiatan
+                    organisasi kemahasiswaan dalam satu tempat yang rapi dan mudah dicari.
+                  </p>
+                </section>
+              </Reveal>
 
-              <section className="surface rounded-xl p-6">
-                <h3 className="text-[15px] font-medium leading-5 text-ink">
-                  Ruang Lingkup Informasi
-                </h3>
-                <ul className="mt-3 space-y-2 text-[13px] leading-5 text-muted">
-                  <li>
-                    <span className="font-medium text-ink">Akademik:</span> kalender akademik,
-                    jadwal UTS/UAS, beasiswa, KKN, dan panduan penulisan ilmiah.
-                  </li>
-                  <li>
-                    <span className="font-medium text-ink">Organisasi:</span> kegiatan UKM,
-                    lomba mahasiswa, seminar, dan pelatihan kepemimpinan.
-                  </li>
-                  <li>
-                    <span className="font-medium text-ink">Lainnya:</span> pengumuman fasilitas
-                    kampus, perpustakaan digital, dan informasi umum mahasiswa.
-                  </li>
-                </ul>
-              </section>
+              <Reveal delayMs={140}>
+                <section className="surface h-full rounded-xl p-6">
+                  <h3 className="text-[15px] font-medium leading-5 text-ink">
+                    Ruang Lingkup Informasi
+                  </h3>
+                  <ul className="mt-3 space-y-2 text-[13px] leading-5 text-muted">
+                    <li>
+                      <span className="font-medium text-ink">Akademik:</span> kalender akademik,
+                      jadwal UTS/UAS, beasiswa, KKN, dan panduan penulisan ilmiah.
+                    </li>
+                    <li>
+                      <span className="font-medium text-ink">Organisasi:</span> kegiatan UKM,
+                      lomba mahasiswa, seminar, dan pelatihan kepemimpinan.
+                    </li>
+                    <li>
+                      <span className="font-medium text-ink">Lainnya:</span> pengumuman fasilitas
+                      kampus, perpustakaan digital, dan informasi umum mahasiswa.
+                    </li>
+                  </ul>
+                </section>
+              </Reveal>
 
-              <section className="surface rounded-xl p-6">
-                <h3 className="text-[15px] font-medium leading-5 text-ink">
-                  Pengelolaan Konten
-                </h3>
-                <p className="mt-3 text-[13px] leading-6 text-muted">
-                  Seluruh artikel ditulis dalam format Markdown agar struktur panduan, daftar
-                  ketentuan, dan tautan rujukan tetap konsisten serta nyaman dibaca di perangkat
-                  desktop maupun seluler.
-                </p>
-              </section>
+              <Reveal delayMs={220}>
+                <section className="surface h-full rounded-xl p-6">
+                  <h3 className="text-[15px] font-medium leading-5 text-ink">
+                    Pengelolaan Konten
+                  </h3>
+                  <p className="mt-3 text-[13px] leading-6 text-muted">
+                    Seluruh artikel ditulis dalam format Markdown agar struktur panduan, daftar
+                    ketentuan, dan tautan rujukan tetap konsisten serta nyaman dibaca di perangkat
+                    desktop maupun seluler.
+                  </p>
+                </section>
+              </Reveal>
 
-              <aside className="surface rounded-xl p-6">
-                <h3 className="text-[15px] font-medium leading-5 text-ink">
-                  Ringkasan Arsip
-                </h3>
-                <dl className="mt-4 space-y-3 text-[13px]">
-                  <div className="flex items-center justify-between border-b border-line/60 pb-2">
-                    <dt className="text-muted">Total Artikel</dt>
-                    <dd className="font-medium tabular-nums text-ink">{articles.length}</dd>
+              <Reveal delayMs={100}>
+                <aside className="surface h-full rounded-xl p-6">
+                  <h3 className="text-[15px] font-medium leading-5 text-ink">
+                    Ringkasan Arsip
+                  </h3>
+                  <dl className="mt-4 space-y-3 text-[13px]">
+                    <div className="flex items-center justify-between border-b border-line/60 pb-2">
+                      <dt className="text-muted">Total Artikel</dt>
+                      <dd className="font-medium tabular-nums text-ink">{articles.length}</dd>
+                    </div>
+                    <div className="flex items-center justify-between border-b border-line/60 pb-2">
+                      <dt className="text-muted">Kategori Aktif</dt>
+                      <dd className="font-medium tabular-nums text-ink">{categories.length}</dd>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <dt className="text-muted">Institusi</dt>
+                      <dd className="font-medium text-ink">UMK</dd>
+                    </div>
+                  </dl>
+                </aside>
+              </Reveal>
+
+              <Reveal delayMs={180}>
+                <aside className="surface h-full rounded-xl p-6">
+                  <h3 className="text-[15px] font-medium leading-5 text-ink">
+                    Tautan Cepat
+                  </h3>
+                  <div className="mt-4 flex flex-col gap-2">
+                    <Link
+                      href="/beranda"
+                      className="inline-flex h-9 items-center justify-center rounded-lg bg-dark px-4 text-[13px] text-paper transition-opacity duration-150 hover:opacity-90"
+                    >
+                      Semua Artikel
+                    </Link>
+                    <Link
+                      href="/login"
+                      className="inline-flex h-9 items-center justify-center rounded-lg border border-line bg-chrome px-4 text-[13px] text-ink transition-colors duration-150 hover:bg-fill"
+                    >
+                      Masuk Akun
+                    </Link>
                   </div>
-                  <div className="flex items-center justify-between border-b border-line/60 pb-2">
-                    <dt className="text-muted">Kategori Aktif</dt>
-                    <dd className="font-medium tabular-nums text-ink">{categories.length}</dd>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <dt className="text-muted">Institusi</dt>
-                    <dd className="font-medium text-ink">UMK</dd>
-                  </div>
-                </dl>
-              </aside>
-
-              <aside className="surface rounded-xl p-6">
-                <h3 className="text-[15px] font-medium leading-5 text-ink">
-                  Tautan Cepat
-                </h3>
-                <div className="mt-4 flex flex-col gap-2">
-                  <Link
-                    href="/beranda"
-                    className="inline-flex h-9 items-center justify-center rounded-lg bg-dark px-4 text-[13px] text-paper transition-opacity duration-150 hover:opacity-90"
-                  >
-                    Semua Artikel
-                  </Link>
-                  <Link
-                    href="/login"
-                    className="inline-flex h-9 items-center justify-center rounded-lg border border-line bg-chrome px-4 text-[13px] text-ink transition-colors duration-150 hover:bg-fill"
-                  >
-                    Masuk Akun
-                  </Link>
-                </div>
-              </aside>
+                </aside>
+              </Reveal>
             </div>
           </div>
         </section>

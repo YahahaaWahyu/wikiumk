@@ -92,6 +92,11 @@ html {
   outline-offset: 2px;
 }
 
+@keyframes border-spin {
+  0%   { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
 @keyframes page-enter {
   0% {
     opacity: 0;

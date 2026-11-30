@@ -6,7 +6,7 @@ import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import { mdxComponents } from "@/components/mdx";
 import { mdxOptions } from "@/lib/mdx-options";
-import { articles, findArticle, formatDate } from "@/lib/data";
+import { articles, categoryChipClass, findArticle, formatDate } from "@/lib/data";
 
 // Semua slug sudah di-prerender dan halaman ini memakai "use cache" — tidak ada
 // yang menunggu per-request. Baris ini hanya mematikan validasi, bukan memblokir.
@@ -33,11 +33,14 @@ export default async function ArticlePage({
       <Navbar />
       <main className="mx-auto w-full max-w-[800px] px-4 pt-12 lg:px-0">
         <nav aria-label="Breadcrumb" className="text-[13px] leading-5 text-muted">
-          <Link href="/" className="hover:underline">
+          <Link href="/beranda" className="hover:underline">
             Beranda
           </Link>
           {" / "}
-          <Link href={`/?category=${article.category.slug}`} className="hover:underline">
+          <Link
+            href={`/beranda?category=${article.category.slug}#kategori`}
+            className="hover:underline"
+          >
             {article.category.name}
           </Link>
           {" / "}
@@ -58,7 +61,9 @@ export default async function ArticlePage({
           </span>
         </p>
 
-        <span className="mt-4 inline-block rounded-lg bg-chrome px-3 py-1 text-[12px] leading-4 text-muted">
+        <span
+          className={`mt-4 inline-block rounded-lg px-3 py-1 text-[12px] leading-4 ${categoryChipClass(article.category.slug)}`}
+        >
           {article.category.name}
         </span>
 
