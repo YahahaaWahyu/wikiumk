@@ -170,7 +170,10 @@ export default function HeroMarquee() {
         <div className="pointer-events-auto w-fit">
           {/* -mb: netralkan padding bawah SVG (33% tinggi frame) biar jarak ke deskripsi sama kayak judul teks dulu */}
           <h1 className="-mb-10 max-w-xl sm:-mb-14">
+            {/* Logo SVG tidak diolah next/image, jadi img biasa yang dipakai. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo/logo-wikiumk-fix.svg" alt="Wiki UMK" className="block h-36 w-auto dark:hidden" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo/logo-dark.svg" alt="" aria-hidden className="hidden h-36 w-auto dark:block" />
           </h1>
 

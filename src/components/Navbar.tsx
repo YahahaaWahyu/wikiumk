@@ -47,7 +47,10 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
     <header className="sticky top-0 z-50 shrink-0 border-b border-line bg-paper/85 backdrop-blur-md">
       <div className="flex h-16 items-center px-4 lg:px-[120px]">
         <Link href="/" className="flex items-center lg:w-[300px] lg:shrink-0">
+          {/* Logo SVG tidak diolah next/image, jadi img biasa yang dipakai. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo/logo-light.svg" alt="Wiki UMK" className="h-16 w-auto dark:hidden" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo/logo-dark.svg" alt="" aria-hidden className="hidden h-16 w-auto dark:block" />
         </Link>
 
