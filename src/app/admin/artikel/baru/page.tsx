@@ -5,6 +5,9 @@ import { getCategories } from "@/lib/articles";
 
 export const metadata = { title: "Buat artikel baru | Wiki UMK" };
 
+// Route ini membaca kategori dari database per-request, bukan shell statis.
+export const instant = false;
+
 export default async function NewArticle() {
   const categories = await getCategories();
 
