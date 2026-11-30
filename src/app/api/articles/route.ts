@@ -26,7 +26,8 @@ export async function GET(request: NextRequest) {
 
     const result = await searchArticles(q ?? undefined, category, page, perPage);
     return NextResponse.json({ success: true, ...result });
-  } catch {
+  } catch (error) {
+    console.error(error);
     return apiError("Terjadi kesalahan pada server", 500);
   }
 }
@@ -51,7 +52,8 @@ export async function POST(request: NextRequest) {
   try {
     const article = await createArticle(parsed.value, guard.userId);
     return NextResponse.json({ success: true, data: article }, { status: 201 });
-  } catch {
+  } catch (error) {
+    console.error(error);
     return apiError("Terjadi kesalahan pada server", 500);
   }
 }

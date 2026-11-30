@@ -3,7 +3,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "./prisma";
 import { auth } from "./auth";
+import { parseArticleInput, type ArticleInput } from "./article-input";
 import { PER_PAGE, type ArticleDetail, type ArticleSummary, type Category, type Pagination } from "./data";
+
+// Validasi dipindah ke article-input.ts supaya bisa diuji tanpa memuat
+// Prisma dan auth; ekspor ulang supaya route tetap memakai berkas ini.
+export { parseArticleInput, type ArticleInput };
 
 // Bentuk minimal baris artikel yang dibaca dari database, lengkap dengan
 // relasi kategori dan penulis. Dipakai pemetaan ke bentuk API (openapi.yaml).
@@ -106,47 +111,30 @@ export async function findArticle(slug: string): Promise<ArticleDetail | null> {
 // Naikkan hitungan baca. GET sengaja tidak menambah supaya responsnya bisa
 // di-cache, sesuai kontrak openapi.yaml.
 export async function incrementReadCount(slug: string): Promise<number | null> {
-  const existing = await prisma.article.findUnique({ where: { slug }, select: { id: true } });
-  if (!existing) return null;
-  const row = await prisma.article.update({
-    where: { slug },
-    data: { readCount: { increment: 1 } },
-    select: { readCount: true },
-  });
-  return row.readCount;
-}
-
-export interface ArticleInput {
-  title: string;
-  category: string;
-  summary: string;
-  content: string;
-}
-
-// Validasi mengikuti skema ArticleInput di openapi.yaml.
-export function parseArticleInput(
-  body: unknown,
-): { ok: true; value: ArticleInput } | { ok: false; message: string } {
-  if (typeof body !== "object" || body === null) {
-    return { ok: false, message: "Body harus objek JSON" };
+  try {
+    const row = await prisma.article.update({
+      where: { slug },
+      data: { readCount: { increment: 1 } },
+      select: { readCount: true },
+    });
+    return row.readCount;
+  } catch (error) {
+    if (prismaErrorCode(error) !== "P2025") throw error;
+    return null;
   }
-  const b = body as Record<string, unknown>;
-  const title = typeof b.title === "string" ? b.title.trim() : "";
-  const category = typeof b.category === "string" ? b.category.trim() : "";
-  const summary = typeof b.summary === "string" ? b.summary : "";
-  const content = typeof b.content === "string" ? b.content.trim() : "";
-
-  if (!title) return { ok: false, message: "Judul artikel wajib diisi" };
-  if (title.length > 200) return { ok: false, message: "Judul artikel maksimal 200 karakter" };
-  if (!category) return { ok: false, message: "Kategori wajib dipilih" };
-  if (summary.length > 300) return { ok: false, message: "Ringkasan maksimal 300 karakter" };
-  if (!content) return { ok: false, message: "Isi artikel wajib diisi" };
-  return { ok: true, value: { title, category, summary, content } };
 }
 
 export async function categoryExists(slug: string): Promise<boolean> {
   const row = await prisma.category.findUnique({ where: { slug }, select: { id: true } });
   return row !== null;
+}
+
+// Kode error Prisma untuk baris yang tidak ada (P2025) dan bentrok kolom unik
+// (P2002). Dipakai supaya penulisan cukup satu query tanpa cek dulu.
+function prismaErrorCode(error: unknown): string | undefined {
+  if (typeof error !== "object" || error === null || !("code" in error)) return undefined;
+  const code = (error as { code?: unknown }).code;
+  return typeof code === "string" ? code : undefined;
 }
 
 // Slug dibuat dari judul; angka belakang menjamin unik bila judul sama.
@@ -171,19 +159,28 @@ export async function uniqueSlug(title: string): Promise<string> {
 
 export async function createArticle(input: ArticleInput, authorId: string): Promise<ArticleDetail> {
   const category = await prisma.category.findUniqueOrThrow({ where: { slug: input.category } });
-  const slug = await uniqueSlug(input.title);
-  const row = await prisma.article.create({
-    data: {
-      slug,
-      title: input.title,
-      summary: input.summary,
-      content: input.content,
-      authorId,
-      categoryId: category.id,
-    },
-    include: articleInclude,
-  });
-  return toDetail(row);
+  // Cek slug lalu insert bisa kalah race dengan tulisan bersamaan, jadi
+  // bentrok kolom unik diulang sekali dengan slug segar.
+  let slug = await uniqueSlug(input.title);
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const row = await prisma.article.create({
+        data: {
+          slug,
+          title: input.title,
+          summary: input.summary,
+          content: input.content,
+          authorId,
+          categoryId: category.id,
+        },
+        include: articleInclude,
+      });
+      return toDetail(row);
+    } catch (error) {
+      if (attempt >= 1 || prismaErrorCode(error) !== "P2002") throw error;
+      slug = await uniqueSlug(input.title);
+    }
+  }
 }
 
 // Mengembalikan null bila artikel tidak ada, supaya pemanggil bisa membalas 404.
@@ -191,27 +188,28 @@ export async function updateArticle(
   slug: string,
   input: ArticleInput,
 ): Promise<ArticleDetail | null> {
-  const existing = await prisma.article.findUnique({ where: { slug }, select: { id: true } });
-  if (!existing) return null;
   const category = await prisma.category.findUniqueOrThrow({ where: { slug: input.category } });
-  const row = await prisma.article.update({
-    where: { slug },
-    data: {
-      title: input.title,
-      summary: input.summary,
-      content: input.content,
-      categoryId: category.id,
-    },
-    include: articleInclude,
-  });
-  return toDetail(row);
+  try {
+    const row = await prisma.article.update({
+      where: { slug },
+      data: {
+        title: input.title,
+        summary: input.summary,
+        content: input.content,
+        categoryId: category.id,
+      },
+      include: articleInclude,
+    });
+    return toDetail(row);
+  } catch (error) {
+    if (prismaErrorCode(error) !== "P2025") throw error;
+    return null;
+  }
 }
 
 export async function deleteArticle(slug: string): Promise<boolean> {
-  const existing = await prisma.article.findUnique({ where: { slug }, select: { id: true } });
-  if (!existing) return false;
-  await prisma.article.delete({ where: { slug } });
-  return true;
+  const { count } = await prisma.article.deleteMany({ where: { slug } });
+  return count > 0;
 }
 
 // Penjaga operasi tulis. Layout admin hanya menutup halaman, jadi endpoint API

@@ -15,7 +15,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   const q = typeof sp.q === "string" ? sp.q : "";
   const selectedCategory = typeof sp.category === "string" ? sp.category : "";
   const rawPage = typeof sp.page === "string" ? Number(sp.page) : 1;
-  const page = Number.isFinite(rawPage) && rawPage > 1 ? rawPage : 1;
+  const page = Number.isInteger(rawPage) && rawPage > 1 ? rawPage : 1;
 
   const categories = await getCategories();
   const { data, pagination } = await searchArticles(q, selectedCategory, page);

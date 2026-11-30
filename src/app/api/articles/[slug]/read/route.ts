@@ -9,7 +9,8 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
     const readCount = await incrementReadCount(slug);
     if (readCount === null) return apiError("Artikel tidak ditemukan", 404);
     return NextResponse.json({ success: true, data: { readCount } });
-  } catch {
+  } catch (error) {
+    console.error(error);
     return apiError("Terjadi kesalahan pada server", 500);
   }
 }

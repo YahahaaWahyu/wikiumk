@@ -5,7 +5,8 @@ export async function GET() {
   try {
     const data = await getCategories();
     return NextResponse.json({ success: true, data });
-  } catch {
+  } catch (error) {
+    console.error(error);
     return apiError("Terjadi kesalahan pada server", 500);
   }
 }

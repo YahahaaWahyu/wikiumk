@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import EditorMarkdown from "@/components/EditorMarkdown";
 import Field, { inputClass } from "@/components/Field";
 import SaveDialog from "@/components/SaveDialog";
@@ -29,8 +29,13 @@ export default function ArticleForm({
   const [dialog, setDialog] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Ref sinkron berfungsi sebagai penjaga karena render ulang yang menonaktifkan
+  // tombol selesai setelah klik kedua bisa tiba, jadi ref ini yang menahan klik ganda.
+  const savingRef = useRef(false);
 
   async function save() {
+    if (savingRef.current) return;
+    savingRef.current = true;
     setSaving(true);
     setError(null);
     try {
@@ -41,13 +46,17 @@ export default function ArticleForm({
       });
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as { message?: string } | null;
+        savingRef.current = false;
         setError(body?.message ?? "Gagal menyimpan artikel");
         setDialog(false);
         return;
       }
+      // Pada jalur sukses ref sengaja tidak dilepas karena dialog baru benar-benar
+      // hilang saat navigasi selesai dan jendela itu harus tetap terkunci.
       router.push("/admin");
       router.refresh();
     } catch {
+      savingRef.current = false;
       setError("Gagal menyimpan artikel, periksa koneksi");
       setDialog(false);
     } finally {
@@ -184,6 +193,7 @@ export default function ArticleForm({
         <SaveDialog
           articleTitle={title}
           isEdit={isEdit}
+          busy={saving}
           onCancel={() => setDialog(false)}
           onConfirm={() => void save()}
         />

@@ -18,7 +18,8 @@ export async function GET(_request: NextRequest, { params }: Params) {
     const article = await findArticle(slug);
     if (!article) return apiError("Artikel tidak ditemukan", 404);
     return NextResponse.json({ success: true, data: article });
-  } catch {
+  } catch (error) {
+    console.error(error);
     return apiError("Terjadi kesalahan pada server", 500);
   }
 }
@@ -45,7 +46,8 @@ export async function PUT(request: NextRequest, { params }: Params) {
     const article = await updateArticle(slug, parsed.value);
     if (!article) return apiError("Artikel tidak ditemukan", 404);
     return NextResponse.json({ success: true, data: article });
-  } catch {
+  } catch (error) {
+    console.error(error);
     return apiError("Terjadi kesalahan pada server", 500);
   }
 }
@@ -59,7 +61,8 @@ export async function DELETE(request: NextRequest, { params }: Params) {
     const removed = await deleteArticle(slug);
     if (!removed) return apiError("Artikel tidak ditemukan", 404);
     return NextResponse.json({ success: true, data: { message: "Artikel dihapus" } });
-  } catch {
+  } catch (error) {
+    console.error(error);
     return apiError("Terjadi kesalahan pada server", 500);
   }
 }

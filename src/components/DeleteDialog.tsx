@@ -4,11 +4,14 @@
 // konfirmasi tampil seragam.
 interface DeleteDialogProps {
   articleTitle: string;
+  // Saat true permintaan sudah berjalan, tombol konfirmasi dikunci supaya
+  // klik ganda tidak mengirim dua kali.
+  busy: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 }
 
-export default function DeleteDialog({ articleTitle, onCancel, onConfirm }: DeleteDialogProps) {
+export default function DeleteDialog({ articleTitle, busy, onCancel, onConfirm }: DeleteDialogProps) {
   return (
     <div
       role="dialog"
@@ -42,7 +45,8 @@ export default function DeleteDialog({ articleTitle, onCancel, onConfirm }: Dele
           <button
             type="button"
             onClick={onConfirm}
-            className="inline-flex h-9 items-center justify-center rounded-md bg-dark px-5 text-[13px] text-paper hover:opacity-90 transition-opacity"
+            disabled={busy}
+            className="inline-flex h-9 items-center justify-center rounded-md bg-dark px-5 text-[13px] text-paper hover:opacity-90 transition-opacity disabled:opacity-40"
           >
             Hapus
           </button>
