@@ -6,14 +6,15 @@ import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import { mdxComponents } from "@/components/mdx";
 import { mdxOptions } from "@/lib/mdx-options";
-import { articles, findArticle, formatDate } from "@/lib/data";
+import { findArticle, getSlugs } from "@/lib/data";
+import { formatDate } from "@/lib/format";
 
-// Semua slug sudah di-prerender dan halaman ini memakai "use cache" — tidak ada
-// yang menunggu per-request. Baris ini hanya mematikan validasi, bukan memblokir.
+// Rute ini membaca database per-request, jadi navigasi menunggu server.
+// Baris ini mematikan validasi prerender, bukan memblokir navigasi.
 export const instant = false;
 
-export function generateStaticParams() {
-  return articles.map((a) => ({ slug: a.slug }));
+export async function generateStaticParams() {
+  return (await getSlugs()).map((slug) => ({ slug }));
 }
 
 export default async function ArticlePage({
@@ -21,9 +22,8 @@ export default async function ArticlePage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  "use cache";
   const { slug } = await params;
-  const article = findArticle(slug);
+  const article = await findArticle(slug);
   if (!article) notFound();
 
   const wasUpdated = article.updatedAt !== article.createdAt;

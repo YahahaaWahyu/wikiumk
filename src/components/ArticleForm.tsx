@@ -2,26 +2,55 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import EditorMarkdown from "@/components/EditorMarkdown";
 import Field, { inputClass } from "@/components/Field";
 import SaveDialog from "@/components/SaveDialog";
-import { categories, formatDate, type ArticleDetail } from "@/lib/data";
+import type { ArticleDetail, Category } from "@/lib/data";
+import { formatDate } from "@/lib/format";
+import { simpanArtikel } from "@/app/admin/artikel/actions";
 
 const buttonClass =
   "inline-flex h-10 min-w-[140px] items-center justify-center rounded-md px-6 text-[13px]";
 
 export default function ArticleForm({
-  mode,
   article,
+  categories,
 }: {
-  mode: "new" | "edit";
   article?: ArticleDetail;
+  categories: Category[];
 }) {
-  const isEdit = mode === "edit";
+  // Mode diturunkan dari keberadaan artikel, jadi keduanya tidak bisa beda pendapat.
+  const isEdit = !!article;
+  const router = useRouter();
   const [title, setTitle] = useState(article?.title ?? "");
   const [summary, setSummary] = useState(article?.summary ?? "");
   const [content, setContent] = useState(article?.content ?? "");
+  const [category, setCategory] = useState(article?.category.slug ?? "");
   const [dialog, setDialog] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const simpan = async () => {
+    setBusy(true);
+    setError(null);
+    const hasil = await simpanArtikel({
+      slug: article?.slug,
+      title,
+      summary,
+      content,
+      categorySlug: category,
+    });
+    setBusy(false);
+    if (!hasil.ok) {
+      // Dialog tetap terbuka supaya pesan penolakan terbaca, bukan hilang diam-diam.
+      setError(hasil.error ?? "Gagal menyimpan.");
+      return;
+    }
+    setDialog(false);
+    router.push("/admin");
+    router.refresh();
+  };
 
   return (
     <>
@@ -43,11 +72,11 @@ export default function ArticleForm({
         </span>
       )}
 
-      {/* Pilihan statis: form hanya ditampilkan, tidak ada backend yang dipanggil. */}
       <form
         className={isEdit ? "mt-[30px]" : "mt-8"}
         onSubmit={(e) => {
           e.preventDefault();
+          setError(null);
           setDialog(true);
         }}
       >
@@ -72,7 +101,8 @@ export default function ArticleForm({
             <select
               id="category"
               name="category"
-              defaultValue={article?.category.slug ?? ""}
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
               className={`${inputClass} max-w-[360px]`}
             >
               <option value="" disabled>
@@ -146,10 +176,14 @@ export default function ArticleForm({
         <SaveDialog
           articleTitle={title}
           isEdit={isEdit}
-          onCancel={() => setDialog(false)}
-          // Backend penyimpanan belum ada — setelah konfirmasi dialog hanya
-          // menutup; isi form tetap utuh.
-          onConfirm={() => setDialog(false)}
+          busy={busy}
+          error={error}
+          onCancel={() => {
+            if (busy) return;
+            setDialog(false);
+            setError(null);
+          }}
+          onConfirm={simpan}
         />
       )}
     </>

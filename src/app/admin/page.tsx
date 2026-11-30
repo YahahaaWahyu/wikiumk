@@ -2,7 +2,7 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import Pagination from "@/components/Pagination";
-import { searchArticles, categories } from "@/lib/data";
+import { searchArticles, getCategories } from "@/lib/data";
 
 // searchParams menentukan isi tabel, jadi route ini wajib dirender per-request.
 export const instant = false;
@@ -28,7 +28,10 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Pa
   const rawPage = typeof sp.page === "string" ? Number(sp.page) : 1;
   const page = Number.isFinite(rawPage) && rawPage > 1 ? rawPage : 1;
 
-  const { data, pagination } = searchArticles(q, selectedCategory, page);
+  const [{ data, pagination }, categories] = await Promise.all([
+    searchArticles(q, selectedCategory, page),
+    getCategories(),
+  ]);
 
   const buildLink = (target: number, categorySlug?: string) => {
     const params = new URLSearchParams();
