@@ -80,6 +80,9 @@ export function BlogImage({
   ...rest
 }: ComponentProps<"img">) {
   const img = (
+    // Ukuran dan domain gambar isi artikel bebas, next/image butuh dimensi dan
+    // daftar domain sementara tempat simpan tinggal menyesuaikan.
+    // eslint-disable-next-line @next/next/no-img-element
     <img
       {...rest}
       src={src}

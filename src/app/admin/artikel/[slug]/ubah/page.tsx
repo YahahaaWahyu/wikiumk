@@ -4,6 +4,10 @@ import Footer from "@/components/Footer";
 import ArticleForm from "@/components/ArticleForm";
 import { articles, findArticle } from "@/lib/data";
 
+// Params dibaca langsung di komponen, jadi route ini dirender blocking.
+// Baris ini mematikan validasi prerender, bukan memblokir navigasi.
+export const instant = false;
+
 export function generateStaticParams() {
   return articles.map((a) => ({ slug: a.slug }));
 }

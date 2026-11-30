@@ -42,3 +42,7 @@ Never cut: validation at trust boundaries, error handling that prevents data los
 
 (Yes, this file also applies to agents working on the ponytail repo itself. Especially to them.)
 
+## Gaya penulisan
+
+Jangan pakai em dash (—) atau titik dua (:) dalam penulisan, baik bahasa Indonesia maupun Inggris. Susun sebagai kalimat utuh yang mengalir. Berlaku untuk balasan, komentar, commit body, dan dokumen.
+
