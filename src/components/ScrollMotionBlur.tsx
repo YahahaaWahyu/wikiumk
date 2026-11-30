@@ -2,7 +2,13 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
-export default function ScrollMotionBlur({ children }: { children: ReactNode }) {
+export default function ScrollMotionBlur({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -55,7 +61,7 @@ export default function ScrollMotionBlur({ children }: { children: ReactNode }) 
   }, []);
 
   return (
-    <div ref={ref} className="relative z-10">
+    <div ref={ref} className={`relative z-10 ${className}`}>
       {children}
     </div>
   );

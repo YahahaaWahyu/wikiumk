@@ -15,7 +15,7 @@ export default function TentangPage() {
 
         <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
-            <section className="liquid-glass rounded-[14px] p-6">
+            <section className="surface rounded-[14px] p-6">
               <h2 className="text-[15px] font-bold leading-[18px] text-ink">
                 Apa itu Wiki UMK?
               </h2>
@@ -27,7 +27,7 @@ export default function TentangPage() {
               </p>
             </section>
 
-            <section className="liquid-glass rounded-[14px] p-6">
+            <section className="surface rounded-[14px] p-6">
               <h2 className="text-[15px] font-bold leading-[18px] text-ink">
                 Ruang Lingkup Informasi
               </h2>
@@ -47,7 +47,7 @@ export default function TentangPage() {
               </ul>
             </section>
 
-            <section className="liquid-glass rounded-[14px] p-6">
+            <section className="surface rounded-[14px] p-6">
               <h2 className="text-[15px] font-bold leading-[18px] text-ink">
                 Pengelolaan Konten
               </h2>
@@ -60,7 +60,7 @@ export default function TentangPage() {
           </div>
 
           <aside className="space-y-6">
-            <section className="liquid-glass rounded-[14px] p-6">
+            <section className="surface rounded-[14px] p-6">
               <h2 className="text-[15px] font-bold leading-[18px] text-ink">
                 Ringkasan Arsip
               </h2>
@@ -80,7 +80,7 @@ export default function TentangPage() {
               </dl>
             </section>
 
-            <section className="liquid-glass rounded-[14px] p-6">
+            <section className="surface rounded-[14px] p-6">
               <h2 className="text-[15px] font-bold leading-[18px] text-ink">
                 Tautan Cepat
               </h2>

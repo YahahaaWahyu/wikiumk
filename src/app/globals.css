@@ -16,11 +16,12 @@
   --color-chrome: var(--chrome);
   --color-fill:  var(--fill);
   --color-dark:  var(--dark);
+  --color-brand: #003a91;
 }
 
 /* Light mode base values — agak gelap dikit supaya kartu liquid glass menonjol */
 :root {
-  --paper:  #e7eaef;
+  --paper:  #f6f5f2;
   --line:   #c4c9d2;
   --ink:    #1f2328;
   --muted:  #5a616d;
@@ -49,15 +50,8 @@
 
 body {
   background-color: var(--color-paper);
-  background-image: radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.55), transparent 45%),
-    radial-gradient(circle at 82% 78%, rgba(203, 213, 225, 0.45), transparent 50%);
   color: var(--color-ink);
   font-family: var(--font-sans);
-}
-
-:root.dark body {
-  background-image: radial-gradient(circle at 18% 12%, rgba(63, 63, 70, 0.24), transparent 45%),
-    radial-gradient(circle at 82% 78%, rgba(39, 39, 42, 0.26), transparent 50%);
 }
 
 html {
@@ -65,71 +59,16 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Apple Liquid Glass surface (gradien transparan atas-ke-bawah lebih tebal supaya kontras dengan background) */
-.liquid-glass {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.86) 0%,
-    rgba(255, 255, 255, 0.66) 55%,
-    rgba(255, 255, 255, 0.48) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.88);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 10px 28px rgba(15, 23, 42, 0.08);
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
+/* Permukaan padat, garis tipis, tanpa efek kaca */
+.surface {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
-:root.dark .liquid-glass {
-  background: linear-gradient(
-    180deg,
-    rgba(36, 36, 40, 0.82) 0%,
-    rgba(24, 24, 28, 0.64) 55%,
-    rgba(18, 18, 22, 0.48) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 12px 32px rgba(0, 0, 0, 0.5);
-}
-
-.liquid-glass-nav {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.74) 0%,
-    rgba(255, 255, 255, 0.26) 100%
-  );
-  border-bottom: 1px solid rgba(255, 255, 255, 0.68);
-  box-shadow:
-    inset 0 -1px 0 rgba(15, 23, 42, 0.06),
-    0 4px 20px rgba(15, 23, 42, 0.04);
-  backdrop-filter: blur(22px) saturate(170%);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-}
-
-:root.dark .liquid-glass-nav {
-  background: linear-gradient(
-    180deg,
-    rgba(24, 24, 27, 0.78) 0%,
-    rgba(24, 24, 27, 0.28) 100%
-  );
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow:
-    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-    0 6px 24px rgba(0, 0, 0, 0.45);
-}
-
-/* Ringankan backdrop-filter di HP supaya scroll tetap 60fps */
-@media (max-width: 767px) {
-  .liquid-glass {
-    backdrop-filter: blur(8px) saturate(120%);
-    -webkit-backdrop-filter: blur(8px) saturate(120%);
-  }
-  .liquid-glass-nav {
-    backdrop-filter: blur(10px) saturate(120%);
-    -webkit-backdrop-filter: blur(10px) saturate(120%);
-  }
+:root.dark .surface {
+  background: var(--chrome);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
 /* Matikan cross-fade bawaan View Transition supaya efek liquid circle mulus */
@@ -165,63 +104,6 @@ html {
 @keyframes border-spin {
   0%   { transform: translate(-50%, -50%) rotate(0deg); }
   100% { transform: translate(-50%, -50%) rotate(360deg); }
-}
-
-@keyframes liquid-morph-1 {
-  0% {
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
-    border-radius: 58% 42% 65% 35% / 44% 62% 38% 56%;
-  }
-  50% {
-    transform: translate3d(85px, 55px, 0) rotate(24deg) scale(1.1);
-    border-radius: 38% 62% 45% 55% / 64% 36% 62% 38%;
-  }
-  100% {
-    transform: translate3d(-45px, 90px, 0) rotate(-18deg) scale(0.96);
-    border-radius: 52% 48% 36% 64% / 48% 56% 44% 52%;
-  }
-}
-
-@keyframes liquid-morph-2 {
-  0% {
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
-    border-radius: 44% 56% 38% 62% / 58% 42% 58% 42%;
-  }
-  50% {
-    transform: translate3d(-90px, -45px, 0) rotate(-26deg) scale(1.12);
-    border-radius: 62% 38% 54% 46% / 40% 60% 42% 58%;
-  }
-  100% {
-    transform: translate3d(55px, -75px, 0) rotate(16deg) scale(0.94);
-    border-radius: 46% 54% 62% 38% / 52% 44% 56% 48%;
-  }
-}
-
-@keyframes liquid-morph-3 {
-  0% {
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
-    border-radius: 60% 40% 50% 50% / 42% 58% 42% 58%;
-  }
-  50% {
-    transform: translate3d(65px, -60px, 0) rotate(20deg) scale(1.08);
-    border-radius: 42% 58% 38% 62% / 60% 40% 56% 44%;
-  }
-  100% {
-    transform: translate3d(-65px, 40px, 0) rotate(-22deg) scale(0.95);
-    border-radius: 54% 46% 60% 40% / 46% 54% 38% 62%;
-  }
-}
-
-@keyframes ribbon-wave {
-  0% {
-    transform: translateY(-28px) rotateX(18deg) rotateZ(-28deg) scaleY(0.92);
-  }
-  50% {
-    transform: translateY(32px) rotateX(-22deg) rotateZ(26deg) scaleY(1.08);
-  }
-  100% {
-    transform: translateY(-28px) rotateX(18deg) rotateZ(-28deg) scaleY(0.92);
-  }
 }
 
 @keyframes window-light-drift {

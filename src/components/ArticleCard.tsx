@@ -12,11 +12,11 @@ export default function ArticleCard({
   return (
     <article
       className={[
-        "liquid-glass flex flex-col rounded-[14px] transition-transform duration-200 hover:-translate-y-0.5",
+        "surface flex flex-col rounded-[14px] transition-transform duration-200 hover:-translate-y-0.5",
         tall ? "min-h-[280px] p-8" : "p-6",
       ].join(" ")}
     >
-      <span className="w-fit rounded-[10px] border border-line/60 bg-chrome/70 px-[10px] py-[3px] text-[11px] leading-[14px] text-muted">
+      <span className="w-fit rounded-[10px] border border-line/60 bg-chrome px-[10px] py-[3px] text-[11px] leading-[14px] text-muted">
         {article.category.name}
       </span>
 

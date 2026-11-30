@@ -32,9 +32,12 @@ export default function Reveal({
       (entries) => {
         const entry = entries[0];
         if (!entry) return;
-        setVisible(entry.isIntersecting);
+        // Hysteresis: tampil di 0.15, hanya sembunyi saat benar-benar keluar
+        // layar, supaya elemen di batas viewport tidak berkedip.
+        if (entry.intersectionRatio >= 0.15) setVisible(true);
+        else if (entry.intersectionRatio === 0) setVisible(false);
       },
-      { threshold: 0.08, rootMargin: "0px 0px -16px 0px" }
+      { threshold: [0, 0.15], rootMargin: "0px 0px -16px 0px" }
     );
 
     observer.observe(el);

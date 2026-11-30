@@ -3,9 +3,7 @@ import ArticleBrowser from "@/components/ArticleBrowser";
 import CategoryTabs from "@/components/CategoryTabs";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
-import ParticleBackground from "@/components/ParticleBackground";
 import Reveal from "@/components/Reveal";
-import Ribbon3DBackground from "@/components/Ribbon3DBackground";
 import ScrollMotionBlur from "@/components/ScrollMotionBlur";
 import { articles, categories } from "@/lib/data";
 
@@ -30,21 +28,19 @@ export default function Beranda() {
           className="pointer-events-none absolute inset-y-0 left-2 right-2 z-0 border-x border-line/40 bg-paper/45 backdrop-blur-sm lg:left-[88px] lg:right-[88px]"
         />
 
-        {/* Bagian 1: Artikel Wiki — background 3D Twisted Ribbon */}
+        {/* Bagian 1: Artikel Wiki */}
         <section
           id="artikel"
           className="relative -mx-4 overflow-x-clip px-4 pt-12 pb-16 scroll-mt-16 lg:-mx-[120px] lg:px-[120px]"
         >
-          <Ribbon3DBackground />
           <ArticleBrowser articles={cardArticles} />
         </section>
 
-        {/* Bagian 2: Kategori — background partikel titik */}
+        {/* Bagian 2: Kategori */}
         <section
           id="kategori"
           className="relative isolate -mx-4 mt-8 scroll-mt-24 overflow-hidden border-t border-line/60 px-4 pt-16 pb-20 lg:-mx-[120px] lg:px-[120px]"
         >
-          <ParticleBackground />
           <ScrollMotionBlur>
           <div className="relative z-10">
             <Reveal>
@@ -59,12 +55,11 @@ export default function Beranda() {
           </ScrollMotionBlur>
         </section>
 
-        {/* Bagian 3: Tentang Wiki UMK — background partikel titik */}
+        {/* Bagian 3: Tentang Wiki UMK */}
         <section
           id="tentang"
           className="relative isolate -mx-4 mt-8 scroll-mt-24 overflow-hidden border-t border-line/60 px-4 pt-16 pb-12 lg:-mx-[120px] lg:px-[120px]"
         >
-          <ParticleBackground />
           <ScrollMotionBlur>
           <div className="relative z-10">
             <Reveal>
@@ -77,7 +72,7 @@ export default function Beranda() {
             <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-3">
               <div className="space-y-6 lg:col-span-2">
                 <Reveal delayMs={60}>
-                  <div className="liquid-glass rounded-[14px] p-6">
+                  <div className="surface rounded-[14px] p-6">
                   <h3 className="text-[15px] font-bold leading-[18px] text-ink">
                     Apa itu Wiki UMK?
                   </h3>
@@ -91,7 +86,7 @@ export default function Beranda() {
                 </Reveal>
 
                 <Reveal delayMs={140}>
-                  <div className="liquid-glass rounded-[14px] p-6">
+                  <div className="surface rounded-[14px] p-6">
                   <h3 className="text-[15px] font-bold leading-[18px] text-ink">
                     Ruang Lingkup Informasi
                   </h3>
@@ -113,7 +108,7 @@ export default function Beranda() {
                 </Reveal>
 
                 <Reveal delayMs={220}>
-                  <div className="liquid-glass rounded-[14px] p-6">
+                  <div className="surface rounded-[14px] p-6">
                   <h3 className="text-[15px] font-bold leading-[18px] text-ink">
                     Pengelolaan Konten
                   </h3>
@@ -128,7 +123,7 @@ export default function Beranda() {
 
               <aside className="space-y-6">
                 <Reveal delayMs={100}>
-                  <div className="liquid-glass rounded-[14px] p-6">
+                  <div className="surface rounded-[14px] p-6">
                   <h3 className="text-[15px] font-bold leading-[18px] text-ink">
                     Ringkasan Arsip
                   </h3>
@@ -150,7 +145,7 @@ export default function Beranda() {
                 </Reveal>
 
                 <Reveal delayMs={180}>
-                  <div className="liquid-glass rounded-[14px] p-6">
+                  <div className="surface rounded-[14px] p-6">
                   <h3 className="text-[15px] font-bold leading-[18px] text-ink">
                     Tautan Cepat
                   </h3>

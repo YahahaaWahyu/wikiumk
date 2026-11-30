@@ -56,7 +56,7 @@ export default function CategoryTabs({ articles }: { articles: CardArticle[] }) 
                 "flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 transition-colors",
                 isActive
                   ? "bg-fill font-medium text-ink"
-                  : "text-muted hover:bg-fill/50 hover:text-ink",
+                  : "text-muted hover:bg-fill hover:text-ink",
               ].join(" ")}
             >
               {c.name}
@@ -79,9 +79,13 @@ export default function CategoryTabs({ articles }: { articles: CardArticle[] }) 
         </p>
       ) : (
         <>
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 columns-1 gap-6 sm:columns-2 lg:columns-3">
             {visible.map((article, idx) => (
-              <Reveal key={article.slug} delayMs={(idx % 3) * 75}>
+              <Reveal
+                key={article.slug}
+                delayMs={(idx % 3) * 75}
+                className="mb-6 break-inside-avoid"
+              >
                 <ArticleCard article={article} />
               </Reveal>
             ))}

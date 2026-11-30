@@ -44,14 +44,12 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
   }
 
   return (
-    <header className="sticky top-0 z-50 shrink-0 border-b border-line bg-paper/85 backdrop-blur-md">
+    <header className="sticky top-0 z-50 shrink-0 border-b border-white/20 bg-brand text-white backdrop-blur-md dark:border-line dark:bg-paper/85 dark:text-ink">
       <div className="flex h-16 items-center px-4 lg:px-[120px]">
         <Link href="/" className="flex items-center lg:w-[300px] lg:shrink-0">
-          {/* Logo SVG tidak diolah next/image, jadi img biasa yang dipakai. */}
+          {/* Logo tidak diolah next/image, jadi img biasa yang dipakai. Versi putih dipakai karena navbar biru di light mode dan gelap di dark mode. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo/logo-light.svg" alt="Wiki UMK" className="h-16 w-auto dark:hidden" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo/logo-dark.svg" alt="" aria-hidden className="hidden h-16 w-auto dark:block" />
+          <img src="/logo/logo-dark.svg" alt="Wiki UMK" className="h-16 w-auto" />
         </Link>
 
         <nav className="ml-12 hidden items-center gap-12 text-[13px] lg:flex">
@@ -75,7 +73,7 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
             <button
               type="button"
               onClick={handleSignOut}
-              className="h-8 w-16 rounded-md border border-line bg-chrome text-[13px]"
+                  className="h-8 w-16 rounded-md border border-line bg-chrome text-[13px] text-ink"
             >
               Keluar
             </button>
@@ -92,7 +90,7 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="h-8 w-16 rounded-md border border-line bg-chrome text-[13px]"
+              className="h-8 w-16 rounded-md border border-line bg-chrome text-[13px] text-ink"
                 >
                   Keluar
                 </button>
@@ -116,17 +114,17 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
             aria-expanded={open}
             aria-label={open ? "Tutup menu" : "Buka menu"}
             onClick={() => setOpen((o) => !o)}
-            className="flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-md border border-line"
+            className="flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-md border border-white/30 dark:border-line"
           >
-            <span className="h-px w-4 bg-ink" />
-            <span className="h-px w-4 bg-ink" />
-            <span className="h-px w-4 bg-ink" />
+            <span className="h-px w-4 bg-current" />
+            <span className="h-px w-4 bg-current" />
+            <span className="h-px w-4 bg-current" />
           </button>
         </div>
       </div>
 
       {open && (
-        <div className="border-t border-line px-4 py-4 lg:hidden">
+        <div className="border-t border-white/30 px-4 py-4 dark:border-line lg:hidden">
           <nav className="flex flex-col gap-4 text-[13px]">
             {links.map((l) => (
               <Link

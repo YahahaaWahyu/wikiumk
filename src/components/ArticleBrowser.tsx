@@ -65,68 +65,66 @@ export default function ArticleBrowser({ articles }: { articles: CardArticle[] }
         />
       </div>
 
-      <ScrollMotionBlur>
-        <div className="relative z-10">
-          <div className="mt-12 flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
-            <div className="min-w-0 flex-1">
-              {visible.length === 0 ? (
-                <p className="text-[13px] text-muted">Artikel tidak ditemukan</p>
-              ) : (
-                <div className="columns-1 gap-6 sm:columns-2 xl:columns-3">
-                  {visible.map((article, idx) => (
-                    <div key={article.slug} className="mb-6 break-inside-avoid">
-                      <Reveal delayMs={(idx % 3) * 75}>
-                        <ArticleCard article={article} tall={idx % 4 === 0} />
-                      </Reveal>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <div className="mt-20">
-                <Pagination page={current} totalPages={totalPages} onPage={goToPage} />
-              </div>
-            </div>
-
-            <aside className="order-first w-full shrink-0 lg:order-none lg:w-[300px]">
-              <div className="liquid-glass rounded-[14px] p-6 lg:sticky lg:top-24">
-                <Reveal>
-                  <h2 className="text-[15px] font-bold leading-[18px]">
-                    Artikel Populer
-                  </h2>
+      <div className="relative z-10 mt-12 flex flex-col gap-6 lg:flex-row lg:gap-8">
+        <ScrollMotionBlur className="min-w-0 flex-1">
+          {visible.length === 0 ? (
+            <p className="text-[13px] text-muted">Artikel tidak ditemukan</p>
+          ) : (
+            <div className="columns-1 gap-6 sm:columns-2 lg:columns-3">
+              {visible.map((article, idx) => (
+                <Reveal
+                  key={article.slug}
+                  delayMs={(idx % 3) * 75}
+                  className="mb-6 break-inside-avoid"
+                >
+                  <ArticleCard article={article} tall={idx % 4 === 0} />
                 </Reveal>
-                <ol className="mt-4 space-y-4">
-                  {popular.map((article, idx) => (
-                    <li
-                      key={article.slug}
-                      className="border-b border-line/50 pb-4 last:border-0 last:pb-0"
-                    >
-                      <Reveal delayMs={idx * 75}>
-                        <div className="flex gap-3">
-                          <span className="w-5 shrink-0 text-[13px] font-bold text-muted">
-                            {idx + 1}
-                          </span>
-                          <div className="min-w-0">
-                            <Link
-                              href={`/artikel/${article.slug}`}
-                              className="block text-[13px] font-medium leading-5 text-ink hover:underline"
-                            >
-                              {article.title}
-                            </Link>
-                            <span className="mt-1 block text-[11px] leading-[13px] text-muted">
-                              {article.readCount} dibaca
-                            </span>
-                          </div>
-                        </div>
-                      </Reveal>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </aside>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-20">
+            <Pagination page={current} totalPages={totalPages} onPage={goToPage} />
           </div>
-        </div>
-      </ScrollMotionBlur>
+        </ScrollMotionBlur>
+
+        <aside className="order-first w-full shrink-0 lg:order-none lg:w-[300px]">
+          <div className="surface rounded-[14px] p-6">
+            <Reveal>
+              <h2 className="text-[15px] font-bold leading-[18px]">
+                Artikel Populer
+              </h2>
+            </Reveal>
+            <ol className="mt-4 space-y-4">
+              {popular.map((article, idx) => (
+                <li
+                  key={article.slug}
+                  className="border-b border-line/50 pb-4 last:border-0 last:pb-0"
+                >
+                  <Reveal delayMs={idx * 75}>
+                    <div className="flex gap-3">
+                      <span className="w-5 shrink-0 text-[13px] font-bold text-muted">
+                        {idx + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <Link
+                          href={`/artikel/${article.slug}`}
+                          className="block text-[13px] font-medium leading-5 text-ink hover:underline"
+                        >
+                          {article.title}
+                        </Link>
+                        <span className="mt-1 block text-[11px] leading-[13px] text-muted">
+                          {article.readCount} dibaca
+                        </span>
+                      </div>
+                    </div>
+                  </Reveal>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </aside>
+      </div>
     </>
   );
 }
