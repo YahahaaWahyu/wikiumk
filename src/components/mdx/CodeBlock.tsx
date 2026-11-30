@@ -6,11 +6,11 @@ const ICON = {
   copy: (
     <svg
       viewBox="0 0 24 24"
-      width="14"
-      height="14"
+      width="18"
+      height="18"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.5"
       aria-hidden="true"
     >
       <rect x="9" y="9" width="11" height="11" rx="2" />
@@ -20,11 +20,11 @@ const ICON = {
   check: (
     <svg
       viewBox="0 0 24 24"
-      width="14"
-      height="14"
+      width="18"
+      height="18"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.5"
       aria-hidden="true"
     >
       <path d="M5 13l4 4L19 7" />
@@ -62,7 +62,7 @@ export function CodeBlock({
           navigator.clipboard.writeText(rawText.trimEnd()).then(() => setCopied(true));
         }}
         aria-label={copied ? "Kode tersalin" : "Salin kode"}
-        className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded border border-line bg-paper px-2 py-1 text-[11px] leading-4 text-muted hover:bg-chrome"
+        className="absolute right-2 top-2 z-10 flex items-center gap-1 rounded-lg border border-line bg-paper px-2 py-1 text-[12px] leading-4 text-muted transition-colors duration-150 hover:bg-chrome"
       >
         {copied ? ICON.check : ICON.copy}
       </button>

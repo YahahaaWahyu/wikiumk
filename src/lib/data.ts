@@ -741,10 +741,13 @@ export function findArticle(slug: string) {
   return articles.find((a) => a.slug === slug);
 }
 
+// Satu format tanggal untuk seluruh situs, 12 Jan 2026. Dihitung dari UTC
+// supaya tanggal tengah malam tidak bergeser ke hari sebelumnya.
 export function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("id-ID", {
     day: "2-digit",
-    month: "long",
+    month: "short",
     year: "numeric",
+    timeZone: "UTC",
   });
 }

@@ -53,14 +53,14 @@ import {
 import "katex/dist/katex.min.css";
 
 const toolbarButton =
-  "flex h-7 min-w-8 shrink-0 items-center justify-center rounded-md border border-line bg-paper px-1.5 text-[13px] hover:bg-chrome";
+  "flex h-7 min-w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-paper px-1.5 text-[13px] hover:bg-chrome";
 // Baris tombol utama; discroll ke kanan bila tidak muat di layar sempit,
 // scrollbar disembunyikan supaya toolbar tetap satu baris.
 const toolbarRow =
   "flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
-// Judul kelompok di menu "..." — huruf besar kecil seperti referensi.
+// Judul kelompok di menu "..." memakai sentence case seperti referensi.
 const judulBagian =
-  "px-2 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted";
+  "px-2 pb-1 pt-2 text-[12px] font-medium text-muted";
 const daftarEmoji = ["😀", "🎉", "✅", "❌", "⭐", "💡", "📌", "⚠️", "🔗", "📚", "🎓", "💬"];
 const daftarWarna = [
   { label: "Merah", hex: "#d32f2f" },
@@ -164,9 +164,9 @@ function MenuRow({
       // Cegah blur supaya seleksi textarea tidak hilang saat baris diklik.
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
-      className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] hover:bg-chrome"
+      className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] hover:bg-chrome"
     >
-      <Ikon size={16} strokeWidth={1.75} className="shrink-0 text-muted" aria-hidden />
+      <Ikon size={18} strokeWidth={1.5} className="shrink-0 text-muted" aria-hidden />
       {label}
     </button>
   );
@@ -459,7 +459,7 @@ export default function EditorMarkdown({
     warnaTampil.length === 0;
 
   return (
-    <div className="w-full max-w-[800px] overflow-hidden rounded-md border border-line">
+    <div className="w-full max-w-[800px] overflow-hidden rounded-lg border border-line">
       <div className="flex h-8 items-stretch bg-chrome text-[13px]">
         <button
           type="button"
@@ -492,10 +492,10 @@ export default function EditorMarkdown({
           {/* Tombol utama; di layar sempit baris ini discroll ke kanan. */}
           <div className={`min-w-0 flex-1 ${toolbarRow}`}>
             <ToolButton label="Urungkan" onClick={() => riwayat("undo")}>
-              <Undo2 size={16} strokeWidth={1.75} aria-hidden />
+              <Undo2 size={18} strokeWidth={1.5} aria-hidden />
             </ToolButton>
             <ToolButton label="Ulangi" onClick={() => riwayat("redo")}>
-              <Redo2 size={16} strokeWidth={1.75} aria-hidden />
+              <Redo2 size={18} strokeWidth={1.5} aria-hidden />
             </ToolButton>
 
             <div data-heading ref={headingRef} className="relative">
@@ -517,8 +517,8 @@ export default function EditorMarkdown({
                 }}
               >
                 <span className="flex items-center gap-0.5">
-                  <Heading size={16} strokeWidth={1.75} aria-hidden />
-                  <ChevronDown size={10} strokeWidth={1.75} aria-hidden />
+                  <Heading size={18} strokeWidth={1.5} aria-hidden />
+                  <ChevronDown size={18} strokeWidth={1.5} aria-hidden />
                 </span>
               </ToolButton>
             </div>
@@ -531,7 +531,7 @@ export default function EditorMarkdown({
                     top: posHeading.top,
                     transform: posHeading.naik ? "translateY(-100%)" : undefined,
                   }}
-                  className="absolute z-50 w-[150px] max-w-[calc(100vw-24px)] rounded-md border border-line bg-paper p-1 shadow-lg"
+                  className="absolute z-50 w-[150px] max-w-[calc(100vw-24px)] rounded-lg border border-line bg-paper p-1 shadow-lg"
                 >
                   {[1, 2, 3, 4, 5, 6].map((n) => (
                     <MenuRow
@@ -551,29 +551,29 @@ export default function EditorMarkdown({
               )}
 
             <ToolButton label="Tebal" onClick={() => bungkus("**", "**", "teks")}>
-              <Bold size={16} strokeWidth={1.75} aria-hidden />
+              <Bold size={18} strokeWidth={1.5} aria-hidden />
             </ToolButton>
             <ToolButton label="Miring" onClick={() => bungkus("*", "*", "teks")}>
-              <Italic size={16} strokeWidth={1.75} aria-hidden />
+              <Italic size={18} strokeWidth={1.5} aria-hidden />
             </ToolButton>
             <ToolButton label="Bawah" onClick={() => bungkus("<u>", "</u>", "teks")}>
-              <Underline size={16} strokeWidth={1.75} aria-hidden />
+              <Underline size={18} strokeWidth={1.5} aria-hidden />
             </ToolButton>
             <ToolButton label="Coret" onClick={() => bungkus("~~", "~~", "teks")}>
-              <Strikethrough size={16} strokeWidth={1.75} aria-hidden />
+              <Strikethrough size={18} strokeWidth={1.5} aria-hidden />
             </ToolButton>
           </div>
 
           <div data-alat-lain className="relative shrink-0">
             <ToolButton label="Alat lainnya" onClick={() => setMenuAlat((v) => !v)}>
-              <Ellipsis size={16} strokeWidth={1.75} aria-hidden />
+              <Ellipsis size={18} strokeWidth={1.5} aria-hidden />
             </ToolButton>
             {menuAlat && (
-              <div className="absolute right-0 top-full z-20 mt-1 flex max-h-[240px] w-[256px] max-w-[calc(100vw-48px)] flex-col overflow-y-auto rounded-md border border-line bg-paper p-1 shadow-lg">
+              <div className="absolute right-0 top-full z-20 mt-1 flex max-h-[240px] w-[256px] max-w-[calc(100vw-48px)] flex-col overflow-y-auto rounded-lg border border-line bg-paper p-1 shadow-lg">
                 <div className="sticky top-0 z-10 bg-paper pb-1">
                   <Search
-                    size={14}
-                    strokeWidth={1.75}
+                    size={18}
+                    strokeWidth={1.5}
                     className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-muted"
                     aria-hidden
                   />
@@ -583,7 +583,7 @@ export default function EditorMarkdown({
                     onChange={(e) => setCari(e.target.value)}
                     placeholder="Cari alat..."
                     aria-label="Cari alat"
-                    className="h-7 w-full rounded-md border border-line bg-paper pl-7 pr-2 text-[13px] placeholder:text-muted focus:outline-none"
+                    className="h-7 w-full rounded-lg border border-line bg-paper pl-7 pr-2 text-[13px] placeholder:text-muted focus:outline-none"
                   />
                 </div>
                 {menuBagian.map(({ judul, items }) => {
@@ -636,7 +636,7 @@ export default function EditorMarkdown({
                           aria-label={`Warna ${w.label}`}
                           onMouseDown={(e) => e.preventDefault()}
                           onClick={() => bungkus(`<font color="${w.hex}">`, "</font>", "teks")}
-                          className="h-7 w-7 rounded-md border border-line"
+                          className="h-7 w-7 rounded-lg border border-line"
                           style={{ backgroundColor: w.hex }}
                         />
                       ))}

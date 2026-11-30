@@ -8,16 +8,16 @@ export default function SessionExpiredDialog() {
       aria-labelledby="session-dialog-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 px-4"
     >
-      <div className="w-full max-w-[380px] rounded-[10px] border border-line bg-paper p-6 shadow-lg text-center">
+      <div className="w-full max-w-[380px] rounded-2xl border border-line bg-paper p-6 shadow-lg text-center">
         <p
           aria-hidden
-          className="text-[32px] font-bold leading-none text-fill"
+          className="text-[40px] font-semibold leading-none text-fill"
         >
           401
         </p>
         <h2
           id="session-dialog-title"
-          className="mt-4 text-[18px] font-bold leading-[22px]"
+          className="mt-4 text-[18px] font-semibold leading-[22px]"
         >
           Sesi berakhir
         </h2>
@@ -26,7 +26,7 @@ export default function SessionExpiredDialog() {
         </p>
         <Link
           href="/login"
-          className="mt-6 inline-flex h-10 w-full items-center justify-center rounded-md bg-dark text-[13px] text-paper hover:opacity-90 transition-opacity"
+          className="mt-6 inline-flex h-10 w-full items-center justify-center rounded-lg bg-dark text-[13px] text-paper hover:opacity-90 transition-opacity"
         >
           Masuk kembali
         </Link>

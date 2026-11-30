@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { Check, X } from "lucide-react";
 
 export type ToastType = "success" | "error" | "info";
 
@@ -32,33 +33,16 @@ export default function Toast({
     <div
       role="status"
       aria-live="polite"
-      className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-[10px] px-5 py-3 text-[13px] shadow-md ${bg[type]}`}
+      className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-xl px-5 py-3 text-[13px] shadow-md ${bg[type]}`}
     >
-      {type === "success" && (
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-          <path
-            d="M2 7l3.5 3.5 6.5-7"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )}
+      {type === "success" && <Check size={18} strokeWidth={1.5} aria-hidden />}
       <span>{message}</span>
       <button
         onClick={onClose}
         className="ml-1 opacity-60 hover:opacity-100 transition-opacity"
         aria-label="Tutup notifikasi"
       >
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-          <path
-            d="M1.5 1.5l9 9M10.5 1.5l-9 9"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-        </svg>
+        <X size={18} strokeWidth={1.5} aria-hidden />
       </button>
     </div>
   );

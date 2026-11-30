@@ -3,7 +3,6 @@
 import { useState } from "react";
 import ArticleCard from "@/components/ArticleCard";
 import Pagination from "@/components/Pagination";
-import Reveal from "@/components/Reveal";
 import { categories, type ArticleSummary } from "@/lib/data";
 
 type CardArticle = ArticleSummary & { readCount?: number };
@@ -53,17 +52,17 @@ export default function CategoryTabs({ articles }: { articles: CardArticle[] }) 
               onClick={() => goToTab(c.slug)}
               aria-current={isActive ? "page" : undefined}
               className={[
-                "flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 transition-colors",
+                "flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 transition-colors duration-150",
                 isActive
-                  ? "bg-fill font-medium text-ink"
+                  ? "bg-brand font-medium text-white"
                   : "text-muted hover:bg-fill hover:text-ink",
               ].join(" ")}
             >
               {c.name}
               <span
                 className={[
-                  "text-[11px] leading-none",
-                  isActive ? "text-muted" : "opacity-70",
+                  "text-[12px] leading-none tabular-nums",
+                  isActive ? "text-white/75" : "opacity-70",
                 ].join(" ")}
               >
                 {c.count}
@@ -80,14 +79,10 @@ export default function CategoryTabs({ articles }: { articles: CardArticle[] }) 
       ) : (
         <>
           <div className="mt-10 columns-1 gap-6 sm:columns-2 lg:columns-3">
-            {visible.map((article, idx) => (
-              <Reveal
-                key={article.slug}
-                delayMs={(idx % 3) * 75}
-                className="mb-6 break-inside-avoid"
-              >
+            {visible.map((article) => (
+              <div key={article.slug} className="mb-6 break-inside-avoid">
                 <ArticleCard article={article} />
-              </Reveal>
+              </div>
             ))}
           </div>
 

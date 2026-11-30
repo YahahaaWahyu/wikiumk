@@ -36,7 +36,7 @@ export default function AdminDeleteButton({
       <button
         type="button"
         onClick={() => { setOpen(true); setStatus("idle"); }}
-        className="inline-flex h-8 items-center justify-center rounded-md px-3 text-[13px] bg-dark text-paper hover:opacity-90 transition-opacity"
+        className="inline-flex h-8 items-center justify-center rounded-lg px-3 text-[13px] bg-dark text-paper hover:opacity-90 transition-opacity"
       >
         Hapus
       </button>

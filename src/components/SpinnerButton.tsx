@@ -16,7 +16,7 @@ export default function SpinnerButton({
   ...props
 }: SpinnerButtonProps) {
   const base =
-    "inline-flex h-10 items-center justify-center gap-2 rounded-md px-6 text-[13px] transition-opacity disabled:cursor-not-allowed disabled:opacity-60";
+    "inline-flex h-10 items-center justify-center gap-2 rounded-lg px-6 text-[13px] transition-opacity disabled:cursor-not-allowed disabled:opacity-60";
 
   const variants: Record<string, string> = {
     primary: "bg-dark text-paper hover:opacity-90",

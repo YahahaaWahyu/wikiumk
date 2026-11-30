@@ -2,8 +2,8 @@ export function SkeletonCard() {
   return (
     <div className="flex flex-col animate-pulse">
       <div className="h-[14px] w-20 rounded-[10px] bg-fill" />
-      <div className="mt-3 h-[18px] w-full rounded-md bg-fill" />
-      <div className="mt-1 h-[18px] w-4/5 rounded-md bg-fill" />
+      <div className="mt-3 h-[18px] w-full rounded-lg bg-fill" />
+      <div className="mt-1 h-[18px] w-4/5 rounded-lg bg-fill" />
       <div className="mt-[30px] h-[13px] w-full rounded bg-chrome" />
       <div className="mt-1 h-[13px] w-3/5 rounded bg-chrome" />
       <div className="mt-[27px] flex justify-between">
@@ -21,8 +21,8 @@ export function SkeletonArticleDetail() {
   return (
     <div className="animate-pulse space-y-4">
       <div className="h-[13px] w-32 rounded bg-chrome" />
-      <div className="h-[29px] w-3/4 rounded-md bg-fill" />
-      <div className="h-[29px] w-1/2 rounded-md bg-fill" />
+      <div className="h-[29px] w-3/4 rounded-lg bg-fill" />
+      <div className="h-[29px] w-1/2 rounded-lg bg-fill" />
       <div className="mt-5 flex gap-4">
         <div className="h-[13px] w-20 rounded bg-chrome" />
         <div className="h-[13px] w-24 rounded bg-chrome" />
@@ -56,7 +56,7 @@ export function SkeletonTableRow() {
         <div className="h-[13px] w-20 rounded bg-fill" />
       </td>
       <td className="h-[56px] px-4 align-middle">
-        <div className="h-8 w-16 rounded-md bg-fill" />
+        <div className="h-8 w-16 rounded-lg bg-fill" />
       </td>
     </tr>
   );

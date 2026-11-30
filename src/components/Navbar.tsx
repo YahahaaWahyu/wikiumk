@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { Menu, X } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { authClient } from "@/lib/auth-client";
 
@@ -58,6 +59,7 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
               key={l.href}
               href={l.href}
               onClick={(e) => handleLinkClick(e, l.href)}
+              className="transition-opacity hover:opacity-70"
             >
               {l.label}
             </Link>
@@ -66,14 +68,13 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
 
         {variant === "admin" ? (
           <div className="ml-auto hidden items-center gap-3 lg:flex">
-            <div className="ml-6 flex items-center gap-[13px]">
-              <span className="h-8 w-8 rounded-md bg-fill" aria-hidden />
+            <div className="ml-6 flex items-center gap-3">
               <span className="text-[13px]">Admin</span>
             </div>
             <button
               type="button"
               onClick={handleSignOut}
-                  className="h-8 w-16 rounded-md border border-line bg-chrome text-[13px] text-ink"
+              className="h-8 w-16 rounded-lg border border-line bg-chrome text-[13px] text-ink transition-colors hover:bg-fill"
             >
               Keluar
             </button>
@@ -83,14 +84,13 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
           <div className="ml-auto hidden items-center gap-3 lg:flex">
             {session ? (
               <>
-                <div className="ml-6 flex items-center gap-[13px]">
-                  <span className="h-8 w-8 rounded-md bg-fill" aria-hidden />
+                <div className="ml-6 flex items-center gap-3">
                   <span className="text-[13px]">{session.user.name}</span>
                 </div>
                 <button
                   type="button"
                   onClick={handleSignOut}
-              className="h-8 w-16 rounded-md border border-line bg-chrome text-[13px] text-ink"
+                  className="h-8 w-16 rounded-lg border border-line bg-chrome text-[13px] text-ink transition-colors hover:bg-fill"
                 >
                   Keluar
                 </button>
@@ -98,7 +98,7 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
             ) : (
               <Link
                 href="/login"
-                className="ml-6 flex h-8 w-24 items-center justify-center rounded-md bg-dark text-[13px] text-paper"
+                className="ml-6 flex h-8 w-24 items-center justify-center rounded-lg bg-dark text-[13px] text-paper transition-opacity hover:opacity-90"
               >
                 Masuk
               </Link>
@@ -114,11 +114,13 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
             aria-expanded={open}
             aria-label={open ? "Tutup menu" : "Buka menu"}
             onClick={() => setOpen((o) => !o)}
-            className="flex h-9 w-9 flex-col items-center justify-center gap-[5px] rounded-md border border-white/30 dark:border-line"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/30 transition-colors hover:bg-white/10 dark:border-line dark:hover:bg-fill"
           >
-            <span className="h-px w-4 bg-current" />
-            <span className="h-px w-4 bg-current" />
-            <span className="h-px w-4 bg-current" />
+            {open ? (
+              <X size={18} strokeWidth={1.5} aria-hidden />
+            ) : (
+              <Menu size={18} strokeWidth={1.5} aria-hidden />
+            )}
           </button>
         </div>
       </div>
@@ -130,6 +132,7 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
               <Link
                 key={l.href}
                 href={l.href}
+                className="transition-opacity hover:opacity-70"
                 onClick={(e) => {
                   // Menu tertutup mengubah tinggi layout, jadi scroll setelah DOM update.
                   const [path] = l.href.split("#");
@@ -148,11 +151,19 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
             ))}
             {variant !== "admin" &&
               (session ? (
-                <button type="button" onClick={handleSignOut} className="text-left">
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="text-left transition-opacity hover:opacity-70"
+                >
                   Keluar
                 </button>
               ) : (
-                <Link href="/login" onClick={() => setOpen(false)}>
+                <Link
+                  href="/login"
+                  onClick={() => setOpen(false)}
+                  className="transition-opacity hover:opacity-70"
+                >
                   Masuk
                 </Link>
               ))}

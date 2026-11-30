@@ -32,7 +32,7 @@ export default async function ArticlePage({
     <>
       <Navbar />
       <main className="mx-auto w-full max-w-[800px] px-4 pt-12 lg:px-0">
-        <nav aria-label="Breadcrumb" className="text-[13px] leading-4 text-muted">
+        <nav aria-label="Breadcrumb" className="text-[13px] leading-5 text-muted">
           <Link href="/" className="hover:underline">
             Beranda
           </Link>
@@ -44,17 +44,21 @@ export default async function ArticlePage({
           <span>{article.title}</span>
         </nav>
 
-        <h1 className="mt-3 text-[24px] font-bold leading-[29px] lg:text-[32px] lg:leading-[39px]">
+        <h1 className="mt-3 text-[24px] font-semibold leading-8">
           {article.title}
         </h1>
 
-        <p className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] leading-4 text-muted">
+        <p className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-2 text-[13px] leading-5 text-muted">
           <span>{article.author.name}</span>
-          <span>- {formatDate(article.createdAt)}</span>
-          <span>- {article.readCount} dibaca</span>
+          <span className="font-mono text-[12px] leading-4 tabular-nums">
+            {formatDate(article.createdAt)}
+          </span>
+          <span className="font-mono text-[12px] leading-4 tabular-nums">
+            {article.readCount} dibaca
+          </span>
         </p>
 
-        <span className="mt-4 inline-block rounded-[10px] bg-chrome px-[10px] py-[3px] text-[11px] leading-[14px] text-muted">
+        <span className="mt-4 inline-block rounded-lg bg-chrome px-3 py-1 text-[12px] leading-4 text-muted">
           {article.category.name}
         </span>
 
@@ -62,7 +66,7 @@ export default async function ArticlePage({
 
         {/* break-words: warisan overflow-wrap supaya token panjang tanpa spasi
             (tautan, id, kata uji) patah di kolom, bukan menembus keluar. */}
-        <div className="mt-[34px] text-[15px] leading-[26px] break-words">
+        <div className="mt-8 text-[15px] leading-6 break-words">
           <MDXRemote
             source={article.content}
             components={mdxComponents}
@@ -71,7 +75,7 @@ export default async function ArticlePage({
         </div>
 
         {wasUpdated && (
-          <p className="mt-10 text-[11px] leading-[13px] text-muted">
+          <p className="mt-10 font-mono text-[12px] leading-4 tabular-nums text-muted">
             Diperbarui {formatDate(article.updatedAt)}
           </p>
         )}

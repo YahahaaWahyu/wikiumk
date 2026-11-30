@@ -14,7 +14,7 @@ export default function Button({
   children: React.ReactNode;
 }) {
   const classes = [
-    "inline-flex h-10 items-center justify-center rounded-md px-6 text-[13px]",
+    "inline-flex h-10 items-center justify-center rounded-lg px-6 text-[13px]",
     variant === "primary" ? "bg-dark text-paper" : "border border-line bg-chrome text-ink",
   ].join(" ");
 

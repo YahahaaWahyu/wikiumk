@@ -71,7 +71,7 @@ function PageLink({
   children: React.ReactNode;
 }) {
   const classes = [
-    "flex h-8 w-8 items-center justify-center rounded-md border text-[13px]",
+    "flex h-8 w-8 items-center justify-center rounded-lg border text-[13px]",
     current
       ? "border-dark bg-dark text-paper"
       : enabled
