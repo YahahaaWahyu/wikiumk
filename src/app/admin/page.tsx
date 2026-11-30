@@ -2,7 +2,8 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import Pagination from "@/components/Pagination";
-import { searchArticles, categories } from "@/lib/data";
+import DeleteArticleButton from "@/components/DeleteArticleButton";
+import { getCategories, searchArticles } from "@/lib/articles";
 
 // searchParams menentukan isi tabel, jadi route ini wajib dirender per-request.
 export const instant = false;
@@ -28,7 +29,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Pa
   const rawPage = typeof sp.page === "string" ? Number(sp.page) : 1;
   const page = Number.isFinite(rawPage) && rawPage > 1 ? rawPage : 1;
 
-  const { data, pagination } = searchArticles(q, selectedCategory, page);
+  const categories = await getCategories();
+  const { data, pagination } = await searchArticles(q, selectedCategory, page);
 
   const buildLink = (target: number, categorySlug?: string) => {
     const params = new URLSearchParams();
@@ -126,14 +128,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Pa
                       >
                         Ubah
                       </Link>
-                      {/* Hapus menunggu dialog konfirmasi yang belum digambar di wireframe. */}
-                      <button
-                        type="button"
-                        disabled
-                        className={`${rowButtonClass} bg-dark text-paper disabled:opacity-40`}
-                      >
-                        Hapus
-                      </button>
+                      <DeleteArticleButton slug={article.slug} title={article.title} />
                     </span>
                   </td>
                 </tr>
