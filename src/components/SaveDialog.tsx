@@ -5,10 +5,9 @@
 interface SaveDialogProps {
   articleTitle: string;
   isEdit: boolean;
-  // Menyimpan sedang berjalan, tombol dikunci supaya tidak terklik dua kali.
-  busy?: boolean;
-  // Penolakan server (validasi, sesi, role) ditampilkan di dalam dialog.
-  error?: string | null;
+  // Saat true permintaan sudah berjalan, tombol konfirmasi dikunci supaya
+  // klik ganda tidak mengirim dua kali.
+  busy: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 }
@@ -16,8 +15,7 @@ interface SaveDialogProps {
 export default function SaveDialog({
   articleTitle,
   isEdit,
-  busy = false,
-  error = null,
+  busy,
   onCancel,
   onConfirm,
 }: SaveDialogProps) {
@@ -43,21 +41,11 @@ export default function SaveDialog({
           akan disimpan.
         </p>
 
-        {error && (
-          <p
-            role="alert"
-            className="mt-3 rounded-md border border-line bg-chrome px-3 py-2 text-[13px] leading-4 text-ink"
-          >
-            {error}
-          </p>
-        )}
-
         <div className="mt-6 flex justify-end gap-[10px]">
           <button
             type="button"
             onClick={onCancel}
-            disabled={busy}
-            className="inline-flex h-9 items-center justify-center rounded-md border border-line bg-chrome px-5 text-[13px] text-ink hover:bg-fill transition-colors disabled:opacity-40"
+            className="inline-flex h-9 items-center justify-center rounded-md border border-line bg-chrome px-5 text-[13px] text-ink hover:bg-fill transition-colors"
           >
             Batal
           </button>
@@ -67,7 +55,7 @@ export default function SaveDialog({
             disabled={busy}
             className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-dark px-5 text-[13px] text-paper hover:opacity-90 transition-opacity disabled:opacity-40"
           >
-            {busy ? "Menyimpan…" : isEdit ? "Simpan perubahan" : "Simpan"}
+            {isEdit ? "Simpan perubahan" : "Simpan"}
           </button>
         </div>
       </div>

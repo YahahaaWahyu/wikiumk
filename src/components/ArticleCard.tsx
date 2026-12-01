@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ArticleSummary } from "@/lib/data";
-import { formatDate } from "@/lib/format";
+import { formatDate } from "@/lib/data";
 
 export default function ArticleCard({
   article,

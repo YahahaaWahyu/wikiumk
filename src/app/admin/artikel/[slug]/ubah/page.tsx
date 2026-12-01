@@ -2,15 +2,11 @@ import { notFound } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ArticleForm from "@/components/ArticleForm";
-import { findArticle, getCategories, getSlugs } from "@/lib/data";
+import { findArticle, getCategories } from "@/lib/articles";
 
 // Params dibaca langsung di komponen, jadi route ini dirender blocking.
 // Baris ini mematikan validasi prerender, bukan memblokir navigasi.
 export const instant = false;
-
-export async function generateStaticParams() {
-  return (await getSlugs()).map((slug) => ({ slug }));
-}
 
 export default async function EditArticle({
   params,
@@ -18,10 +14,7 @@ export default async function EditArticle({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [article, categories] = await Promise.all([
-    findArticle(slug),
-    getCategories(),
-  ]);
+  const [article, categories] = await Promise.all([findArticle(slug), getCategories()]);
   if (!article) notFound();
 
   return (
@@ -29,7 +22,7 @@ export default async function EditArticle({
       <Navbar variant="admin" />
       <main className="px-4 pt-12 pb-10 lg:px-[120px]">
         <div className="max-w-[800px]">
-          <ArticleForm article={article} categories={categories} />
+          <ArticleForm mode="edit" article={article} categories={categories} />
         </div>
       </main>
       <Footer />

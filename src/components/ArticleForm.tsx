@@ -1,56 +1,68 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
 import EditorMarkdown from "@/components/EditorMarkdown";
 import Field, { inputClass } from "@/components/Field";
 import SaveDialog from "@/components/SaveDialog";
-import type { ArticleDetail, Category } from "@/lib/data";
-import { formatDate } from "@/lib/format";
-import { simpanArtikel } from "@/app/admin/artikel/actions";
+import { formatDate, type ArticleDetail, type Category } from "@/lib/data";
 
 const buttonClass =
   "inline-flex h-10 min-w-[140px] items-center justify-center rounded-md px-6 text-[13px]";
 
 export default function ArticleForm({
+  mode,
   article,
   categories,
 }: {
+  mode: "new" | "edit";
   article?: ArticleDetail;
   categories: Category[];
 }) {
-  // Mode diturunkan dari keberadaan artikel, jadi keduanya tidak bisa beda pendapat.
-  const isEdit = !!article;
+  const isEdit = mode === "edit";
   const router = useRouter();
   const [title, setTitle] = useState(article?.title ?? "");
+  const [category, setCategory] = useState(article?.category.slug ?? "");
   const [summary, setSummary] = useState(article?.summary ?? "");
   const [content, setContent] = useState(article?.content ?? "");
-  const [category, setCategory] = useState(article?.category.slug ?? "");
   const [dialog, setDialog] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Ref sinkron berfungsi sebagai penjaga karena render ulang yang menonaktifkan
+  // tombol selesai setelah klik kedua bisa tiba, jadi ref ini yang menahan klik ganda.
+  const savingRef = useRef(false);
 
-  const simpan = async () => {
-    setBusy(true);
+  async function save() {
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setSaving(true);
     setError(null);
-    const hasil = await simpanArtikel({
-      slug: article?.slug,
-      title,
-      summary,
-      content,
-      categorySlug: category,
-    });
-    setBusy(false);
-    if (!hasil.ok) {
-      // Dialog tetap terbuka supaya pesan penolakan terbaca, bukan hilang diam-diam.
-      setError(hasil.error ?? "Gagal menyimpan.");
-      return;
+    try {
+      const res = await fetch(isEdit ? `/api/articles/${encodeURIComponent(article!.slug)}` : "/api/articles", {
+        method: isEdit ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, category, summary, content }),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { message?: string } | null;
+        savingRef.current = false;
+        setError(body?.message ?? "Gagal menyimpan artikel");
+        setDialog(false);
+        return;
+      }
+      // Pada jalur sukses ref sengaja tidak dilepas karena dialog baru benar-benar
+      // hilang saat navigasi selesai dan jendela itu harus tetap terkunci.
+      router.push("/admin");
+      router.refresh();
+    } catch {
+      savingRef.current = false;
+      setError("Gagal menyimpan artikel, periksa koneksi");
+      setDialog(false);
+    } finally {
+      setSaving(false);
     }
-    setDialog(false);
-    router.push("/admin");
-    router.refresh();
-  };
+  }
 
   return (
     <>
@@ -76,7 +88,6 @@ export default function ArticleForm({
         className={isEdit ? "mt-[30px]" : "mt-8"}
         onSubmit={(e) => {
           e.preventDefault();
-          setError(null);
           setDialog(true);
         }}
       >
@@ -158,6 +169,12 @@ export default function ArticleForm({
           </p>
         )}
 
+        {error && (
+          <p role="alert" className="mt-4 text-[13px] leading-4 text-red-600">
+            {error}
+          </p>
+        )}
+
         <div className="mt-10 flex justify-end gap-[14px]">
           <Link
             href="/admin"
@@ -165,7 +182,7 @@ export default function ArticleForm({
           >
             Batal
           </Link>
-          <button type="submit" className={`${buttonClass} bg-dark text-paper`}>
+          <button type="submit" disabled={saving} className={`${buttonClass} bg-dark text-paper disabled:opacity-40`}>
             {isEdit ? "Simpan perubahan" : "Simpan"}
           </button>
         </div>
@@ -176,14 +193,9 @@ export default function ArticleForm({
         <SaveDialog
           articleTitle={title}
           isEdit={isEdit}
-          busy={busy}
-          error={error}
-          onCancel={() => {
-            if (busy) return;
-            setDialog(false);
-            setError(null);
-          }}
-          onConfirm={simpan}
+          busy={saving}
+          onCancel={() => setDialog(false)}
+          onConfirm={() => void save()}
         />
       )}
     </>

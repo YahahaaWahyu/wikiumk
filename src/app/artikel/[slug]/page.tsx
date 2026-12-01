@@ -6,16 +6,13 @@ import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import { mdxComponents } from "@/components/mdx";
 import { mdxOptions } from "@/lib/mdx-options";
-import { findArticle, getSlugs } from "@/lib/data";
-import { formatDate } from "@/lib/format";
+import { findArticle, incrementReadCount } from "@/lib/articles";
+import { formatDate } from "@/lib/data";
 
-// Rute ini membaca database per-request, jadi navigasi menunggu server.
-// Baris ini mematikan validasi prerender, bukan memblokir navigasi.
+// Datanya dibaca dari database per-request (bukan prerender lagi), jadi route
+// ini tidak memakai "use cache" dan tidak punya generateStaticParams.
+// Baris ini hanya mematikan validasi instant-navigation.
 export const instant = false;
-
-export async function generateStaticParams() {
-  return (await getSlugs()).map((slug) => ({ slug }));
-}
 
 export default async function ArticlePage({
   params,
@@ -25,6 +22,9 @@ export default async function ArticlePage({
   const { slug } = await params;
   const article = await findArticle(slug);
   if (!article) notFound();
+
+  // Baca dicatat lewat increment terpisah agar GET-nya tetap tidak menulis.
+  const readCount = (await incrementReadCount(slug)) ?? article.readCount;
 
   const wasUpdated = article.updatedAt !== article.createdAt;
 
@@ -51,7 +51,7 @@ export default async function ArticlePage({
         <p className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] leading-4 text-muted">
           <span>{article.author.name}</span>
           <span>- {formatDate(article.createdAt)}</span>
-          <span>- {article.readCount} dibaca</span>
+          <span>- {readCount} dibaca</span>
         </p>
 
         <span className="mt-4 inline-block rounded-[10px] bg-chrome px-[10px] py-[3px] text-[11px] leading-[14px] text-muted">

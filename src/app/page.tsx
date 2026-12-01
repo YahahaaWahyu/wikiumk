@@ -3,7 +3,7 @@ import CategoryChip from "@/components/CategoryChip";
 import Pagination from "@/components/Pagination";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
-import { searchArticles, getCategories } from "@/lib/data";
+import { getCategories, searchArticles } from "@/lib/articles";
 
 // searchParams menentukan isi halaman, jadi route ini wajib dirender per-request.
 export const instant = false;
@@ -15,12 +15,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
   const q = typeof sp.q === "string" ? sp.q : "";
   const selectedCategory = typeof sp.category === "string" ? sp.category : "";
   const rawPage = typeof sp.page === "string" ? Number(sp.page) : 1;
-  const page = Number.isFinite(rawPage) && rawPage > 1 ? rawPage : 1;
+  const page = Number.isInteger(rawPage) && rawPage > 1 ? rawPage : 1;
 
-  const [{ data, pagination }, categories] = await Promise.all([
-    searchArticles(q, selectedCategory, page),
-    getCategories(),
-  ]);
+  const categories = await getCategories();
+  const { data, pagination } = await searchArticles(q, selectedCategory, page);
 
   const buildLink = (target: number, categorySlug?: string) => {
     const params = new URLSearchParams();
