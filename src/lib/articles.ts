@@ -108,6 +108,17 @@ export async function findArticle(slug: string): Promise<ArticleDetail | null> {
   return row ? toDetail(row) : null;
 }
 
+// Seluruh artikel untuk halaman publik yang menyaring dan memaginasi di klien.
+// Shortcut: mengambil semua baris sekaligus; aman untuk arsip kampus kecil,
+// ganti ke kueri berpaginasi bila jumlah artikel melebihi beberapa ratus.
+export async function listAllArticles(): Promise<ArticleDetail[]> {
+  const rows = await prisma.article.findMany({
+    orderBy: { createdAt: "desc" },
+    include: articleInclude,
+  });
+  return rows.map(toDetail);
+}
+
 // Naikkan hitungan baca. GET sengaja tidak menambah supaya responsnya bisa
 // di-cache, sesuai kontrak openapi.yaml.
 export async function incrementReadCount(slug: string): Promise<number | null> {

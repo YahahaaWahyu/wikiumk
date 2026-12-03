@@ -4,11 +4,17 @@ import { useEffect, useState } from "react";
 import ArticleCard from "@/components/ArticleCard";
 import Pagination from "@/components/Pagination";
 import Reveal from "@/components/Reveal";
-import { categories, PER_PAGE, type ArticleSummary } from "@/lib/data";
+import { PER_PAGE, type ArticleSummary } from "@/lib/data";
 
 type CardArticle = ArticleSummary & { readCount?: number };
 
-export default function CategoryTabs({ articles }: { articles: CardArticle[] }) {
+export default function CategoryTabs({
+  articles,
+  categories,
+}: {
+  articles: CardArticle[];
+  categories: { slug: string; name: string; articleCount: number }[];
+}) {
   const [active, setActive] = useState("");
   const [page, setPage] = useState(1);
 
@@ -21,7 +27,7 @@ export default function CategoryTabs({ articles }: { articles: CardArticle[] }) 
       // Instant (bukan smooth) karena ini landing dari halaman lain, bukan klik tab di tempat
       document.getElementById("kategori")?.scrollIntoView({ behavior: "instant" });
     }
-  }, []);
+  }, [categories]);
 
   const filtered = active
     ? articles.filter((a) => a.category.slug === active)
@@ -34,12 +40,12 @@ export default function CategoryTabs({ articles }: { articles: CardArticle[] }) 
   function goToTab(slug: string) {
     setActive(active === slug ? "" : slug);
     setPage(1);
-    document.getElementById("kategori")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("kategori")?.scrollIntoView();
   }
 
   function goToPage(p: number) {
     setPage(p);
-    document.getElementById("kategori")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("kategori")?.scrollIntoView();
   }
 
   const filterItems = [
@@ -101,7 +107,12 @@ export default function CategoryTabs({ articles }: { articles: CardArticle[] }) 
           </div>
 
           <div className="mt-16">
-            <Pagination page={current} totalPages={totalPages} onPage={goToPage} />
+            <Pagination
+              page={current}
+              totalPages={totalPages}
+              onPage={goToPage}
+              label="Halaman kategori"
+            />
           </div>
         </>
       )}

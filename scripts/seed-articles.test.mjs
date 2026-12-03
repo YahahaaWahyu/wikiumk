@@ -83,7 +83,7 @@ const second = await seedCategoriesAndArticles(fakeClient, "admin-id-1");
 assert.deepEqual(second, { categoriesInserted: 0, articlesInserted: 0 });
 assert.equal(articlesTable.get("beasiswa-ppm-2026").title, "Judul Diubah Admin");
 
-// 3. Sumber kebenaran artikel sudah ada di database dan src/lib/data.ts membaca
-//    Prisma, jadi tidak ada salinan kedua yang perlu disinkronkan.
+// 3. Sumber kebenaran artikel cuma ada di database, jadi tidak ada salinan
+//    kedua di src/lib/data.ts yang perlu disinkronkan.
 
 console.log("seed-articles: semua asersi lulus ✓");

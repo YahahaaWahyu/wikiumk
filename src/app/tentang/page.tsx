@@ -1,9 +1,14 @@
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
-import { articles, categories } from "@/lib/data";
+import { getCategories, listAllArticles } from "@/lib/articles";
 
-export default function TentangPage() {
+// Dibaca dari database per-request supaya angka arsip selalu sama dengan
+// yang dikelola admin. Baris ini mematikan validasi instant-navigation.
+export const instant = false;
+
+export default async function TentangPage() {
+  const [articles, categories] = await Promise.all([listAllArticles(), getCategories()]);
   return (
     <>
       <Navbar />

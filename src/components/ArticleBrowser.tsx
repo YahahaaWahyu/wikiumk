@@ -49,7 +49,7 @@ export default function ArticleBrowser({ articles }: { articles: CardArticle[] }
 
   function goToPage(p: number) {
     setPage(p);
-    document.getElementById("artikel")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById("artikel")?.scrollIntoView();
   }
 
   return (
@@ -151,7 +151,12 @@ export default function ArticleBrowser({ articles }: { articles: CardArticle[] }
       </div>
 
       <div className="relative z-10 mt-20 lg:pr-[332px]">
-        <Pagination page={current} totalPages={totalPages} onPage={goToPage} />
+        <Pagination
+          page={current}
+          totalPages={totalPages}
+          onPage={goToPage}
+          label="Halaman artikel"
+        />
       </div>
     </>
   );

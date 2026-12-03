@@ -5,18 +5,21 @@ export default function Pagination({
   totalPages,
   buildHref,
   onPage,
+  label = "Halaman",
 }: {
   page: number;
   totalPages: number;
   buildHref?: (page: number) => string;
   onPage?: (page: number) => void;
+  // Dipakai saat satu halaman memuat dua paginasi supaya landmarknya tak kembar.
+  label?: string;
 }) {
   if (totalPages <= 1) return null;
 
   const numbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
-    <nav aria-label="Halaman" className="flex items-center justify-center gap-2">
+    <nav aria-label={label} className="flex items-center justify-center gap-2">
       <PageLink
         enabled={page > 1}
         href={page > 1 && buildHref ? buildHref(shiftPage(page, -1)) : undefined}
@@ -76,14 +79,21 @@ function PageLink({
       ? "border-dark bg-dark text-paper"
       : enabled
         ? "border-line bg-paper text-ink"
-        : "border-line bg-paper text-fill",
+        : "border-line bg-paper text-muted",
   ].join(" ");
 
   if (!enabled || (!href && !onClick)) {
+    // Tombol sungguhan yang disabled, supaya pembaca layar menyebut statusnya
+    // dan panahnya tak hilang seperti lingkaran kosong.
     return (
-      <span aria-disabled="true" className={classes}>
+      <button
+        type="button"
+        disabled
+        aria-label={label}
+        className={`${classes} cursor-not-allowed opacity-60`}
+      >
         {children}
-      </span>
+      </button>
     );
   }
 

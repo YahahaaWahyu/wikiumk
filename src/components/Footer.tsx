@@ -3,7 +3,7 @@ import Link from "next/link";
 const LINKS = [
   { href: "/beranda", label: "Beranda" },
   { href: "/beranda#kategori", label: "Kategori" },
-  { href: "/beranda#tentang", label: "Tentang" },
+  { href: "/tentang", label: "Tentang" },
 ];
 
 export default function Footer() {

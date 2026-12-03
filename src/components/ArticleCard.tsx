@@ -13,7 +13,7 @@ export default function ArticleCard({
 }) {
   if (featured) {
     return (
-      <article className="surface flex h-full min-h-[280px] flex-col rounded-xl p-6 transition-transform duration-150 hover:-translate-y-0.5 lg:flex-row lg:gap-8">
+      <article className="surface relative flex h-full min-h-[280px] flex-col rounded-xl p-6 transition-transform duration-150 hover:-translate-y-0.5 lg:flex-row lg:gap-8">
         <div className="flex flex-col lg:w-1/2">
           <span
             className={`w-fit rounded-lg px-3 py-1 text-[12px] leading-4 ${categoryChipClass(article.category.slug)}`}
@@ -21,7 +21,10 @@ export default function ArticleCard({
             {article.category.name}
           </span>
           <h2 className="mt-3 text-[20px] font-medium leading-7">
-            <Link href={`/artikel/${article.slug}`} className="hover:underline">
+            <Link
+              href={`/artikel/${article.slug}`}
+              className="hover:underline after:absolute after:inset-0"
+            >
               {article.title}
             </Link>
           </h2>
@@ -43,7 +46,7 @@ export default function ArticleCard({
   return (
     <article
       className={[
-        "surface flex h-full flex-col rounded-xl transition-transform duration-150 hover:-translate-y-0.5",
+        "surface relative flex h-full flex-col rounded-xl transition-transform duration-150 hover:-translate-y-0.5",
         tall ? "min-h-[280px] p-6" : "p-6",
       ].join(" ")}
     >
@@ -54,7 +57,10 @@ export default function ArticleCard({
       </span>
 
       <h2 className="mt-3 text-[15px] font-medium leading-5">
-        <Link href={`/artikel/${article.slug}`} className="hover:underline">
+        <Link
+          href={`/artikel/${article.slug}`}
+          className="hover:underline after:absolute after:inset-0"
+        >
           {article.title}
         </Link>
       </h2>

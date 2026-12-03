@@ -12,7 +12,7 @@ export default function NotFoundPage({ message }: { message: string }) {
         </p>
         <h1 className="mt-6 text-[24px] font-semibold">{message}</h1>
         <Link
-          href="/"
+          href="/beranda"
           className="mt-8 inline-flex h-10 items-center justify-center rounded-lg bg-dark px-6 text-[13px] text-paper"
         >
           Ke beranda

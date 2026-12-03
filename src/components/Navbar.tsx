@@ -10,7 +10,7 @@ import { authClient } from "@/lib/auth-client";
 const GUEST_LINKS = [
   { href: "/beranda", label: "Beranda" },
   { href: "/beranda#kategori", label: "Kategori" },
-  { href: "/beranda#tentang", label: "Tentang" },
+  { href: "/tentang", label: "Tentang" },
 ];
 
 const ADMIN_LINKS = [
@@ -33,10 +33,10 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
     if (path !== pathname) return;
     e.preventDefault();
     if (hash) {
-      document.getElementById(hash)?.scrollIntoView({ behavior: "smooth" });
+      document.getElementById(hash)?.scrollIntoView();
       history.replaceState(null, "", href);
     } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0 });
       history.replaceState(null, "", href);
     }
   }
