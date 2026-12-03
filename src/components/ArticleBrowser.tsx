@@ -90,24 +90,39 @@ export default function ArticleBrowser({
         id="pita-search"
         className="sticky top-16 z-40 -mx-4 mt-4 border-b border-line bg-paper px-4 py-3 lg:-mx-[120px] lg:px-[120px]"
       >
-        {/* Selebar kolom grid kartu — di desktop menepi dari sidebar populer (300 + gap 32) */}
-        <div className="relative w-full lg:pr-[332px]">
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted"
-            strokeWidth={1.5}
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Cari artikel"
-            aria-label="Cari artikel"
-            className="h-10 w-full rounded-lg border border-line bg-paper pl-10 pr-4 text-[13px] placeholder:text-muted"
-          />
+        {/* Selebar kolom grid kartu, di desktop menepi dari sidebar populer (300 + gap 32) */}
+        <div className="flex w-full items-center gap-2 lg:pr-[332px]">
+          <div className="relative min-w-0 flex-1">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted"
+              strokeWidth={1.5}
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Cari artikel"
+              aria-label="Cari artikel"
+              className="h-10 w-full rounded-lg border border-line bg-paper pl-10 pr-4 text-[13px] placeholder:text-muted"
+            />
+          </div>
+          {/* Scope filter ikut pencarian, tetap terlihat setelah hasil muncul */}
+          <select
+            aria-label="Saring kategori"
+            value={category}
+            onChange={(e) => goToCategory(e.target.value)}
+            className="h-10 w-[168px] shrink-0 rounded-lg border border-line bg-paper px-3 text-[13px] text-ink"
+          >
+            {filterItems.map((c) => (
+              <option key={c.slug || "semua"} value={c.slug}>
+                {c.name} ({c.count})
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -153,9 +168,11 @@ export default function ArticleBrowser({
         <div className="min-w-0 flex-1">
           {visible.length === 0 ? (
             <p className="text-[13px] text-muted">
-              {category
-                ? "Belum ada artikel pada kategori ini."
-                : "Artikel tidak ditemukan"}
+              {term && category
+                ? "Tidak ada artikel yang cocok dengan pencarian di kategori ini."
+                : term
+                  ? "Artikel tidak ditemukan"
+                  : "Belum ada artikel pada kategori ini."}
             </p>
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
