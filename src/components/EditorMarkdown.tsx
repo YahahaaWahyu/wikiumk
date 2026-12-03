@@ -36,7 +36,6 @@ import {
   ListOrdered,
   Minus,
   Quote,
-  Redo2,
   Search,
   Sigma,
   SquareCode,
@@ -46,7 +45,6 @@ import {
   Superscript,
   Table as TableIcon,
   Underline,
-  Undo2,
   Workflow,
   type LucideIcon,
 } from "lucide-react";
@@ -197,12 +195,12 @@ export default function EditorMarkdown({
   const headingRef = useRef<HTMLDivElement>(null);
   const kosong = !value.trim();
 
-  // Preview di-refresh di belakang layar saat mengetik (debounce 500ms) supaya
-  // tab Pratinjau langsung menampilkan hasil terbaru tanpa jeda compile.
-  // setState hanya di dalam callback async — aturan react-hooks melarang
-  // panggilan sinkron di badan effect.
+  // Pratinjau dikompilasi hanya saat tabnya terbuka, jadi mengetik di tab Tulis
+  // tidak memanggil server. Deounce 500ms menjaga compile tetap jalan setelah
+  // pengguna berhenti mengetik. setState hanya di dalam callback async, aturan
+  // react-hooks melarang panggilan sinkron di badan effect.
   useEffect(() => {
-    if (kosong) return;
+    if (tab !== "pratinjau" || kosong) return;
     let cancelled = false;
     const timer = setTimeout(() => {
       setPreview({ status: "loading" });
@@ -223,7 +221,7 @@ export default function EditorMarkdown({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [value, kosong]);
+  }, [tab, value, kosong]);
 
   // Tutup menu "..." dan dropdown heading saat klik di luar atau Escape.
   useEffect(() => {
@@ -279,14 +277,6 @@ export default function EditorMarkdown({
 
   const bungkus = (before: string, after: string, placeholderText: string) =>
     jalankan((t, f, s) => wrapPlan(t, f, s, before, after, placeholderText));
-
-  const riwayat = (cmd: "undo" | "redo") => {
-    if (tab !== "tulis") flushSync(() => setTab("tulis"));
-    const ta = taRef.current;
-    if (!ta) return;
-    ta.focus();
-    document.execCommand(cmd);
-  };
 
   // Isi menu "...": baris berkelompok seperti menu "More tools" referensi.
   const menuBagian: { judul: string; items: AlatMenu[] }[] = [
@@ -491,13 +481,6 @@ export default function EditorMarkdown({
         <div className="flex items-center gap-1">
           {/* Tombol utama; di layar sempit baris ini discroll ke kanan. */}
           <div className={`min-w-0 flex-1 ${toolbarRow}`}>
-            <ToolButton label="Urungkan" onClick={() => riwayat("undo")}>
-              <Undo2 size={18} strokeWidth={1.5} aria-hidden />
-            </ToolButton>
-            <ToolButton label="Ulangi" onClick={() => riwayat("redo")}>
-              <Redo2 size={18} strokeWidth={1.5} aria-hidden />
-            </ToolButton>
-
             <div data-heading ref={headingRef} className="relative">
               <ToolButton
                 label="Tingkat judul"

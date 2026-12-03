@@ -1,6 +1,5 @@
 // Self-check data & idempotensi seed kategori/artikel: node scripts/seed-articles.test.mjs
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import { ARTICLES, CATEGORIES } from "../prisma/seed-data.mjs";
 import { seedCategoriesAndArticles } from "../prisma/seed.mjs";
 
@@ -84,17 +83,7 @@ const second = await seedCategoriesAndArticles(fakeClient, "admin-id-1");
 assert.deepEqual(second, { categoriesInserted: 0, articlesInserted: 0 });
 assert.equal(articlesTable.get("beasiswa-ppm-2026").title, "Judul Diubah Admin");
 
-// 3. Sinkronisasi dengan src/lib/data.ts — situs masih membaca berkas itu,
-//    jadi kedua salinan wajib berisi daftar slug yang sama.
-const slugsOf = (text) =>
-  [...new Set([...text.matchAll(/slug: "([^"]+)"/g)].map((m) => m[1]))].sort();
-const siteSlugs = slugsOf(await readFile(new URL("../src/lib/data.ts", import.meta.url), "utf8"));
-const seedSlugs = slugsOf(await readFile(new URL("../prisma/seed-data.mjs", import.meta.url), "utf8"));
-assert.equal(
-  siteSlugs.length,
-  ARTICLES.length + CATEGORIES.length,
-  `ekstraksi slug dari data.ts tidak lengkap (${siteSlugs.length})`,
-);
-assert.deepEqual(siteSlugs, seedSlugs, "slug src/lib/data.ts dan prisma/seed-data.mjs berbeda — perbarui keduanya");
+// 3. Sumber kebenaran artikel sudah ada di database dan src/lib/data.ts membaca
+//    Prisma, jadi tidak ada salinan kedua yang perlu disinkronkan.
 
 console.log("seed-articles: semua asersi lulus ✓");
