@@ -11,6 +11,15 @@ import { PER_PAGE, type ArticleSummary, type Category } from "@/lib/data";
 
 type CardArticle = ArticleSummary & { readCount: number };
 
+type SortKey = "terbaru" | "terlama" | "populer" | "judul";
+
+const SORT_ITEMS: { value: SortKey; label: string }[] = [
+  { value: "terbaru", label: "Terbaru" },
+  { value: "terlama", label: "Terlama" },
+  { value: "populer", label: "Paling dibaca" },
+  { value: "judul", label: "Judul A-Z" },
+];
+
 export default function ArticleBrowser({
   articles,
   categories,
@@ -23,40 +32,72 @@ export default function ArticleBrowser({
   // Breadcrumb artikel menaut ke /beranda?category=slug, jadi saringannya datang
   // sudah terpilih sejak render pertama tanpa perlu efek sinkronisasi.
   const [category, setCategory] = useState(() => searchParams.get("category") ?? "");
+  const [waktu, setWaktu] = useState("");
+  const [sort, setSort] = useState<SortKey>("terbaru");
   const [page, setPage] = useState(1);
 
   const term = query.trim().toLowerCase();
-  const filtered = articles.filter((a) => {
-    if (category && a.category.slug !== category) return false;
+
+  // Satu aturan saringan untuk grid maupun hitungan chip supaya keduanya tidak
+  // pernah berbeda. lewatiKategori dipakai saat menghitung chip, karena angka
+  // pada suatu kategori harus mencerminkan hasil yang muncul setelah diklik.
+  function cocok(a: CardArticle, lewatiKategori = false) {
+    if (!lewatiKategori && category && a.category.slug !== category) return false;
+    if (waktu && a.createdAt.slice(0, 4) !== waktu) return false;
     if (!term) return true;
     return (
       a.title.toLowerCase().includes(term) || a.summary.toLowerCase().includes(term)
     );
+  }
+
+  const filtered = articles.filter((a) => cocok(a));
+
+  const sorted = [...filtered].sort((a, b) => {
+    if (sort === "terlama") return a.createdAt.localeCompare(b.createdAt);
+    if (sort === "populer") return b.readCount - a.readCount;
+    if (sort === "judul") return a.title.localeCompare(b.title, "id");
+    return b.createdAt.localeCompare(a.createdAt);
   });
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const totalPages = Math.max(1, Math.ceil(sorted.length / PER_PAGE));
   const current = Math.min(page, totalPages);
-  const visible = filtered.slice((current - 1) * PER_PAGE, current * PER_PAGE);
+  const visible = sorted.slice((current - 1) * PER_PAGE, current * PER_PAGE);
 
   const popular = [...articles]
     .sort((a, b) => b.readCount - a.readCount)
     .slice(0, 5);
 
+  // Tahun diambil dari data, bukan hardcode, jadi bertambah sendiri tiap tahun.
+  const tahunList = [...new Set(articles.map((a) => a.createdAt.slice(0, 4)))]
+    .sort()
+    .reverse();
+
+  const dasar = articles.filter((a) => cocok(a, true));
+  const filterItems = [
+    { slug: "", name: "Semua", count: dasar.length },
+    ...categories.map((c) => ({
+      slug: c.slug,
+      name: c.name,
+      count: dasar.filter((a) => a.category.slug === c.slug).length,
+    })),
+  ];
+
+  const adaSaringan = Boolean(category || waktu);
   const firstQuery = useRef(true);
 
-  // Saat pita sudah nempel (sticky) dan user mengetik, langsung bawa hasil ke atas
-  // supaya "Artikel tidak ditemukan" dll terlihat tanpa scroll manual.
+  // Saat pita sudah nempel (sticky) dan user mengetik atau mengubah saringan,
+  // langsung bawa hasil ke atas supaya pesan hasil tidak terlihat tanpa scroll.
   useEffect(() => {
     if (firstQuery.current) {
       firstQuery.current = false;
       return;
     }
     const bar = document.getElementById("pita-search");
-    // top-16 = 64px: hanya scroll kalau pita sedang menempel di bawah navbar
+    // top-16 = 64px, hanya scroll kalau pita sedang menempel di bawah navbar
     if (bar && Math.abs(bar.getBoundingClientRect().top - 64) < 2) {
       document.getElementById("hasil")?.scrollIntoView({ behavior: "instant" });
     }
-  }, [query]);
+  }, [query, waktu, sort]);
 
   function goToPage(p: number) {
     setPage(p);
@@ -68,11 +109,6 @@ export default function ArticleBrowser({
     setCategory(slug);
     setPage(1);
   }
-
-  const filterItems = [
-    { slug: "", name: "Semua", count: articles.length },
-    ...categories.map((c) => ({ slug: c.slug, name: c.name, count: c.articleCount })),
-  ];
 
   return (
     <>
@@ -90,9 +126,9 @@ export default function ArticleBrowser({
         id="pita-search"
         className="sticky top-16 z-40 -mx-4 mt-4 border-b border-line bg-paper px-4 py-3 lg:-mx-[120px] lg:px-[120px]"
       >
-        {/* Selebar kolom grid kartu, di desktop menepi dari sidebar populer (300 + gap 32) */}
-        <div className="flex w-full items-center gap-2 lg:pr-[332px]">
-          <div className="relative min-w-0 flex-1">
+        {/* Di ponsel baris ini wrap jadi dua, search lalu dua dropdown berdampingan */}
+        <div className="flex w-full flex-wrap items-center gap-2 lg:pr-[332px]">
+          <div className="relative min-w-full sm:min-w-0 sm:flex-1">
             <Search
               aria-hidden="true"
               className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted"
@@ -110,16 +146,35 @@ export default function ArticleBrowser({
               className="h-10 w-full rounded-lg border border-line bg-paper pl-10 pr-4 text-[13px] placeholder:text-muted"
             />
           </div>
-          {/* Scope filter ikut pencarian, tetap terlihat setelah hasil muncul */}
+          {/* Saringan waktu dan urutan tetap menempel setelah pencarian dijalankan */}
           <select
-            aria-label="Saring kategori"
-            value={category}
-            onChange={(e) => goToCategory(e.target.value)}
-            className="h-10 w-[168px] shrink-0 rounded-lg border border-line bg-paper px-3 text-[13px] text-ink"
+            aria-label="Saring waktu"
+            value={waktu}
+            onChange={(e) => {
+              setWaktu(e.target.value);
+              setPage(1);
+            }}
+            className="h-10 min-w-0 flex-1 rounded-lg border border-line bg-paper px-3 text-[13px] text-ink sm:w-[132px] sm:flex-none"
           >
-            {filterItems.map((c) => (
-              <option key={c.slug || "semua"} value={c.slug}>
-                {c.name} ({c.count})
+            <option value="">Semua waktu</option>
+            {tahunList.map((t) => (
+              <option key={t} value={t}>
+                Tahun {t}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Urutkan artikel"
+            value={sort}
+            onChange={(e) => {
+              setSort(e.target.value as SortKey);
+              setPage(1);
+            }}
+            className="h-10 min-w-0 flex-1 rounded-lg border border-line bg-paper px-3 text-[13px] text-ink sm:w-[144px] sm:flex-none"
+          >
+            {SORT_ITEMS.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
               </option>
             ))}
           </select>
@@ -160,19 +215,21 @@ export default function ArticleBrowser({
         })}
       </nav>
 
-      {/* scroll-mt: navbar 64 + pita sticky ~64, jadi hasil tepat di bawah pita */}
+      {/* scroll-mt, navbar 64 + pita. Di ponsel pita dua baris sekitar 112px */}
       <div
         id="hasil"
-        className="relative z-10 mt-8 flex scroll-mt-32 flex-col gap-6 lg:flex-row lg:gap-8"
+        className="relative z-10 mt-8 flex scroll-mt-44 flex-col gap-6 sm:scroll-mt-32 lg:flex-row lg:gap-8"
       >
         <div className="min-w-0 flex-1">
           {visible.length === 0 ? (
             <p className="text-[13px] text-muted">
-              {term && category
-                ? "Tidak ada artikel yang cocok dengan pencarian di kategori ini."
-                : term
-                  ? "Artikel tidak ditemukan"
-                  : "Belum ada artikel pada kategori ini."}
+              {term
+                ? adaSaringan
+                  ? "Tidak ada artikel yang cocok dengan pencarian di saringan ini."
+                  : "Artikel tidak ditemukan"
+                : adaSaringan
+                  ? "Belum ada artikel pada saringan ini."
+                  : "Belum ada artikel."}
             </p>
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
