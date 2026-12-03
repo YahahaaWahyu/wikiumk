@@ -3,7 +3,19 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
+import {
+  ArrowDownAZ,
+  ArrowDownWideNarrow,
+  ArrowUpWideNarrow,
+  Calendar,
+  CalendarDays,
+  Check,
+  ChevronDown,
+  Search,
+  SlidersHorizontal,
+  TrendingUp,
+  type LucideIcon,
+} from "lucide-react";
 import ArticleCard from "@/components/ArticleCard";
 import Pagination from "@/components/Pagination";
 import Reveal from "@/components/Reveal";
@@ -13,12 +25,40 @@ type CardArticle = ArticleSummary & { readCount: number };
 
 type SortKey = "terbaru" | "terlama" | "populer" | "judul";
 
-const SORT_ITEMS: { value: SortKey; label: string }[] = [
-  { value: "terbaru", label: "Terbaru" },
-  { value: "terlama", label: "Terlama" },
-  { value: "populer", label: "Paling dibaca" },
-  { value: "judul", label: "Judul A-Z" },
+const SORT_ITEMS: { value: SortKey; label: string; Ikon: LucideIcon }[] = [
+  { value: "terbaru", label: "Terbaru", Ikon: ArrowDownWideNarrow },
+  { value: "terlama", label: "Terlama", Ikon: ArrowUpWideNarrow },
+  { value: "populer", label: "Paling dibaca", Ikon: TrendingUp },
+  { value: "judul", label: "Judul A-Z", Ikon: ArrowDownAZ },
 ];
+
+/** Baris pilihan di popup filter, ikon lalu label lalu tanda centang. */
+function FilterRow({
+  label,
+  Ikon,
+  aktif,
+  onClick,
+}: {
+  label: string;
+  Ikon: LucideIcon;
+  aktif: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={aktif}
+      className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] hover:bg-chrome"
+    >
+      <Ikon size={18} strokeWidth={1.5} className="shrink-0 text-muted" aria-hidden />
+      <span className="truncate">{label}</span>
+      {aktif && (
+        <Check size={16} strokeWidth={2} className="ml-auto shrink-0 text-brand" aria-hidden />
+      )}
+    </button>
+  );
+}
 
 export default function ArticleBrowser({
   articles,
@@ -35,6 +75,8 @@ export default function ArticleBrowser({
   const [waktu, setWaktu] = useState("");
   const [sort, setSort] = useState<SortKey>("terbaru");
   const [page, setPage] = useState(1);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [cariOpsi, setCariOpsi] = useState("");
 
   const term = query.trim().toLowerCase();
 
@@ -99,6 +141,26 @@ export default function ArticleBrowser({
     }
   }, [query, waktu, sort]);
 
+  // Tutup popup filter saat klik di luar atau menekan Escape, sama seperti
+  // dropdown alat di editor markdown.
+  useEffect(() => {
+    if (!filterOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest("[data-filter]")) setFilterOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setFilterOpen(false);
+      document.getElementById("tombol-filter")?.focus();
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [filterOpen]);
+
   function goToPage(p: number) {
     setPage(p);
     document.getElementById("artikel")?.scrollIntoView();
@@ -109,6 +171,30 @@ export default function ArticleBrowser({
     setCategory(slug);
     setPage(1);
   }
+
+  const bagianFilter: {
+    judul: string;
+    items: { value: string; label: string; Ikon: LucideIcon }[];
+    nilai: string;
+    pilih: (v: string) => void;
+  }[] = [
+    {
+      judul: "Waktu",
+      items: [
+        { value: "", label: "Semua waktu", Ikon: CalendarDays },
+        ...tahunList.map((t) => ({ value: t, label: `Tahun ${t}`, Ikon: Calendar })),
+      ],
+      nilai: waktu,
+      pilih: setWaktu,
+    },
+    {
+      judul: "Urutkan",
+      items: SORT_ITEMS,
+      nilai: sort,
+      pilih: (v) => setSort(v as SortKey),
+    },
+  ];
+  const cari = cariOpsi.trim().toLowerCase();
 
   return (
     <>
@@ -146,62 +232,96 @@ export default function ArticleBrowser({
               className="h-10 w-full rounded-lg border border-line bg-paper pl-10 pr-4 text-[13px] placeholder:text-muted"
             />
           </div>
-          {/* Saringan waktu dan urutan, dibentuk pil dengan chevron seperti referensi.
-              select native dipakai supaya keyboard dan pembaca layar tetap jalan. */}
-          <div className="flex min-w-full flex-wrap items-center gap-2 sm:min-w-0 sm:flex-nowrap">
-            <span className="flex shrink-0 items-center gap-1.5 text-[13px] text-muted">
+          {/* Tombol filter membuka popup berisi saringan waktu dan urutan.
+              Popup memakai pola yang sama dengan dropdown alat di editor. */}
+          <div data-filter className="relative flex min-w-full items-center sm:min-w-0">
+            <button
+              id="tombol-filter"
+              type="button"
+              aria-expanded={filterOpen}
+              onClick={() => {
+                const buka = !filterOpen;
+                setFilterOpen(buka);
+                if (buka) setCariOpsi("");
+              }}
+              className="flex h-10 items-center gap-2 rounded-full border border-line bg-paper px-4 text-[13px] text-ink"
+            >
               <SlidersHorizontal
                 aria-hidden="true"
                 className="h-[18px] w-[18px]"
                 strokeWidth={1.5}
               />
               Filter
-            </span>
-            <div className="relative min-w-0 flex-1 sm:w-[150px] sm:flex-none">
-              <select
-                aria-label="Saring waktu"
-                value={waktu}
-                onChange={(e) => {
-                  setWaktu(e.target.value);
-                  setPage(1);
-                }}
-                className="h-10 w-full appearance-none rounded-full border border-line bg-paper pl-4 pr-9 text-[13px] text-ink"
-              >
-                <option value="">Semua waktu</option>
-                {tahunList.map((t) => (
-                  <option key={t} value={t}>
-                    Tahun {t}
-                  </option>
-                ))}
-              </select>
+              {/* Titik menandai saringan di dalam popup sedang tidak pada kondisi awal */}
+              {(waktu || sort !== "terbaru") && (
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand"
+                />
+              )}
               <ChevronDown
                 aria-hidden="true"
-                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                className="h-4 w-4 text-muted"
                 strokeWidth={1.5}
               />
-            </div>
-            <div className="relative min-w-0 flex-1 sm:w-[150px] sm:flex-none">
-              <select
-                aria-label="Urutkan artikel"
-                value={sort}
-                onChange={(e) => {
-                  setSort(e.target.value as SortKey);
-                  setPage(1);
-                }}
-                className="h-10 w-full appearance-none rounded-full border border-line bg-paper pl-4 pr-9 text-[13px] text-ink"
-              >
-                {SORT_ITEMS.map((s) => (
-                  <option key={s.value} value={s.value}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                aria-hidden="true"
-                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-                strokeWidth={1.5}
-              />
-            </div>
+            </button>
+            {filterOpen && (
+              <div className="absolute left-0 top-full z-50 mt-1 flex max-h-[360px] w-[264px] max-w-[calc(100vw-32px)] flex-col overflow-y-auto rounded-lg border border-line bg-paper p-1 shadow-lg">
+                <div className="sticky top-0 z-10 bg-paper pb-1">
+                  <Search
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-2 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted"
+                    strokeWidth={1.5}
+                  />
+                  <input
+                    type="text"
+                    value={cariOpsi}
+                    onChange={(e) => setCariOpsi(e.target.value)}
+                    placeholder="Cari opsi..."
+                    aria-label="Cari opsi filter"
+                    className="h-7 w-full rounded-lg border border-line bg-paper pl-7 pr-2 text-[13px] placeholder:text-muted focus:outline-none"
+                  />
+                </div>
+                {bagianFilter.map(({ judul, items, nilai, pilih }) => {
+                  const vis = items.filter((i) =>
+                    `${judul} ${i.label}`.toLowerCase().includes(cari)
+                  );
+                  if (vis.length === 0) return null;
+                  return (
+                    <div key={judul} className="mt-1">
+                      <div className="px-2 pb-1 pt-2 text-[12px] font-medium text-muted">
+                        {judul}
+                      </div>
+                      {vis.map((i) => (
+                        <FilterRow
+                          key={i.value || "semua"}
+                          label={i.label}
+                          Ikon={i.Ikon}
+                          aktif={nilai === i.value}
+                          onClick={() => {
+                            pilih(i.value);
+                            setPage(1);
+                            setFilterOpen(false);
+                            // Fokus kembali ke tombol supaya pengguna keyboard
+                            // tidak terlempar ke awal dokumen.
+                            document.getElementById("tombol-filter")?.focus();
+                          }}
+                        />
+                      ))}
+                    </div>
+                  );
+                })}
+                {bagianFilter.every(({ judul, items }) =>
+                  items.every(
+                    (i) => !`${judul} ${i.label}`.toLowerCase().includes(cari)
+                  )
+                ) && (
+                  <p className="px-2 py-3 text-[13px] text-muted">
+                    Tidak ada opsi yang cocok
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>
