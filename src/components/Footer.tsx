@@ -2,7 +2,6 @@ import Link from "next/link";
 
 const LINKS = [
   { href: "/beranda", label: "Beranda" },
-  { href: "/beranda#kategori", label: "Kategori" },
   { href: "/tentang", label: "Tentang" },
 ];
 

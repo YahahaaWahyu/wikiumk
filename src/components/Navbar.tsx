@@ -9,7 +9,6 @@ import { authClient } from "@/lib/auth-client";
 
 const GUEST_LINKS = [
   { href: "/beranda", label: "Beranda" },
-  { href: "/beranda#kategori", label: "Kategori" },
   { href: "/tentang", label: "Tentang" },
 ];
 

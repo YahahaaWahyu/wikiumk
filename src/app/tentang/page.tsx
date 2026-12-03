@@ -94,12 +94,6 @@ export default async function TentangPage() {
                 Jelajahi Artikel
               </Link>
               <Link
-                href="/beranda#kategori"
-                className="inline-flex h-9 items-center justify-center rounded-lg border border-line bg-chrome px-4 text-[13px] text-ink transition-colors duration-150 hover:bg-fill"
-              >
-                Lihat Semua Kategori
-              </Link>
-              <Link
                 href="/login"
                 className="inline-flex h-9 items-center justify-center rounded-lg border border-line bg-paper px-4 text-[13px] text-ink transition-colors duration-150 hover:bg-chrome"
               >

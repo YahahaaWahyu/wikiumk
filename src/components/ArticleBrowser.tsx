@@ -1,27 +1,38 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import ArticleCard from "@/components/ArticleCard";
 import Pagination from "@/components/Pagination";
 import Reveal from "@/components/Reveal";
-import { PER_PAGE, type ArticleSummary } from "@/lib/data";
+import { PER_PAGE, type ArticleSummary, type Category } from "@/lib/data";
 
 type CardArticle = ArticleSummary & { readCount: number };
 
-export default function ArticleBrowser({ articles }: { articles: CardArticle[] }) {
+export default function ArticleBrowser({
+  articles,
+  categories,
+}: {
+  articles: CardArticle[];
+  categories: Category[];
+}) {
+  const searchParams = useSearchParams();
   const [query, setQuery] = useState("");
+  // Breadcrumb artikel menaut ke /beranda?category=slug, jadi saringannya datang
+  // sudah terpilih sejak render pertama tanpa perlu efek sinkronisasi.
+  const [category, setCategory] = useState(() => searchParams.get("category") ?? "");
   const [page, setPage] = useState(1);
 
   const term = query.trim().toLowerCase();
-  const filtered = term
-    ? articles.filter(
-        (a) =>
-          a.title.toLowerCase().includes(term) ||
-          a.summary.toLowerCase().includes(term)
-      )
-    : articles;
+  const filtered = articles.filter((a) => {
+    if (category && a.category.slug !== category) return false;
+    if (!term) return true;
+    return (
+      a.title.toLowerCase().includes(term) || a.summary.toLowerCase().includes(term)
+    );
+  });
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const current = Math.min(page, totalPages);
@@ -51,6 +62,17 @@ export default function ArticleBrowser({ articles }: { articles: CardArticle[] }
     setPage(p);
     document.getElementById("artikel")?.scrollIntoView();
   }
+
+  // Chip ada tepat di bawah pita, jadi hasilnya langsung terlihat tanpa scroll.
+  function goToCategory(slug: string) {
+    setCategory(slug);
+    setPage(1);
+  }
+
+  const filterItems = [
+    { slug: "", name: "Semua", count: articles.length },
+    ...categories.map((c) => ({ slug: c.slug, name: c.name, count: c.articleCount })),
+  ];
 
   return (
     <>
@@ -89,14 +111,52 @@ export default function ArticleBrowser({ articles }: { articles: CardArticle[] }
         </div>
       </div>
 
+      {/* Saringan kategori di luar pita supaya pita tetap setinggi satu baris */}
+      <nav
+        aria-label="Kategori"
+        className="mt-4 flex flex-nowrap items-center gap-x-1 gap-y-2 overflow-x-auto border-b border-line pb-3 text-[13px] [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {filterItems.map((c) => {
+          const isActive = category === c.slug;
+          return (
+            <button
+              key={c.slug || "semua"}
+              type="button"
+              onClick={() => goToCategory(c.slug)}
+              aria-pressed={isActive}
+              className={[
+                "flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 transition-colors duration-150",
+                isActive
+                  ? "bg-brand font-medium text-white"
+                  : "text-muted hover:bg-fill hover:text-ink",
+              ].join(" ")}
+            >
+              {c.name}
+              <span
+                className={[
+                  "text-[12px] leading-none tabular-nums",
+                  isActive ? "text-white/75" : "opacity-70",
+                ].join(" ")}
+              >
+                {c.count}
+              </span>
+            </button>
+          );
+        })}
+      </nav>
+
       {/* scroll-mt: navbar 64 + pita sticky ~64, jadi hasil tepat di bawah pita */}
       <div
         id="hasil"
-        className="relative z-10 mt-12 flex scroll-mt-32 flex-col gap-6 lg:flex-row lg:gap-8"
+        className="relative z-10 mt-8 flex scroll-mt-32 flex-col gap-6 lg:flex-row lg:gap-8"
       >
         <div className="min-w-0 flex-1">
           {visible.length === 0 ? (
-            <p className="text-[13px] text-muted">Artikel tidak ditemukan</p>
+            <p className="text-[13px] text-muted">
+              {category
+                ? "Belum ada artikel pada kategori ini."
+                : "Artikel tidak ditemukan"}
+            </p>
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {visible.map((article, idx) => (
@@ -150,7 +210,7 @@ export default function ArticleBrowser({ articles }: { articles: CardArticle[] }
         </aside>
       </div>
 
-      <div className="relative z-10 mt-20 lg:pr-[332px]">
+      <div className="relative z-10 mt-16 lg:pr-[332px]">
         <Pagination
           page={current}
           totalPages={totalPages}

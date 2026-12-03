@@ -38,7 +38,7 @@ export default async function ArticlePage({
           </Link>
           {" / "}
           <Link
-            href={`/beranda?category=${article.category.slug}#kategori`}
+            href={`/beranda?category=${article.category.slug}`}
             className="hover:underline"
           >
             {article.category.name}
