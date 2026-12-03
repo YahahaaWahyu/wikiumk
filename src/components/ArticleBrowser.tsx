@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Search } from "lucide-react";
+import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
 import ArticleCard from "@/components/ArticleCard";
 import Pagination from "@/components/Pagination";
 import Reveal from "@/components/Reveal";
@@ -146,38 +146,63 @@ export default function ArticleBrowser({
               className="h-10 w-full rounded-lg border border-line bg-paper pl-10 pr-4 text-[13px] placeholder:text-muted"
             />
           </div>
-          {/* Saringan waktu dan urutan tetap menempel setelah pencarian dijalankan */}
-          <select
-            aria-label="Saring waktu"
-            value={waktu}
-            onChange={(e) => {
-              setWaktu(e.target.value);
-              setPage(1);
-            }}
-            className="h-10 min-w-0 flex-1 rounded-lg border border-line bg-paper px-3 text-[13px] text-ink sm:w-[132px] sm:flex-none"
-          >
-            <option value="">Semua waktu</option>
-            {tahunList.map((t) => (
-              <option key={t} value={t}>
-                Tahun {t}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Urutkan artikel"
-            value={sort}
-            onChange={(e) => {
-              setSort(e.target.value as SortKey);
-              setPage(1);
-            }}
-            className="h-10 min-w-0 flex-1 rounded-lg border border-line bg-paper px-3 text-[13px] text-ink sm:w-[144px] sm:flex-none"
-          >
-            {SORT_ITEMS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
+          {/* Saringan waktu dan urutan, dibentuk pil dengan chevron seperti referensi.
+              select native dipakai supaya keyboard dan pembaca layar tetap jalan. */}
+          <div className="flex min-w-full flex-wrap items-center gap-2 sm:min-w-0 sm:flex-nowrap">
+            <span className="flex shrink-0 items-center gap-1.5 text-[13px] text-muted">
+              <SlidersHorizontal
+                aria-hidden="true"
+                className="h-[18px] w-[18px]"
+                strokeWidth={1.5}
+              />
+              Filter
+            </span>
+            <div className="relative min-w-0 flex-1 sm:w-[150px] sm:flex-none">
+              <select
+                aria-label="Saring waktu"
+                value={waktu}
+                onChange={(e) => {
+                  setWaktu(e.target.value);
+                  setPage(1);
+                }}
+                className="h-10 w-full appearance-none rounded-full border border-line bg-paper pl-4 pr-9 text-[13px] text-ink"
+              >
+                <option value="">Semua waktu</option>
+                {tahunList.map((t) => (
+                  <option key={t} value={t}>
+                    Tahun {t}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                strokeWidth={1.5}
+              />
+            </div>
+            <div className="relative min-w-0 flex-1 sm:w-[150px] sm:flex-none">
+              <select
+                aria-label="Urutkan artikel"
+                value={sort}
+                onChange={(e) => {
+                  setSort(e.target.value as SortKey);
+                  setPage(1);
+                }}
+                className="h-10 w-full appearance-none rounded-full border border-line bg-paper pl-4 pr-9 text-[13px] text-ink"
+              >
+                {SORT_ITEMS.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                strokeWidth={1.5}
+              />
+            </div>
+          </div>
         </div>
       </div>
 
