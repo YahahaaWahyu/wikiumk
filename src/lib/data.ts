@@ -712,6 +712,41 @@ export const user = {
   role: "ADMIN" as Role,
 };
 
+export function searchArticles(
+  q?: string,
+  category?: string,
+  page = 1,
+  perPage = PER_PAGE
+) {
+  const term = (q ?? "").trim().toLowerCase();
+  const matches = articles.filter((a) => {
+    const categoryOk = !category || a.category.slug === category;
+    const termOk =
+      !term ||
+      a.title.toLowerCase().includes(term) ||
+      a.summary.toLowerCase().includes(term);
+    return categoryOk && termOk;
+  });
+
+  const total = matches.length;
+  const totalPages = Math.ceil(total / perPage);
+  const currentPage = Math.min(Math.max(page, 1), Math.max(totalPages, 1));
+
+  return {
+    data: matches.slice((currentPage - 1) * perPage, currentPage * perPage),
+    pagination: {
+      page: currentPage,
+      perPage,
+      total,
+      totalPages,
+    } satisfies Pagination,
+  };
+}
+
+export function findArticle(slug: string) {
+  return articles.find((a) => a.slug === slug);
+}
+
 // Satu format tanggal untuk seluruh situs, 12 Jan 2026. Dihitung dari UTC
 // supaya tanggal tengah malam tidak bergeser ke hari sebelumnya.
 export function formatDate(iso: string) {

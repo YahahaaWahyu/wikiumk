@@ -6,25 +6,25 @@ import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import { mdxComponents } from "@/components/mdx";
 import { mdxOptions } from "@/lib/mdx-options";
-import { findArticle, incrementReadCount } from "@/lib/articles";
-import { categoryChipClass, formatDate } from "@/lib/data";
+import { articles, categoryChipClass, findArticle, formatDate } from "@/lib/data";
 
-// Datanya dibaca dari database per-request (bukan prerender lagi), jadi route
-// ini tidak memakai "use cache" dan tidak punya generateStaticParams.
-// Baris ini hanya mematikan validasi instant-navigation.
+// Semua slug sudah di-prerender dan halaman ini memakai "use cache" — tidak ada
+// yang menunggu per-request. Baris ini hanya mematikan validasi, bukan memblokir.
 export const instant = false;
+
+export function generateStaticParams() {
+  return articles.map((a) => ({ slug: a.slug }));
+}
 
 export default async function ArticlePage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  "use cache";
   const { slug } = await params;
-  const article = await findArticle(slug);
+  const article = findArticle(slug);
   if (!article) notFound();
-
-  // Baca dicatat lewat increment terpisah agar GET-nya tetap tidak menulis.
-  const readCount = (await incrementReadCount(slug)) ?? article.readCount;
 
   const wasUpdated = article.updatedAt !== article.createdAt;
 
@@ -57,7 +57,7 @@ export default async function ArticlePage({
             {formatDate(article.createdAt)}
           </span>
           <span className="font-mono text-[12px] leading-4 tabular-nums">
-            {readCount} dibaca
+            {article.readCount} dibaca
           </span>
         </p>
 

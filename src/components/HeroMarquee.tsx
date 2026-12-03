@@ -21,8 +21,8 @@ function MarqueeCard({
   return (
     // mb-4 bagian dari "unit" card — spacing KONSISTEN di seam loop → no jump
     <div className="mb-4">
-      <Link
-        href={`/artikel/${article.slug}`}
+      {/* Kartu murni tampilan, tidak ada link ke artikel */}
+      <div
         data-card-id={cardId}
         className={`relative block w-[240px] overflow-hidden rounded-xl p-[2.5px] text-left transition-[transform,box-shadow] duration-200 ease-out
                    ${
@@ -67,19 +67,19 @@ function MarqueeCard({
             {article.author.name} · {formatDate(article.createdAt)}
           </p>
         </div>
-      </Link>
+      </div>
     </div>
   );
 }
 
-// Layout statis (tanpa scroll marquee): 1 set item per kolom
+// 15 item per kolom; karena posisi top-aligned (-top-[300px]), 1 set (~1900px) selalu nutup layar penuh
 const COLS = [
-  makeCol(0, 15),
-  makeCol(8, 15),
-  makeCol(3, 15),
-  makeCol(11, 15),
-  makeCol(6, 15),
-  makeCol(14, 15),
+  { items: makeCol(0, 15), duration: "50s", reverse: false },
+  { items: makeCol(8, 15), duration: "62s", reverse: true },
+  { items: makeCol(3, 15), duration: "55s", reverse: false },
+  { items: makeCol(11, 15), duration: "58s", reverse: true },
+  { items: makeCol(6, 15), duration: "52s", reverse: false },
+  { items: makeCol(14, 15), duration: "65s", reverse: true },
 ];
 
 export default function HeroMarquee() {
@@ -124,15 +124,21 @@ export default function HeroMarquee() {
       }}
       className="relative h-screen overflow-hidden bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-white"
     >
-      {/* Grid kartu miring — statis, interaktif: nge-pop ngikutin kursor dan bisa diklik */}
+      {/* Marquee kartu miring, scroll vertikal terus menerus, nge-pop ngikutin kursor, tanpa link ke artikel */}
       <div className="absolute inset-x-0 -top-[300px] bottom-0 flex items-start justify-center overflow-visible">
         <div className="flex gap-3" style={{ transform: "rotate(-12deg) scale(1.2)", transformOrigin: "center top" }}>
-          {COLS.map((items, idx) => {
+          {COLS.map((col, idx) => {
+            const doubled = [...col.items, ...col.items];
             const isColActive = activeId?.startsWith(`col${idx}-`) ?? false;
             return (
               <div key={idx} className={`relative flex flex-col ${isColActive ? "z-30" : ""}`}>
-                <div className="flex flex-col will-change-transform">
-                  {items.map((article, i) => {
+                <div
+                  className="flex flex-col will-change-transform"
+                  style={{
+                    animation: `${col.reverse ? "marquee-down" : "marquee-up"} ${col.duration} linear infinite`,
+                  }}
+                >
+                  {doubled.map((article, i) => {
                     const cardId = `col${idx}-${i}`;
                     return (
                       <MarqueeCard
@@ -150,7 +156,7 @@ export default function HeroMarquee() {
         </div>
       </div>
 
-      {/* Gradient overlay — pointer-events-none supaya kartu di belakangnya tetap bisa di-hover & diklik */}
+      {/* Gradient overlay — pointer-events-none supaya kartu di belakangnya tetap bisa di-hover */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-gradient-to-r from-zinc-100 via-zinc-100/75 to-transparent dark:from-zinc-950 dark:via-zinc-950/85 dark:to-zinc-950/20"

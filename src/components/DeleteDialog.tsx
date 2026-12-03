@@ -1,17 +1,18 @@
 "use client";
 
-// Konfirmasi hapus, struktur dan kelas sama dengan SaveDialog supaya kedua
-// konfirmasi tampil seragam.
 interface DeleteDialogProps {
   articleTitle: string;
-  // Saat true permintaan sudah berjalan, tombol konfirmasi dikunci supaya
-  // klik ganda tidak mengirim dua kali.
-  busy: boolean;
+  status: "idle" | "deleting" | "error";
   onCancel: () => void;
   onConfirm: () => void;
 }
 
-export default function DeleteDialog({ articleTitle, busy, onCancel, onConfirm }: DeleteDialogProps) {
+export default function DeleteDialog({
+  articleTitle,
+  status,
+  onCancel,
+  onConfirm,
+}: DeleteDialogProps) {
   return (
     <div
       role="dialog"
@@ -19,7 +20,7 @@ export default function DeleteDialog({ articleTitle, busy, onCancel, onConfirm }
       aria-labelledby="delete-dialog-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 px-4"
     >
-      <div className="w-full max-w-[400px] rounded-lg border border-line bg-paper p-6 shadow-lg">
+      <div className="w-full max-w-[400px] rounded-2xl border border-line bg-paper p-6 shadow-lg">
         <h2
           id="delete-dialog-title"
           className="text-[15px] font-semibold leading-[18px]"
@@ -28,30 +29,57 @@ export default function DeleteDialog({ articleTitle, busy, onCancel, onConfirm }
         </h2>
         <p className="mt-2 text-[13px] leading-4 text-muted">
           Artikel{" "}
-          <span className="font-medium text-ink">
-            &ldquo;{articleTitle.trim() || "Tanpa judul"}&rdquo;
-          </span>{" "}
-          akan dihapus permanen dan tidak bisa dikembalikan.
+          <span className="font-medium text-ink">“{articleTitle}”</span>{" "}
+          akan dihapus secara permanen. Tindakan ini tidak bisa dibatalkan.
         </p>
+
+        {status === "error" && (
+          <p className="mt-3 rounded-lg border border-line bg-chrome px-3 py-2 text-[13px] text-muted">
+            Gagal menghapus artikel. Silakan coba lagi.
+          </p>
+        )}
 
         <div className="mt-6 flex justify-end gap-3">
           <button
-            type="button"
             onClick={onCancel}
-            className="inline-flex h-9 items-center justify-center rounded-lg border border-line bg-chrome px-5 text-[13px] text-ink hover:bg-fill transition-colors"
+            disabled={status === "deleting"}
+            className="inline-flex h-9 items-center justify-center rounded-lg border border-line bg-chrome px-5 text-[13px] text-ink hover:bg-fill disabled:opacity-50 transition-colors"
           >
             Batal
           </button>
           <button
-            type="button"
             onClick={onConfirm}
-            disabled={busy}
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-dark px-5 text-[13px] text-paper hover:opacity-90 transition-opacity disabled:opacity-40"
+            disabled={status === "deleting"}
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-dark px-5 text-[13px] text-paper hover:opacity-90 disabled:opacity-60 transition-opacity"
           >
-            Hapus
+            {status === "deleting" && (
+              <svg
+                className="animate-spin h-3.5 w-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+              >
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeDasharray="30 10"
+                  opacity="0.4"
+                />
+                <path
+                  d="M12 2a10 10 0 019.9 11"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+              </svg>
+            )}
+            {status === "error" ? "Coba lagi" : "Hapus"}
           </button>
         </div>
       </div>
     </div>
   );
 }
+
