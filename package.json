@@ -7,7 +7,7 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node scripts/editor-actions.test.mjs && node scripts/seed-articles.test.mjs",
+    "test": "node --test \"tests/*.test.mjs\" && node scripts/editor-actions.test.mjs && node scripts/seed-articles.test.mjs",
     "seed": "node prisma/seed.mjs"
   },
   "dependencies": {

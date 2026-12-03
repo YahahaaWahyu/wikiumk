@@ -5,6 +5,9 @@
 interface SaveDialogProps {
   articleTitle: string;
   isEdit: boolean;
+  // Saat true permintaan sudah berjalan, tombol konfirmasi dikunci supaya
+  // klik ganda tidak mengirim dua kali.
+  busy: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 }
@@ -12,6 +15,7 @@ interface SaveDialogProps {
 export default function SaveDialog({
   articleTitle,
   isEdit,
+  busy,
   onCancel,
   onConfirm,
 }: SaveDialogProps) {
@@ -48,7 +52,8 @@ export default function SaveDialog({
           <button
             type="button"
             onClick={onConfirm}
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-dark px-5 text-[13px] text-paper hover:opacity-90 transition-opacity"
+            disabled={busy}
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-dark px-5 text-[13px] text-paper hover:opacity-90 transition-opacity disabled:opacity-40"
           >
             {isEdit ? "Simpan perubahan" : "Simpan"}
           </button>
