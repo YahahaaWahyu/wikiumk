@@ -34,7 +34,7 @@ export default function Register() {
       setError(error.message ?? "Pendaftaran gagal. Coba lagi.");
       return;
     }
-    router.push("/");
+    router.push("/beranda");
   }
 
   return (

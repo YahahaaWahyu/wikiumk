@@ -21,7 +21,7 @@ export default function Login() {
     const password = String(data.get("password") ?? "");
 
     setPending(true);
-    const { error } = await authClient.signIn.email({ email, password });
+    const { data: hasil, error } = await authClient.signIn.email({ email, password });
     setPending(false);
     if (error) {
       setError(error.message ?? "Email atau password salah.");
@@ -29,10 +29,13 @@ export default function Login() {
     }
     // ?next= dari proxy: hanya izinkan path dalam situs (tolak // dan /\).
     const next = new URLSearchParams(window.location.search).get("next");
+    // Plugin admin mengirim role di runtime, tapi fieldnya tidak ikut ter-type di klien.
+    const isAdmin = (hasil?.user as { role?: string } | undefined)?.role === "ADMIN";
+    const fallback = isAdmin ? "/admin" : "/beranda";
     router.push(
       next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\")
         ? next
-        : "/",
+        : fallback,
     );
   }
 

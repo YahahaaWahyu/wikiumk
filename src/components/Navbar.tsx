@@ -24,6 +24,8 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
   const pathname = usePathname();
   const { data: session } = authClient.useSession();
   const links = variant === "admin" ? ADMIN_LINKS : GUEST_LINKS;
+  // Plugin admin mengirim role di runtime, tapi fieldnya tidak ikut ter-type di klien.
+  const isAdmin = !!session && (session.user as { role?: string }).role === "ADMIN";
 
   // Link ke path yang sama: Next tidak scroll, jadi kita yang scroll.
   function handleLinkClick(e: React.MouseEvent<HTMLAnchorElement>, href: string) {
@@ -85,7 +87,13 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
             {session ? (
               <>
                 <div className="ml-6 flex items-center gap-3">
-                  <span className="text-[13px]">{session.user.name}</span>
+                  {isAdmin ? (
+                    <Link href="/admin" className="text-[13px] transition-opacity hover:opacity-70">
+                      {session.user.name}
+                    </Link>
+                  ) : (
+                    <span className="text-[13px]">{session.user.name}</span>
+                  )}
                 </div>
                 <button
                   type="button"
@@ -151,13 +159,24 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
             ))}
             {variant !== "admin" &&
               (session ? (
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="text-left transition-opacity hover:opacity-70"
-                >
-                  Keluar
-                </button>
+                <>
+                  {isAdmin && (
+                    <Link
+                      href="/admin"
+                      onClick={() => setOpen(false)}
+                      className="transition-opacity hover:opacity-70"
+                    >
+                      Admin
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="text-left transition-opacity hover:opacity-70"
+                  >
+                    Keluar
+                  </button>
+                </>
               ) : (
                 <Link
                   href="/login"
