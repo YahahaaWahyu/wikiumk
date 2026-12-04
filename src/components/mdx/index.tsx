@@ -47,7 +47,7 @@ function Code({ children, ...rest }: ComponentProps<"code">) {
   return (
     <code
       {...rest}
-      className="rounded border border-line bg-chrome px-[5px] py-px font-mono text-[13px]"
+      className="rounded border border-line bg-chrome px-1 py-px font-mono text-[13px]"
     >
       {children}
     </code>
@@ -58,7 +58,7 @@ function Code({ children, ...rest }: ComponentProps<"code">) {
 function Table({ children, ...rest }: ComponentProps<"table">) {
   return (
     <div className="my-6 overflow-x-auto">
-      <table {...rest} className="w-full border-collapse text-[14px]">
+      <table {...rest} className="w-full border-collapse text-[13px]">
         {children}
       </table>
     </div>
@@ -132,22 +132,22 @@ function figureLanguage(children: ReactNode): string | undefined {
 
 export const mdxComponents = {
   h1: (props: ComponentProps<"h1">) => (
-    <h1 {...props} className="mt-8 text-[20px] font-bold leading-[27px]" />
+    <h1 {...props} className="mt-8 text-[24px] font-semibold leading-8" />
   ),
   h2: (props: ComponentProps<"h2">) => (
-    <h2 {...props} className="mt-7 text-[18px] font-bold leading-[24px]" />
+    <h2 {...props} className="mt-7 text-[18px] font-semibold leading-6" />
   ),
   h3: (props: ComponentProps<"h3">) => (
-    <h3 {...props} className="mt-6 text-[15px] font-bold leading-[22px]" />
+    <h3 {...props} className="mt-6 text-[15px] font-semibold leading-6" />
   ),
   h4: (props: ComponentProps<"h4">) => (
-    <h4 {...props} className="mt-5 text-[14px] font-bold leading-[20px]" />
+    <h4 {...props} className="mt-5 text-[15px] font-medium leading-6" />
   ),
   h5: (props: ComponentProps<"h5">) => (
-    <h5 {...props} className="mt-4 text-[13px] font-bold leading-[19px]" />
+    <h5 {...props} className="mt-4 text-[13px] font-medium leading-5" />
   ),
   h6: (props: ComponentProps<"h6">) => (
-    <h6 {...props} className="mt-4 text-[12px] font-bold leading-[17px] text-muted" />
+    <h6 {...props} className="mt-4 text-[12px] font-medium leading-4 text-muted" />
   ),
   p: (props: ComponentProps<"p">) => <p {...props} className="my-4" />,
   a: Anchor,
@@ -174,7 +174,7 @@ export const mdxComponents = {
   th: (props: ComponentProps<"th">) => (
     <th
       {...props}
-      className="border border-line bg-chrome px-3 py-2 text-left font-bold"
+      className="border border-line bg-chrome px-3 py-2 text-left font-medium"
     />
   ),
   td: (props: ComponentProps<"td">) => (

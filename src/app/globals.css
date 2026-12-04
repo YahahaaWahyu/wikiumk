@@ -1,30 +1,89 @@
 @import "tailwindcss";
 
-/* Token wireframe: warna diambil langsung dari
-   docs/wireframe/wikiumk-wireframe.figcraft supaya halaman dan gambar sama.
-   Radius sengaja tidak dibuat token sendiri: 4px dan 6px sudah ada di skala
-   bawaan Tailwind (sm, md), sedangkan 10px ditulis rounded-[10px] supaya tidak
-   menimpa --radius-lg bawaan. */
-@theme {
-  --font-sans: var(--font-geist-sans, system-ui), sans-serif;
+/* Aktifkan dark mode berbasis class .dark di <html> (Tailwind v4) */
+@custom-variant dark (&:where(.dark, .dark *));
 
-  --color-paper: #ffffff;
-  --color-line: #c8c8c8;
-  --color-ink: #333333;
-  --color-muted: #6b6b6b;
-  --color-chrome: #f4f4f4;
-  --color-fill: #e6e6e6;
-  --color-dark: #3f3f3f;
+/* Token warna situs. Biru brand dipakai header, footer, dan chip kategori
+   supaya identitas visual tetap sama di seluruh halaman dan mode gelap. */
+@theme inline {
+  --font-sans: var(--font-geist-sans, system-ui), sans-serif;
+  --font-mono: var(--font-geist-mono, ui-monospace), monospace;
+
+  /* Light mode defaults */
+  --color-paper: var(--paper);
+  --color-line:  var(--line);
+  --color-ink:   var(--ink);
+  --color-muted: var(--muted);
+  --color-chrome: var(--chrome);
+  --color-fill:  var(--fill);
+  --color-dark:  var(--dark);
+  --color-brand: #003a91;
+}
+
+/* Light mode base values — agak gelap dikit supaya kartu liquid glass menonjol */
+:root {
+  --paper:  #f6f5f2;
+  --line:   #c4c9d2;
+  --ink:    #1f2328;
+  --muted:  #5a616d;
+  --chrome: #dde1e8;
+  --fill:   #d2d7e0;
+  --dark:   #27272a;
+  --beam-color: #18181b;
+
+  color-scheme: light;
+  scrollbar-gutter: stable;
+}
+
+/* Dark mode — aktif saat <html class="dark"> */
+:root.dark {
+  --paper:  #09090b;
+  --line:   #27272a;
+  --ink:    #f4f4f5;
+  --muted:  #a1a1aa;
+  --chrome: #141417;
+  --fill:   #1e1e23;
+  --dark:   #e4e4e7;
+  --beam-color: #ffffff;
+
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
 }
 
 html {
   color-scheme: light;
 }
 
-body {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
+/* Gulir halus hanya untuk yang mengizinkan animasi, jadi pengguna dengan
+   prefers-reduced-motion langsung melompat ke tujuan. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Permukaan padat, garis tipis, tanpa efek kaca */
+.surface {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+:root.dark .surface {
+  background: var(--chrome);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Matikan cross-fade bawaan View Transition supaya efek liquid circle mulus */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 /* KaTeX display nowrap tanpa overflow bawaan — tanpa aturan ini rumus panjang
@@ -38,4 +97,53 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-dark);
   outline-offset: 2px;
+}
+
+/* Cincin putih untuk kontrol di atas header dan footer biru, karena warna
+   default nyaris menyatu dengan latar brand. Mode gelap memakai chrome. */
+:root:not(.dark) .bg-brand :focus-visible {
+  outline-color: #ffffff;
+}
+
+@keyframes marquee-up {
+  0%   { transform: translateY(0%); }
+  100% { transform: translateY(-50%); }
+}
+
+@keyframes marquee-down {
+  0%   { transform: translateY(-50%); }
+  100% { transform: translateY(0%); }
+}
+
+@keyframes border-spin {
+  0%   { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes page-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-transition {
+  animation: page-enter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition {
+    animation: none;
+  }
+
+  /* Marquee dan beam kartu hero berhenti total, bukan sekadar melambat.
+     !important karena animasinya ditulis sebagai inline style. */
+  [data-marquee],
+  [data-beam] {
+    animation: none !important;
+  }
 }

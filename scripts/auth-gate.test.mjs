@@ -53,8 +53,8 @@ const masuk = async (email, password) => {
   const r = await fetch(`${BASE}/admin`, { headers: { cookie }, redirect: "manual" });
   assert.equal(r.status, 307, `status user biasa ${r.status}`);
   const loc = r.headers.get("location") ?? "";
-  assert.ok(loc.endsWith("/"), `location user biasa ${loc}`);
-  ok("user biasa → /admin dialihkan ke /");
+  assert.ok(loc.endsWith("/beranda"), `location user biasa ${loc}`);
+  ok("user biasa → /admin dialihkan ke /beranda");
 }
 
 // 4. Login akun ADMIN (seed) → /admin 200.

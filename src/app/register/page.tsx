@@ -34,17 +34,17 @@ export default function Register() {
       setError(error.message ?? "Pendaftaran gagal. Coba lagi.");
       return;
     }
-    router.push("/");
+    router.push("/beranda");
   }
 
   return (
     <>
       <Navbar />
-      <main className="flex flex-1 justify-center px-4 py-[98px]">
-        <div className="w-full max-w-[420px] rounded-[10px] border border-line bg-paper p-6">
-          <h1 className="text-[18px] font-bold leading-[22px]">Daftar akun</h1>
-          <p className="mt-[9px] text-[13px] leading-4 text-muted">
-            Buat akun untuk mengikuti kegiatan mahasiswa.
+      <main className="flex flex-1 justify-center px-4 py-24">
+        <div className="w-full max-w-[420px] rounded-2xl border border-line bg-paper p-6">
+          <h1 className="text-[18px] font-semibold leading-6">Daftar akun</h1>
+          <p className="mt-2 text-[13px] leading-5 text-muted">
+            Buat akun untuk mengikuti kegiatan mahasiswa
           </p>
 
           <form className="mt-7" onSubmit={onSubmit}>
@@ -60,7 +60,7 @@ export default function Register() {
               />
             </Field>
 
-            <div className="mt-[22px]">
+            <div className="mt-6">
               <Field htmlFor="email" label="Email">
                 <input
                   id="email"
@@ -75,7 +75,7 @@ export default function Register() {
               </Field>
             </div>
 
-            <div className="mt-[22px]">
+            <div className="mt-6">
               <Field
                 htmlFor="password"
                 label="Password"
@@ -95,7 +95,7 @@ export default function Register() {
               </Field>
             </div>
 
-            <div className="mt-[22px]">
+            <div className="mt-6">
               <Field htmlFor="confirmPassword" label="Ulangi password">
                 <input
                   id="confirmPassword"
@@ -110,19 +110,19 @@ export default function Register() {
             </div>
 
             {error && (
-              <p className="mt-4 text-[13px] leading-4 text-red-600">{error}</p>
+              <p className="mt-4 text-[13px] leading-5 text-red-600">{error}</p>
             )}
 
             <button
               type="submit"
               disabled={pending}
-              className="mt-[27px] h-10 w-full rounded-md bg-dark text-[13px] text-paper disabled:opacity-60"
+              className="mt-7 h-10 w-full rounded-lg bg-dark text-[13px] text-paper transition-opacity duration-150 hover:opacity-90 disabled:opacity-60"
             >
               {pending ? "Mendaftar..." : "Daftar"}
             </button>
           </form>
 
-          <p className="mt-[25px] text-center text-[13px] leading-4">
+          <p className="mt-6 text-center text-[13px] leading-5">
             Sudah punya akun?{" "}
             <Link href="/login" className="underline-offset-2 hover:underline">
               Masuk

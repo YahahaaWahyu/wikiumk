@@ -1,31 +1,31 @@
 import Link from "next/link";
 
 const LINKS = [
-  { href: "/", label: "Beranda" },
-  { href: "/#kategori", label: "Kategori" },
-  { href: "/#tentang", label: "Tentang" },
+  { href: "/beranda", label: "Beranda" },
+  { href: "/tentang", label: "Tentang" },
 ];
 
 export default function Footer() {
   return (
-    <footer
-      id="tentang"
-      className="mt-auto border-t border-line bg-chrome px-4 py-[34px] pb-[17px] lg:px-[120px]"
-    >
+    <footer className="mt-auto border-t border-white/20 bg-brand px-4 py-8 pb-4 text-white lg:px-[120px] dark:border-line dark:bg-chrome dark:text-ink">
       <div className="flex flex-col gap-8 lg:flex-row">
         <div className="flex-1">
-          {/* Logo SVG tidak diolah next/image, jadi img biasa yang dipakai. */}
+          {/* Logo tidak diolah next/image, jadi img biasa yang dipakai. Versi putih dipakai karena footer biru di light mode dan gelap di dark mode. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.svg" alt="Logo Wiki UMK" className="h-10 w-auto" />
-          <p className="mt-[9px] text-[13px] text-muted">
-            Platform informasi akademik mahasiswa Universitas Muria Kudus.
+          <img src="/logo/logo-dark.svg" alt="Wiki UMK" className="block h-11 w-auto" />
+          <p className="mt-2 text-[13px] text-white/80 dark:text-muted">
+            Platform informasi akademik mahasiswa Universitas Muria Kudus
           </p>
-          <p className="mt-[33px] text-[11px] text-muted">2026 Wiki UMK</p>
+          <p className="mt-8 text-[12px] text-white/80 dark:text-muted">2026 Wiki UMK</p>
         </div>
 
-        <nav className="flex flex-col gap-[13px] text-[13px] lg:w-[360px]">
+        <nav className="flex flex-col gap-3 text-[13px] lg:w-[360px]">
           {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="w-fit">
+            <Link
+              key={l.href}
+              href={l.href}
+              className="w-fit transition-opacity hover:opacity-70"
+            >
               {l.label}
             </Link>
           ))}

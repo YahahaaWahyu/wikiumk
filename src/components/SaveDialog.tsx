@@ -26,10 +26,10 @@ export default function SaveDialog({
       aria-labelledby="save-dialog-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 px-4"
     >
-      <div className="w-full max-w-[400px] rounded-[10px] border border-line bg-paper p-6 shadow-lg">
+      <div className="w-full max-w-[400px] rounded-2xl border border-line bg-paper p-6 shadow-lg">
         <h2
           id="save-dialog-title"
-          className="text-[15px] font-bold leading-[18px]"
+          className="text-[15px] font-semibold leading-[18px]"
         >
           {isEdit ? "Simpan perubahan artikel ini?" : "Simpan artikel ini?"}
         </h2>
@@ -41,11 +41,11 @@ export default function SaveDialog({
           akan disimpan.
         </p>
 
-        <div className="mt-6 flex justify-end gap-[10px]">
+        <div className="mt-6 flex justify-end gap-3">
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex h-9 items-center justify-center rounded-md border border-line bg-chrome px-5 text-[13px] text-ink hover:bg-fill transition-colors"
+            className="inline-flex h-9 items-center justify-center rounded-lg border border-line bg-chrome px-5 text-[13px] text-ink hover:bg-fill transition-colors"
           >
             Batal
           </button>
@@ -53,7 +53,7 @@ export default function SaveDialog({
             type="button"
             onClick={onConfirm}
             disabled={busy}
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-dark px-5 text-[13px] text-paper hover:opacity-90 transition-opacity disabled:opacity-40"
+            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-dark px-5 text-[13px] text-paper hover:opacity-90 transition-opacity disabled:opacity-40"
           >
             {isEdit ? "Simpan perubahan" : "Simpan"}
           </button>

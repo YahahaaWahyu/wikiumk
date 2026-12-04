@@ -39,17 +39,17 @@ export function Mermaid({ chart }: { chart: string }) {
   if (error) {
     return (
       <div className="my-6 border border-line bg-chrome px-4 py-4 text-[13px] leading-[20px] text-muted">
-        <p className="font-bold text-ink">Diagram gagal dimuat.</p>
+        <p className="font-semibold text-ink">Diagram gagal dimuat.</p>
         <p className="mt-1 break-words">{error}</p>
       </div>
     );
   }
 
   if (svg === null) {
+    // Kotak berbingkai diganti teks tenang, diagram belum ada jadi tidak
+    // menyisakan bingkai kosong di tengah halaman.
     return (
-      <div className="my-6 border border-line bg-chrome px-4 py-6 text-center text-[13px] leading-[20px] text-muted">
-        Memuat diagram…
-      </div>
+      <p className="my-6 text-[13px] leading-5 text-muted">Memuat diagram</p>
     );
   }
 

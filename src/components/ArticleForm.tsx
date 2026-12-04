@@ -9,7 +9,7 @@ import SaveDialog from "@/components/SaveDialog";
 import { formatDate, type ArticleDetail, type Category } from "@/lib/data";
 
 const buttonClass =
-  "inline-flex h-10 min-w-[140px] items-center justify-center rounded-md px-6 text-[13px]";
+  "inline-flex h-10 min-w-36 items-center justify-center rounded-lg px-6 text-[13px]";
 
 export default function ArticleForm({
   mode,
@@ -66,11 +66,11 @@ export default function ArticleForm({
 
   return (
     <>
-      <h1 className="text-[24px] font-bold leading-[29px]">
+      <h1 className="text-[24px] font-semibold leading-[29px]">
         {isEdit ? "Ubah artikel" : "Buat artikel baru"}
       </h1>
 
-      <nav aria-label="Breadcrumb" className="mt-[9px] text-[13px] leading-4 text-muted">
+      <nav aria-label="Breadcrumb" className="mt-2 text-[13px] leading-4 text-muted">
         <Link href="/admin" className="hover:underline">
           Kelola artikel
         </Link>
@@ -79,13 +79,13 @@ export default function ArticleForm({
       </nav>
 
       {isEdit && (
-        <span className="mt-[10px] inline-block rounded-full border border-line bg-chrome px-4 py-[3px] text-[13px] leading-4 text-muted">
+        <span className="mt-2 inline-block rounded-lg border border-line bg-chrome px-4 py-1 text-[13px] leading-4 text-muted">
           Mengubah artikel yang sudah ada
         </span>
       )}
 
       <form
-        className={isEdit ? "mt-[30px]" : "mt-8"}
+        className="mt-8"
         onSubmit={(e) => {
           e.preventDefault();
           setDialog(true);
@@ -127,7 +127,7 @@ export default function ArticleForm({
             </select>
           </Field>
           {isEdit && article && (
-            <p className="mt-2 text-[11px] leading-[13px] text-muted">
+            <p className="mt-2 text-[12px] leading-4 text-muted">
               slug: {article.slug} (tidak bisa diubah)
             </p>
           )}
@@ -164,7 +164,7 @@ export default function ArticleForm({
         </div>
 
         {isEdit && article && (
-          <p className="mt-6 text-[11px] leading-[13px] text-muted">
+          <p className="mt-6 text-[12px] leading-4 text-muted">
             Terakhir diperbarui {formatDate(article.updatedAt)}
           </p>
         )}

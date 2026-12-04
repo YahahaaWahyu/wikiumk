@@ -4,23 +4,16 @@ import Navbar from "@/components/Navbar";
 import Pagination from "@/components/Pagination";
 import DeleteArticleButton from "@/components/DeleteArticleButton";
 import { getCategories, searchArticles } from "@/lib/articles";
+import { formatDate } from "@/lib/data";
 
 // searchParams menentukan isi tabel, jadi route ini wajib dirender per-request.
 export const instant = false;
 
 type Params = { [key: string]: string | string[] | undefined };
 
-const selectClass = "h-10 rounded-md border border-line bg-paper px-3 text-[13px]";
+const selectClass = "h-10 rounded-lg border border-line bg-paper px-3 text-[13px]";
 const rowButtonClass =
-  "inline-flex h-8 items-center justify-center rounded-md px-3 text-[13px]";
-
-function shortDate(iso: string) {
-  return new Date(iso).toLocaleDateString("id-ID", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-}
+  "inline-flex h-8 items-center justify-center rounded-lg px-3 text-[13px]";
 
 export default async function Admin({ searchParams }: { searchParams: Promise<Params> }) {
   const sp = await searchParams;
@@ -45,19 +38,19 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Pa
     <>
       <Navbar variant="admin" />
       <main className="px-4 pt-12 pb-16 lg:px-[120px]">
-        <h1 className="text-[24px] font-bold leading-[29px]">Kelola artikel</h1>
+        <h1 className="text-[24px] font-semibold leading-[29px]">Kelola artikel</h1>
         <p className="mt-3 text-[13px] leading-4 text-muted">
-          Tambah, ubah, dan hapus artikel wiki.
+          Tambah, ubah, dan hapus artikel wiki
         </p>
 
-        <form method="get" action="/admin" className="mt-5 flex flex-wrap items-center gap-[13px]">
+        <form method="get" action="/admin" className="mt-5 flex flex-wrap items-center gap-3">
           <input
             type="search"
             name="q"
             defaultValue={q}
             maxLength={100}
             aria-label="Cari artikel"
-            placeholder="Cari artikel..."
+            placeholder="Cari artikel"
             className={`${selectClass} w-full max-w-[320px]`}
           />
           <select
@@ -75,16 +68,16 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Pa
           </select>
           <Link
             href="/admin/artikel/baru"
-            className="ml-auto inline-flex h-10 min-w-[140px] items-center justify-center rounded-md bg-dark px-6 text-[13px] text-paper"
+            className="ml-auto inline-flex h-10 min-w-36 items-center justify-center rounded-lg bg-dark px-6 text-[13px] text-paper"
           >
             Artikel baru
           </Link>
         </form>
 
         {data.length === 0 ? (
-          <p className="mt-[18px] text-[13px] text-muted">Tidak ada hasil.</p>
+          <p className="mt-5 text-[13px] text-muted">Tidak ada hasil.</p>
         ) : (
-          <div className="mt-[18px] overflow-x-auto">
+          <div className="mt-5 overflow-x-auto">
             <table className="w-full min-w-[1200px] table-fixed border-collapse text-[13px]">
             <thead>
               <tr className="bg-chrome">
@@ -118,10 +111,10 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Pa
                   </td>
                   <td className="h-[56px] px-4 align-middle text-muted">{article.author.name}</td>
                   <td className="h-[56px] px-4 align-middle text-muted">
-                    {shortDate(article.createdAt)}
+                    {formatDate(article.createdAt)}
                   </td>
                   <td className="h-[56px] px-4 align-middle">
-                    <span className="flex items-center gap-[6px]">
+                    <span className="flex items-center gap-2">
                       <Link
                         href={`/admin/artikel/${article.slug}/ubah`}
                         className={`${rowButtonClass} border border-line bg-chrome`}
