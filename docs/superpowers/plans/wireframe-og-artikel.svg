@@ -3,9 +3,9 @@
   <rect x="80" y="70" width="96" height="96" rx="12" fill="#334155" stroke="#64748b" stroke-width="3"/>
   <text x="128" y="126" fill="#cbd5e1" font-family="sans-serif" font-size="24" text-anchor="middle">logo</text>
   <text x="200" y="140" fill="#f8fafc" font-family="sans-serif" font-size="40">Wiki UMK</text>
-  <text x="80" y="290" fill="#ffffff" font-family="sans-serif" font-size="64">Judul artikel sampai tiga baris</text>
-  <text x="80" y="360" fill="#ffffff" font-family="sans-serif" font-size="64">dengan ukuran font menyesuaikan</text>
-  <text x="80" y="430" fill="#ffffff" font-family="sans-serif" font-size="64">panjangnya</text>
+  <text x="80" y="290" fill="#ffffff" font-family="sans-serif" font-size="60">Judul artikel sampai tiga</text>
+  <text x="80" y="355" fill="#ffffff" font-family="sans-serif" font-size="60">baris dengan ukuran font</text>
+  <text x="80" y="420" fill="#ffffff" font-family="sans-serif" font-size="60">menyesuaikan panjangnya</text>
   <text x="80" y="500" fill="#cbd5e1" font-family="sans-serif" font-size="32">Ringkasan artikel sebagai satu kalimat penjelas.</text>
-  <text x="80" y="580" fill="#64748b" font-family="sans-serif" font-size="26">1200 x 630  logo 96 x 96  wordmark 40  judul 64  ringkasan 32</text>
+  <text x="80" y="580" fill="#64748b" font-family="sans-serif" font-size="26">1200 x 630  logo 96 x 96  wordmark 40  judul 60  ringkasan 32</text>
 </svg>
