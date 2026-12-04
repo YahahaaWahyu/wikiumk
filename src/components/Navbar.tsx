@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import { authClient } from "@/lib/auth-client";
@@ -19,6 +19,11 @@ const ADMIN_LINKS = [
 
 export default function Navbar({ variant = "guest" }: { variant?: "guest" | "admin" }) {
   const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // Ref sinkron menahan klik ganda sebelum render menonaktifkan tombol.
+  const busyRef = useRef(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const router = useRouter();
   const pathname = usePathname();
   const { data: session } = authClient.useSession();
@@ -33,17 +38,55 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
     e.preventDefault();
     if (hash) {
       document.getElementById(hash)?.scrollIntoView();
-      history.replaceState(null, "", href);
     } else {
       window.scrollTo({ top: 0 });
-      history.replaceState(null, "", href);
     }
+    // href selalu menunjuk halaman yang sedang terbuka, jadi query yang sedang
+    // aktif ikut dipertahankan supaya saringan tidak hilang dari URL.
+    history.replaceState(
+      null,
+      "",
+      location.pathname + location.search + (hash ? `#${hash}` : "")
+    );
   }
 
   async function handleSignOut() {
-    await authClient.signOut();
-    router.push("/login");
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    setError(null);
+    try {
+      await authClient.signOut();
+      router.push("/login");
+    } catch {
+      busyRef.current = false;
+      setError("Gagal keluar, periksa koneksi");
+      setOpen(false);
+    } finally {
+      setBusy(false);
+    }
   }
+
+  // Menu mobile tertutup saat klik di luar header atau saat Escape ditekan,
+  // sama seperti popup filter di pita pencarian.
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      const el = e.target as HTMLElement;
+      if (!el.closest?.("header")) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   return (
     <header className="sticky top-0 z-50 shrink-0 border-b border-white/20 bg-brand text-white backdrop-blur-md dark:border-line dark:bg-paper/85 dark:text-ink">
@@ -75,7 +118,8 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
             <button
               type="button"
               onClick={handleSignOut}
-              className="h-8 w-16 rounded-lg border border-line bg-chrome text-[13px] text-ink transition-colors hover:bg-fill"
+              disabled={busy}
+              className="h-8 w-16 rounded-lg border border-line bg-chrome text-[13px] text-ink transition-colors hover:bg-fill disabled:opacity-40"
             >
               Keluar
             </button>
@@ -97,7 +141,8 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="h-8 w-16 rounded-lg border border-line bg-chrome text-[13px] text-ink transition-colors hover:bg-fill"
+                  disabled={busy}
+                  className="h-8 w-16 rounded-lg border border-line bg-chrome text-[13px] text-ink transition-colors hover:bg-fill disabled:opacity-40"
                 >
                   Keluar
                 </button>
@@ -117,10 +162,15 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
         <div className="ml-auto flex items-center gap-2 lg:hidden">
           <ThemeToggle variant="navbar" />
           <button
+            ref={menuButtonRef}
             type="button"
             aria-expanded={open}
             aria-label={open ? "Tutup menu" : "Buka menu"}
-            onClick={() => setOpen((o) => !o)}
+            onClick={() => {
+              setOpen((o) => !o);
+              // Pesan galat tidak boleh menimpa panel menu yang terbuka.
+              setError(null);
+            }}
             className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/30 transition-colors hover:bg-white/10 dark:border-line dark:hover:bg-fill"
           >
             {open ? (
@@ -156,37 +206,48 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
                 {l.label}
               </Link>
             ))}
-            {variant !== "admin" &&
-              (session ? (
-                <>
-                  {isAdmin && (
-                    <Link
-                      href="/admin"
-                      onClick={() => setOpen(false)}
-                      className="transition-opacity hover:opacity-70"
-                    >
-                      Admin
-                    </Link>
-                  )}
-                  <button
-                    type="button"
-                    onClick={handleSignOut}
-                    className="text-left transition-opacity hover:opacity-70"
-                  >
-                    Keluar
-                  </button>
-                </>
-              ) : (
-                <Link
-                  href="/login"
-                  onClick={() => setOpen(false)}
-                  className="transition-opacity hover:opacity-70"
-                >
-                  Masuk
-                </Link>
-              ))}
+            {/* Blok sesi tidak lagi dikecualikan untuk variant admin, karena
+                menu mobile /admin jadi satu-satunya jalan keluar di ponsel. */}
+            {isAdmin && variant !== "admin" && (
+              <Link
+                href="/admin"
+                onClick={() => setOpen(false)}
+                className="transition-opacity hover:opacity-70"
+              >
+                Admin
+              </Link>
+            )}
+            {session ? (
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={busy}
+                className="text-left transition-opacity hover:opacity-70 disabled:opacity-40"
+              >
+                Keluar
+              </button>
+            ) : (
+              <Link
+                href="/login"
+                onClick={() => setOpen(false)}
+                className="transition-opacity hover:opacity-70"
+              >
+                Masuk
+              </Link>
+            )}
           </nav>
         </div>
+      )}
+
+      {/* Posisi absolut di bawah header supaya tidak menggeser baris tombol
+          pada lebar layar mana pun. */}
+      {error && (
+        <span
+          role="alert"
+          className="absolute right-4 top-full z-50 mt-2 rounded-lg border border-line bg-paper px-3 py-1.5 text-[11px] leading-[13px] text-red-600 shadow-lg lg:right-[120px]"
+        >
+          {error}
+        </span>
       )}
     </header>
   );
