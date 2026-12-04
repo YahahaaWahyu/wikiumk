@@ -1,0 +1,9 @@
+<svg viewBox="0 0 1200 630" width="1200" height="630" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wireframe gambar OG berkas akar">
+  <rect x="4" y="4" width="1192" height="622" rx="8" fill="#0f172a" stroke="#94a3b8" stroke-width="4" stroke-dasharray="16 10"/>
+  <rect x="80" y="90" width="160" height="160" rx="16" fill="#334155" stroke="#64748b" stroke-width="3"/>
+  <text x="160" y="180" fill="#cbd5e1" font-family="sans-serif" font-size="34" text-anchor="middle">logo</text>
+  <text x="280" y="195" fill="#f8fafc" font-family="sans-serif" font-size="56">Wiki UMK</text>
+  <text x="80" y="360" fill="#e2e8f0" font-family="sans-serif" font-size="44">Informasi akademik dan kegiatan</text>
+  <text x="80" y="420" fill="#e2e8f0" font-family="sans-serif" font-size="44">mahasiswa Universitas Muria Kudus.</text>
+  <text x="80" y="560" fill="#64748b" font-family="sans-serif" font-size="26">1200 x 630  logo 160 x 160  judul 56  kalimat 44</text>
+</svg>
