@@ -62,8 +62,15 @@ export default function ArticleBrowser({
   const [isDraggingSheet, setIsDraggingSheet] = useState(false);
 
   const filterButtonRef = useRef<HTMLButtonElement>(null);
+  const sheetBodyRef = useRef<HTMLDivElement>(null);
   const closeTimerRef = useRef<number | null>(null);
-  const dragRef = useRef<{ startY: number; startTime: number; pointerId: number } | null>(null);
+  const dragRef = useRef<{
+    startX: number;
+    startY: number;
+    startTime: number;
+    pointerId: number;
+    captured: boolean;
+  } | null>(null);
   const term = query.trim().toLowerCase();
 
   function matches(a: CardArticle, skipCategory = false) {
@@ -161,15 +168,29 @@ export default function ArticleBrowser({
   }, [sheetOpen, closeSheet]);
 
   function onGrabberDown(e: React.PointerEvent<HTMLDivElement>) {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    dragRef.current = { startY: e.clientY, startTime: performance.now(), pointerId: e.pointerId };
-    setIsDraggingSheet(true);
+    if ((e.target as Element | null)?.closest('button[aria-label="Tutup panel saringan"]')) return;
+    dragRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      startTime: performance.now(),
+      pointerId: e.pointerId,
+      captured: false,
+    };
   }
 
   function onGrabberMove(e: React.PointerEvent<HTMLDivElement>) {
     const d = dragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
+    const dx = e.clientX - d.startX;
     const dy = e.clientY - d.startY;
+    if (!d.captured) {
+      if (Math.abs(dy) < 8 || Math.abs(dy) <= Math.abs(dx)) return;
+      const body = sheetBodyRef.current;
+      if (sheetDetent === "large" && body && body.scrollTop > 0 && dy > 0) return;
+      d.captured = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setIsDraggingSheet(true);
+    }
     if (sheetDetent === "large" && dy < 0) {
       setDragY(0);
       return;
@@ -181,6 +202,7 @@ export default function ArticleBrowser({
     const d = dragRef.current;
     if (!d || d.pointerId !== e.pointerId) return;
     dragRef.current = null;
+    if (!d.captured) return;
     setIsDraggingSheet(false);
 
     const dy = e.clientY - d.startY;
@@ -623,7 +645,7 @@ export default function ArticleBrowser({
         </section>
       </div>
 
-      {/* Sheet filter seluler bergaya Apple HIG dengan detent medium/full-screen dan gestur geser */}
+      {/* Sheet filter seluler bergaya Apple HIG dengan detent medium/full-screen berbasis transform GPU murni */}
       {sheetOpen && (
         <div
           role="dialog"
@@ -634,7 +656,7 @@ export default function ArticleBrowser({
             backgroundColor: sheetEntered
               ? `rgba(0, 0, 0, ${dragY > 0 ? Math.max(0.1, 0.45 - dragY / 560) : 0.45})`
               : "rgba(0, 0, 0, 0)",
-            transition: isDraggingSheet ? "none" : "background-color 0.3s cubic-bezier(0.32, 0.72, 0, 1)",
+            transition: isDraggingSheet ? "none" : "background-color 0.28s cubic-bezier(0.32, 0.72, 0, 1)",
             pointerEvents: sheetEntered ? "auto" : "none",
           }}
           onClick={(e) => {
@@ -642,35 +664,27 @@ export default function ArticleBrowser({
           }}
         >
           <div
-            className={`flex w-full flex-col border border-line bg-surface shadow-2xl ${
+            onPointerDown={onGrabberDown}
+            onPointerMove={onGrabberMove}
+            onPointerUp={onGrabberEnd}
+            onPointerCancel={onGrabberEnd}
+            className={`relative flex h-[100dvh] w-full max-w-[440px] flex-col border border-line bg-surface shadow-2xl will-change-transform sm:h-auto sm:max-h-[90vh] sm:rounded-2xl ${
               sheetDetent === "large"
-                ? "rounded-none pt-[max(12px,env(safe-area-inset-top))] sm:h-auto sm:max-h-[90vh] sm:max-w-[440px] sm:rounded-2xl sm:pt-0"
-                : "max-w-[440px] rounded-t-2xl sm:rounded-2xl"
+                ? "rounded-none pt-[max(12px,env(safe-area-inset-top))]"
+                : "touch-none rounded-t-2xl"
             }`}
             style={{
-              height:
-                sheetDetent === "large"
-                  ? "100dvh"
-                  : dragY < 0
-                    ? `min(100dvh, calc(min(500px, 64dvh) + ${-dragY}px))`
-                    : "min(500px, 64dvh)",
               transform: !sheetEntered
-                ? "translateY(100%)"
-                : dragY > 0
-                  ? `translateY(${dragY}px)`
-                  : "translateY(0)",
+                ? "translate3d(0, 100%, 0)"
+                : sheetDetent === "large"
+                  ? `translate3d(0, ${Math.max(0, dragY)}px, 0)`
+                  : `translate3d(0, max(0px, calc(38dvh + ${dragY}px)), 0)`,
               transition: isDraggingSheet
                 ? "none"
-                : "transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), height 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.24s ease",
+                : "transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.2s ease",
             }}
           >
-            <div
-              onPointerDown={onGrabberDown}
-              onPointerMove={onGrabberMove}
-              onPointerUp={onGrabberEnd}
-              onPointerCancel={onGrabberEnd}
-              className="touch-none select-none px-6 pt-3 pb-2"
-            >
+            <div className="touch-none select-none px-6 pt-3 pb-2">
               <button
                 type="button"
                 onClick={() => setSheetDetent((d) => (d === "medium" ? "large" : "medium"))}
@@ -703,7 +717,14 @@ export default function ArticleBrowser({
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-3">
+            <div
+              ref={sheetBodyRef}
+              className={`flex-1 overflow-y-auto overscroll-contain px-6 py-3 ${
+                sheetDetent === "large"
+                  ? "pb-[calc(92px+env(safe-area-inset-bottom))]"
+                  : "pb-[calc(92px+38dvh+env(safe-area-inset-bottom))] sm:pb-4"
+              }`}
+            >
               <div>
                 <p className="text-[12px] font-medium text-muted">Urutkan</p>
                 <div className="mt-2 grid grid-cols-2 gap-2">
@@ -775,7 +796,7 @@ export default function ArticleBrowser({
               </div>
             </div>
 
-            <div className="flex gap-3 border-t border-line px-6 pt-4 pb-[calc(20px+env(safe-area-inset-bottom))]">
+            <div className="hidden gap-3 border-t border-line px-6 py-4 sm:flex">
               {hasFilters && (
                 <button
                   type="button"
@@ -798,6 +819,40 @@ export default function ArticleBrowser({
                 Terapkan
               </button>
             </div>
+          </div>
+
+          <div
+            className="fixed inset-x-0 bottom-0 mx-auto flex w-full max-w-[440px] gap-3 border-t border-line bg-surface px-6 pt-4 pb-[calc(20px+env(safe-area-inset-bottom))] will-change-transform sm:hidden"
+            style={{
+              transform: !sheetEntered
+                ? "translate3d(0, 100%, 0)"
+                : dragY > 0 && (sheetDetent === "medium" || dragY > 120)
+                  ? `translate3d(0, ${sheetDetent === "medium" ? dragY : dragY - 120}px, 0)`
+                  : "translate3d(0, 0, 0)",
+              transition: isDraggingSheet ? "none" : "transform 0.28s cubic-bezier(0.32, 0.72, 0, 1)",
+            }}
+          >
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={() => {
+                  resetAll();
+                  closeSheet();
+                }}
+                className="inline-flex h-11 flex-1 items-center justify-center rounded-xl border border-line bg-chrome text-[14px] font-medium text-ink transition-transform duration-150 active:scale-[0.97]"
+              >
+                Reset
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={closeSheet}
+              data-fill
+              className="btn-fill inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-brand text-[14px] font-medium text-white"
+            >
+              <span className="btn-fill-bg" aria-hidden="true" />
+              Terapkan
+            </button>
           </div>
         </div>
       )}
