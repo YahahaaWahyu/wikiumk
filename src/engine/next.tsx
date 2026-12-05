@@ -12,7 +12,35 @@ export function Engine({ setup }: { setup?: () => void }) {
   const safetyTimer = useRef<number | null>(null);
 
   useEffect(() => {
-    boot(setup);
+    let raf = 0;
+    let cancelled = false;
+    const deadline = performance.now() + 1500;
+
+    const hasFiber = (el: Element | null) =>
+      !!el && Object.keys(el).some((k) => k.startsWith("__reactFiber$") || k.startsWith("__reactProps$"));
+
+    // Tunggu seluruh node animasi di dalam #main selesai terhidrasi sebelum GSAP menyentuh DOM.
+    const waitAndBoot = () => {
+      if (cancelled) return;
+      const nodes = Array.from(
+        document.querySelectorAll("#main [data-idle-canvas], #main [data-split], #main [data-reveal], #main > *"),
+      );
+      const allReady = nodes.length > 0 && nodes.every((el) => hasFiber(el));
+      if (allReady || performance.now() >= deadline) {
+        raf = requestAnimationFrame(() => {
+          if (!cancelled) boot(setup);
+        });
+        return;
+      }
+      raf = requestAnimationFrame(waitAndBoot);
+    };
+
+    raf = requestAnimationFrame(waitAndBoot);
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
