@@ -53,6 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <div id="curtain" aria-hidden="true">
           <div className="curtain__panel" />
+          <div className="curtain__progress" />
         </div>
         {children}
         <script

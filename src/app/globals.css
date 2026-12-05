@@ -188,6 +188,23 @@ html.lenis body {
   will-change: opacity;
 }
 
+.curtain__progress {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-family: var(--font-serif);
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
 /* Lapisan Liquid Glass Apple HIG untuk kontrol mengambang di atas kanvas */
 .glass-chrome {
   background: var(--glass-chrome);

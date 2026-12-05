@@ -29,14 +29,59 @@ export function setupMotion() {
   const COVER_TILE = 0.1;
   const REVEAL_TOTAL = 0.25;
   const REVEAL_TILE = 0.1;
+  const PROGRESS_DELAY = 1000;
+  const RAMP_DURATION = 1500;
   let activeTransitionTl: gsap.core.Timeline | null = null;
+  let progressTimer: ReturnType<typeof setTimeout> | null = null;
+  let progressRaf = 0;
+  let progressGen = 0;
 
-  // Transisi grid ubin acak ala dxnz-id/porto dengan warna tirai arsitektural (--curtain).
+  const stopProgress = (c: HTMLElement) => {
+    progressGen += 1;
+    if (progressTimer) {
+      clearTimeout(progressTimer);
+      progressTimer = null;
+    }
+    if (progressRaf) {
+      cancelAnimationFrame(progressRaf);
+      progressRaf = 0;
+    }
+    const el = c.querySelector<HTMLElement>(".curtain__progress");
+    if (el) {
+      el.style.display = "none";
+      el.textContent = "0";
+    }
+  };
+
+  const startProgress = (c: HTMLElement, gen: number) => {
+    progressTimer = setTimeout(() => {
+      if (progressGen !== gen) return;
+      const el = c.querySelector<HTMLElement>(".curtain__progress");
+      if (!el) return;
+      el.style.display = "flex";
+      el.textContent = "0";
+      const start = Date.now();
+      const tick = () => {
+        if (progressGen !== gen) return;
+        const elapsed = Date.now() - start;
+        const val = Math.min(99, Math.floor((elapsed / RAMP_DURATION) * 99));
+        el.textContent = String(val);
+        if (val < 99) {
+          progressRaf = requestAnimationFrame(tick);
+        }
+      };
+      progressRaf = requestAnimationFrame(tick);
+    }, PROGRESS_DELAY);
+  };
+
+  // Transisi grid ubin acak ala dxnz-id/porto dengan warna tirai arsitektural (--curtain) dan penghitung angka bila pemuatan tertunda.
   setTransition({
     leave: (c) => {
       const panel = c.querySelector<HTMLElement>(".curtain__panel");
       if (!panel) return gsap.timeline();
       activeTransitionTl?.kill();
+      stopProgress(c);
+      const gen = progressGen;
 
       const { cols, rows, cell } = computeTransitionGrid(innerWidth, innerHeight);
       const total = cols * rows;
@@ -64,11 +109,13 @@ export function setupMotion() {
           pos * coverEach,
         );
       });
+      tl.eventCallback("onComplete", () => startProgress(c, gen));
       activeTransitionTl = tl;
       return tl;
     },
     enter: (c) => {
       const panel = c.querySelector<HTMLElement>(".curtain__panel");
+      stopProgress(c);
       if (!panel) return gsap.timeline().set(c, { autoAlpha: 0 });
       activeTransitionTl?.kill();
 
