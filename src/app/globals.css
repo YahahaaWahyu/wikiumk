@@ -205,6 +205,103 @@ html.lenis body {
   color: #ffffff;
 }
 
+/* Preloader kunjungan pertama yang menyatu dengan transisi grid ubin */
+#preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: all;
+}
+
+html.is-preloading #preloader {
+  display: flex;
+}
+
+.preloader__bg {
+  position: absolute;
+  inset: 0;
+  background: var(--curtain);
+}
+
+.preloader__grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: start;
+  justify-content: start;
+  pointer-events: none;
+}
+
+.preloader__tile {
+  width: 100%;
+  height: 100%;
+  background: var(--curtain);
+  opacity: 1;
+  will-change: opacity;
+}
+
+.preloader__inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(260px, calc(100vw - 48px));
+  gap: 20px;
+}
+
+.preloader__logo {
+  height: 42px;
+  width: auto;
+  opacity: 0.96;
+}
+
+.preloader__track {
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.preloader__bar {
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.preloader__meta {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.preloader__label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.preloader__count {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
 /* Lapisan Liquid Glass Apple HIG untuk kontrol mengambang di atas kanvas */
 .glass-chrome {
   background: var(--glass-chrome);

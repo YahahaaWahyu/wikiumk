@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Motion } from "@/components/Motion";
 import { site } from "@/data/site";
 import { azeretMono, switzer, zodiak } from "./fonts";
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
   },
 };
 
-const initFlags = `(function(){try{var d=document.documentElement;d.classList.add('js');if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('motion');var t=localStorage.getItem('theme');var m=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(t===null&&m))d.classList.add('dark');}catch(e){}})();`;
+const initFlags = `(function(){try{var d=document.documentElement;d.classList.add('js');var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(!rm){d.classList.add('motion');if(!sessionStorage.getItem('wikiumk:loaded'))d.classList.add('is-preloading');}var t=localStorage.getItem('theme');var m=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(t===null&&m))d.classList.add('dark');}catch(e){}})();`;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -54,6 +55,28 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div id="curtain" aria-hidden="true">
           <div className="curtain__panel" />
           <div className="curtain__progress" />
+        </div>
+        <div id="preloader" aria-hidden="true">
+          <div className="preloader__bg" />
+          <div className="preloader__grid" />
+          <div className="preloader__inner">
+            <Image
+              src="/logo/logo-dark.svg"
+              alt=""
+              width={110}
+              height={42}
+              unoptimized
+              priority
+              className="preloader__logo"
+            />
+            <div className="preloader__track">
+              <div className="preloader__bar" />
+            </div>
+            <div className="preloader__meta">
+              <span className="preloader__label">Arsip Kampus UMK</span>
+              <span className="preloader__count">00</span>
+            </div>
+          </div>
         </div>
         {children}
         <script

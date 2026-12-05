@@ -50,13 +50,14 @@ function initPage() {
   requestAnimationFrame(() => ScrollTrigger.refresh());
 }
 
-export async function boot(setup?: () => void) {
+export async function boot(setup?: () => void | Promise<void>) {
   if (booted) return;
   booted = true;
   syncFlags();
   initScroll();
-  setup?.();
+  const gate = setup?.();
   initPage();
+  if (gate) await gate;
   intro?.play();
 }
 

@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { boot, cleanup, enter, leave, onPage, type PageFn } from "./index";
 
-export function Engine({ setup }: { setup?: () => void }) {
+export function Engine({ setup }: { setup?: () => void | Promise<void> }) {
   const router = useRouter();
   const pathname = usePathname();
   const mode = useRef<"idle" | "push" | "pop">("idle");

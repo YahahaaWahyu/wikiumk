@@ -24,7 +24,118 @@ function computeTransitionGrid(width: number, height: number, targetSize = 80) {
   return { cols, rows, cell };
 }
 
-export function setupMotion() {
+export function setupMotion(): Promise<void> | void {
+  const root = document.documentElement;
+  let preloaderPromise: Promise<void> | undefined;
+
+  if (root.classList.contains("is-preloading")) {
+    const preloader = document.getElementById("preloader");
+    if (preloader && !prefersReducedMotion()) {
+      preloaderPromise = new Promise<void>((resolve) => {
+        const bg = preloader.querySelector<HTMLElement>(".preloader__bg");
+        const grid = preloader.querySelector<HTMLElement>(".preloader__grid");
+        const inner = preloader.querySelector<HTMLElement>(".preloader__inner");
+        const bar = preloader.querySelector<HTMLElement>(".preloader__bar");
+        const countEl = preloader.querySelector<HTMLElement>(".preloader__count");
+
+        const finish = () => {
+          try {
+            sessionStorage.setItem("wikiumk:loaded", "1");
+          } catch {}
+          root.classList.remove("is-preloading");
+          resolve();
+        };
+
+        if (!grid || !inner || !bar || !countEl) {
+          finish();
+          return;
+        }
+
+        const state = { val: 0 };
+        let settled = false;
+        const safety = window.setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            finish();
+          }
+        }, 3500);
+
+        const tl = gsap.timeline();
+        tl.to(state, {
+          val: 92,
+          duration: 0.72,
+          ease: "power2.out",
+          onUpdate: () => {
+            const n = Math.round(state.val);
+            countEl.textContent = String(n).padStart(2, "0");
+            bar.style.transform = `scaleX(${state.val / 100})`;
+          },
+        });
+
+        Promise.all([
+          tl.then(),
+          document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve(),
+        ]).then(() => {
+          if (settled) return;
+          gsap.to(state, {
+            val: 100,
+            duration: 0.22,
+            ease: "power1.out",
+            onUpdate: () => {
+              const n = Math.round(state.val);
+              countEl.textContent = String(n).padStart(2, "0");
+              bar.style.transform = `scaleX(${state.val / 100})`;
+            },
+            onComplete: () => {
+              if (settled) return;
+              settled = true;
+              window.clearTimeout(safety);
+              try {
+                sessionStorage.setItem("wikiumk:loaded", "1");
+              } catch {}
+
+              const { cols, rows, cell } = computeTransitionGrid(innerWidth, innerHeight);
+              const total = cols * rows;
+              grid.style.gridTemplateColumns = `repeat(${cols}, ${cell}px)`;
+              grid.style.gridTemplateRows = `repeat(${rows}, ${cell}px)`;
+              const frag = document.createDocumentFragment();
+              const tiles: HTMLElement[] = [];
+              for (let i = 0; i < total; i++) {
+                const tile = document.createElement("div");
+                tile.className = "preloader__tile";
+                frag.appendChild(tile);
+                tiles.push(tile);
+              }
+              grid.replaceChildren(frag);
+              if (bg) bg.style.opacity = "0";
+
+              // Sinkronkan terbukanya grid ubin dengan intro hero tepat saat tirai mulai tersingkap.
+              resolve();
+
+              const order = shuffleIndices(total);
+              const step = total > 1 ? 0.22 / (total - 1) : 0;
+              const exitTl = gsap.timeline({
+                onComplete: () => {
+                  root.classList.remove("is-preloading");
+                },
+              });
+              exitTl.to(inner, { y: -16, opacity: 0, duration: 0.24, ease: "power2.in" }, 0);
+              order.forEach((idx, pos) => {
+                exitTl.to(
+                  tiles[idx],
+                  { opacity: 0, duration: 0.1, ease: "power1.inOut" },
+                  0.06 + pos * step,
+                );
+              });
+            },
+          });
+        });
+      });
+    } else {
+      root.classList.remove("is-preloading");
+    }
+  }
+
   const COVER_TOTAL = 0.25;
   const COVER_TILE = 0.1;
   const REVEAL_TOTAL = 0.25;
@@ -312,4 +423,6 @@ export function setupMotion() {
       offScroll?.();
     };
   });
+
+  return preloaderPromise;
 }
