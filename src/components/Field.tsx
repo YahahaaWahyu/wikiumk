@@ -1,5 +1,5 @@
 export const inputClass =
-  "h-11 w-full rounded-xl border border-line-strong bg-surface px-3.5 text-[15px] text-ink placeholder:text-muted transition-colors duration-150 focus:border-brand focus:outline-none";
+  "h-11 w-full rounded-xl border border-line-strong bg-surface px-4 text-[15px] text-ink placeholder:text-muted transition-colors duration-150 focus:border-brand focus:outline-none";
 
 export default function Field({
   htmlFor,

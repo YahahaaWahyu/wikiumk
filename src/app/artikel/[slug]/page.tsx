@@ -73,18 +73,18 @@ export default async function ArticlePage({
         <article className="mx-auto w-full max-w-[1160px] px-4 pt-8 pb-20 sm:px-6 lg:px-10">
           <nav
             aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-1.5 text-[13px] text-muted"
+            className="flex flex-wrap items-center gap-2 text-[13px] text-muted"
           >
             <Link
               href="/beranda"
-              className="inline-flex min-h-[32px] items-center rounded-lg px-2 transition-[background-color,color,transform] duration-150 hover:-translate-y-px hover:bg-fill hover:text-ink"
+              className="inline-flex min-h-[32px] items-center rounded-lg px-2 transition-colors duration-150 hover:bg-fill hover:text-ink"
             >
               Jelajah
             </Link>
             <span aria-hidden="true">/</span>
             <Link
               href={`/beranda?category=${article.category.slug}`}
-              className="inline-flex min-h-[32px] items-center rounded-lg px-2 transition-[background-color,color,transform] duration-150 hover:-translate-y-px hover:bg-fill hover:text-ink"
+              className="inline-flex min-h-[32px] items-center rounded-lg px-2 transition-colors duration-150 hover:bg-fill hover:text-ink"
             >
               {article.category.name}
             </Link>
@@ -95,7 +95,7 @@ export default async function ArticlePage({
           <header className="mt-6 max-w-[780px] border-b border-line pb-8">
             <Link
               href={`/beranda?category=${article.category.slug}`}
-              className="inline-flex min-h-[32px] items-center gap-2 rounded-lg border border-line bg-chrome/80 px-3 py-1 text-[12px] font-medium text-ink transition-[background-color,border-color,transform] duration-150 hover:-translate-y-px hover:border-line-strong hover:bg-fill"
+              className="inline-flex min-h-[32px] items-center gap-2 rounded-md border border-line bg-chrome/80 px-3 py-1 text-[12px] font-medium text-ink transition-[background-color,border-color] duration-150 hover:border-line-strong hover:bg-fill"
             >
               <span
                 className={`h-2 w-2 rounded-full ${categoryDotClass(article.category.slug)}`}
@@ -156,7 +156,7 @@ export default async function ArticlePage({
                     Lihat informasi lain dalam kategori {article.category.name}
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2.5">
+                <div className="flex flex-wrap gap-3">
                   <Link
                     href={`/beranda?category=${article.category.slug}`}
                     data-fill
@@ -168,9 +168,14 @@ export default async function ArticlePage({
                   </Link>
                   <Link
                     href="/beranda"
-                    className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[13px] font-medium text-ink transition-[background-color,border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-line-strong hover:bg-fill"
+                    className="group inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[13px] font-medium text-ink transition-[background-color,border-color,box-shadow] duration-150 hover:border-line-strong hover:bg-fill hover:shadow-xs"
                   >
-                    <ArrowLeft size={15} strokeWidth={1.6} aria-hidden="true" />
+                    <ArrowLeft
+                      size={15}
+                      strokeWidth={1.6}
+                      aria-hidden="true"
+                      className="transition-transform duration-150 group-hover:-translate-x-0.5"
+                    />
                     <span>Semua artikel</span>
                   </Link>
                 </div>

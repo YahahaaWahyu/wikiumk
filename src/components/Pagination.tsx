@@ -19,7 +19,7 @@ export default function Pagination({
   const numbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
-    <nav aria-label={label} className="flex flex-wrap items-center justify-center gap-1.5">
+    <nav aria-label={label} className="flex flex-wrap items-center justify-center gap-2">
       <PageLink
         enabled={page > 1}
         href={page > 1 && buildHref ? buildHref(shiftPage(page, -1)) : undefined}
@@ -74,11 +74,11 @@ function PageLink({
   children: React.ReactNode;
 }) {
   const classes = [
-    "flex h-9 min-w-9 items-center justify-center rounded-xl border px-2 font-mono text-[13px] tabular-nums transition-[background-color,border-color,transform] duration-150",
+    "flex h-9 min-w-9 items-center justify-center rounded-xl border px-2 font-mono text-[13px] tabular-nums transition-[background-color,border-color,box-shadow] duration-150",
     current
-      ? "border-brand bg-brand font-medium text-white hover:-translate-y-px hover:bg-brand-hover"
+      ? "border-brand bg-brand font-medium text-white hover:bg-brand-hover"
       : enabled
-        ? "border-line bg-surface text-ink hover:-translate-y-px hover:border-line-strong hover:bg-fill"
+        ? "border-line bg-surface text-ink hover:border-line-strong hover:bg-fill hover:shadow-xs"
         : "border-line bg-chrome/60 text-muted",
   ].join(" ");
 

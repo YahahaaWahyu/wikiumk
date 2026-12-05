@@ -72,7 +72,7 @@ export default function AuthPanel({ mode }: { mode: "login" | "register" }) {
     <div className="mx-auto grid w-full max-w-[1160px] flex-1 grid-cols-1 items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-10">
       {/* Panel visual samping yang membedakan suasana masuk siang dan daftar senja */}
       {isLogin ? (
-        <div className="relative hidden min-h-[540px] overflow-hidden rounded-[28px] border border-line bg-chrome lg:col-span-6 lg:flex lg:flex-col lg:justify-end">
+        <div className="relative hidden min-h-[540px] overflow-hidden rounded-2xl border border-line bg-chrome lg:col-span-6 lg:flex lg:flex-col lg:justify-end">
           <Image
             src={site.canvases[0].src}
             alt={site.canvases[0].alt}
@@ -96,7 +96,7 @@ export default function AuthPanel({ mode }: { mode: "login" | "register" }) {
           </div>
         </div>
       ) : (
-        <div className="relative hidden min-h-[540px] overflow-hidden rounded-[28px] border border-line bg-[#0d1424] lg:col-span-6 lg:flex lg:flex-col lg:justify-end">
+        <div className="relative hidden min-h-[540px] overflow-hidden rounded-2xl border border-line bg-[#0d1424] lg:col-span-6 lg:flex lg:flex-col lg:justify-end">
           <Image
             src={site.canvases[1].src}
             alt={site.canvases[1].alt}
@@ -116,7 +116,7 @@ export default function AuthPanel({ mode }: { mode: "login" | "register" }) {
 
       {/* Kartu formulir Apple HIG */}
       <div className="flex justify-center lg:col-span-6">
-        <div className="surface-card w-full max-w-[440px] rounded-[24px] p-6 sm:p-8">
+        <div className="surface-card w-full max-w-[440px] rounded-2xl p-6 sm:p-8">
           <p className="text-[12px] font-medium text-brand-ink">
             {isLogin ? "Autentikasi Akun" : "Pendaftaran Baru"}
           </p>
@@ -129,7 +129,7 @@ export default function AuthPanel({ mode }: { mode: "login" | "register" }) {
               : "Lengkapi data diri berikut untuk membuat akun mahasiswa."}
           </p>
 
-          <form className="mt-7 space-y-5" onSubmit={onSubmit}>
+          <form method="post" className="mt-7 space-y-5" onSubmit={onSubmit}>
             {!isLogin && (
               <Field
                 htmlFor="name"
@@ -195,7 +195,7 @@ export default function AuthPanel({ mode }: { mode: "login" | "register" }) {
                   type="button"
                   onClick={() => setShowPass((v) => !v)}
                   aria-label={showPass ? "Sembunyikan password" : "Tampilkan password"}
-                  className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted transition-[background-color,color,transform] duration-150 hover:scale-105 hover:bg-fill hover:text-ink"
+                  className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted transition-colors duration-150 hover:bg-fill hover:text-ink"
                 >
                   {showPass ? (
                     <EyeOff size={16} strokeWidth={1.6} aria-hidden="true" />
@@ -223,7 +223,7 @@ export default function AuthPanel({ mode }: { mode: "login" | "register" }) {
                     type="button"
                     onClick={() => setShowConfirm((v) => !v)}
                     aria-label={showConfirm ? "Sembunyikan konfirmasi" : "Tampilkan konfirmasi"}
-                    className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted transition-[background-color,color,transform] duration-150 hover:scale-105 hover:bg-fill hover:text-ink"
+                    className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted transition-colors duration-150 hover:bg-fill hover:text-ink"
                   >
                     {showConfirm ? (
                       <EyeOff size={16} strokeWidth={1.6} aria-hidden="true" />
@@ -238,7 +238,7 @@ export default function AuthPanel({ mode }: { mode: "login" | "register" }) {
             {error && (
               <div
                 role="alert"
-                className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-[13px] text-red-700 dark:text-red-300"
+                className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-[13px] text-red-700 dark:text-red-300"
               >
                 {error}
               </div>
@@ -268,7 +268,7 @@ export default function AuthPanel({ mode }: { mode: "login" | "register" }) {
             {isLogin ? "Belum punya akun? " : "Sudah punya akun? "}
             <Link
               href={isLogin ? "/register" : "/login"}
-              className="inline-flex min-h-[36px] items-center rounded-lg px-2 font-medium text-brand-ink transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-fill hover:underline"
+              className="inline-flex min-h-[36px] items-center rounded-lg px-2 font-medium text-brand-ink transition-colors duration-150 hover:bg-fill hover:underline"
             >
               {isLogin ? "Daftar sekarang" : "Masuk"}
             </Link>

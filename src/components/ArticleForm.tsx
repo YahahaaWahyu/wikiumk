@@ -88,7 +88,7 @@ export default function ArticleForm({
         </div>
 
         {isEdit && (
-          <span className="rounded-xl border border-line bg-chrome px-3 py-1.5 text-[12px] font-medium text-muted">
+          <span className="rounded-xl border border-line bg-chrome px-3 py-2 text-[12px] font-medium text-muted">
             Mode penyuntingan
           </span>
         )}
@@ -140,7 +140,7 @@ export default function ArticleForm({
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder="Penjelasan satu atau dua kalimat untuk pratinjau kartu"
-              className="w-full resize-none rounded-xl border border-line-strong bg-surface px-3.5 py-3 text-[15px] leading-relaxed text-ink placeholder:text-muted focus:border-brand focus:outline-none"
+              className="w-full resize-none rounded-xl border border-line-strong bg-surface px-4 py-3 text-[15px] leading-relaxed text-ink placeholder:text-muted focus:border-brand focus:outline-none"
             />
           </Field>
 
@@ -155,7 +155,7 @@ export default function ArticleForm({
         </div>
 
         {/* Panel inspektur kanan untuk kategori, metadata, dan tindakan simpan */}
-        <aside className="surface-card space-y-6 rounded-[24px] p-6 lg:sticky lg:top-24">
+        <aside className="surface-card space-y-6 rounded-2xl p-6 lg:sticky lg:top-24">
           <Field htmlFor="category" label="Kategori">
             <select
               id="category"
@@ -195,13 +195,13 @@ export default function ArticleForm({
           {error && (
             <div
               role="alert"
-              className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-[13px] text-red-700 dark:text-red-300"
+              className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-[13px] text-red-700 dark:text-red-300"
             >
               {error}
             </div>
           )}
 
-          <div className="flex flex-col gap-2.5 border-t border-line pt-4">
+          <div className="flex flex-col gap-3 border-t border-line pt-4">
             <button
               type="submit"
               disabled={saving}

@@ -309,7 +309,7 @@ export default function DocsViewer() {
       <div className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[13px] font-medium text-brand-ink">Spesifikasi OpenAPI 3.1</p>
-          <h1 className="mt-1.5 font-serif text-[32px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[40px]">
+          <h1 className="mt-2 font-serif text-[32px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[40px]">
             Dokumentasi API Wiki UMK
           </h1>
           <p className="mt-2 max-w-[60ch] text-[14px] leading-relaxed text-muted">
@@ -317,12 +317,12 @@ export default function DocsViewer() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-3">
           <a
             href="/openapi.yaml"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[13px] font-medium text-ink transition-[background-color,border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-line-strong hover:bg-fill"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[13px] font-medium text-ink transition-[background-color,border-color,box-shadow] duration-150 hover:border-line-strong hover:bg-fill hover:shadow-xs"
           >
             <FileCode2 size={15} strokeWidth={1.6} aria-hidden="true" />
             <span>openapi.yaml</span>
@@ -343,7 +343,7 @@ export default function DocsViewer() {
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="surface-card rounded-2xl p-5">
           <p className="text-[12px] font-medium text-muted">Amplop Respons Standar</p>
-          <p className="mt-1.5 text-[14px] leading-relaxed text-ink">
+          <p className="mt-2 text-[14px] leading-relaxed text-ink">
             Endpoint data mengembalikan JSON seragam dengan penanda status dan payload utama.
           </p>
           <pre className="mt-3 overflow-x-auto rounded-xl border border-line bg-chrome/80 p-3 font-mono text-[12px] text-ink">
@@ -353,7 +353,7 @@ export default function DocsViewer() {
 
         <div className="surface-card rounded-2xl p-5">
           <p className="text-[12px] font-medium text-muted">Autentikasi Sesi</p>
-          <p className="mt-1.5 text-[14px] leading-relaxed text-ink">
+          <p className="mt-2 text-[14px] leading-relaxed text-ink">
             Operasi admin memakai cookie sesi Better Auth HttpOnly SameSite Lax tanpa pembungkus amplop.
           </p>
           <pre className="mt-3 overflow-x-auto rounded-xl border border-line bg-chrome/80 p-3 font-mono text-[12px] text-ink">
@@ -363,7 +363,7 @@ export default function DocsViewer() {
 
         <div className="surface-card rounded-2xl p-5">
           <p className="text-[12px] font-medium text-muted">Keamanan Konten</p>
-          <p className="mt-1.5 text-[14px] leading-relaxed text-ink">
+          <p className="mt-2 text-[14px] leading-relaxed text-ink">
             Seluruh isi artikel berformat Markdown dan selalu disanitasi di server saat simpan maupun baca.
           </p>
           <pre className="mt-3 overflow-x-auto rounded-xl border border-line bg-chrome/80 p-3 font-mono text-[12px] text-ink">
@@ -374,7 +374,7 @@ export default function DocsViewer() {
 
       {/* Kontrol pencarian dan penyaring grup endpoint */}
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div role="group" aria-label="Filter kelompok endpoint" className="flex flex-wrap gap-1.5">
+        <div role="group" aria-label="Filter kelompok endpoint" className="flex flex-wrap gap-2">
           {GROUPS.map((g) => {
             const active = group === g;
             return (
@@ -383,10 +383,10 @@ export default function DocsViewer() {
                 type="button"
                 onClick={() => setGroup(g)}
                 aria-pressed={active}
-                className={`inline-flex h-9 items-center rounded-xl border px-3.5 text-[13px] font-medium transition-[background-color,border-color,transform] duration-150 hover:-translate-y-px ${
+                className={`inline-flex h-9 items-center rounded-xl border px-4 text-[13px] font-medium transition-[background-color,border-color,box-shadow] duration-150 ${
                   active
-                    ? "border-brand bg-brand text-white hover:bg-brand-hover"
-                    : "border-line bg-surface text-ink hover:border-line-strong hover:bg-fill"
+                    ? "border-brand bg-brand text-white hover:bg-brand-hover hover:shadow-xs"
+                    : "border-line bg-surface text-ink hover:border-line-strong hover:bg-fill hover:shadow-xs"
                 }`}
               >
                 {g}
@@ -408,14 +408,14 @@ export default function DocsViewer() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari path atau metode"
             aria-label="Cari endpoint API"
-            className="h-10 w-full rounded-xl border border-line-strong bg-surface pl-9 pr-9 text-[14px] text-ink placeholder:text-muted focus:border-brand focus:outline-none"
+            className="h-10 w-full rounded-xl border border-line-strong bg-surface pl-10 pr-10 text-[14px] text-ink placeholder:text-muted focus:border-brand focus:outline-none"
           />
           {search && (
             <button
               type="button"
               onClick={() => setSearch("")}
               aria-label="Hapus pencarian endpoint"
-              className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-muted transition-[background-color,transform] duration-150 hover:scale-105 hover:bg-fill hover:text-ink"
+              className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-muted transition-colors duration-150 hover:bg-fill hover:text-ink"
             >
               <X size={14} strokeWidth={1.6} aria-hidden="true" />
             </button>
@@ -439,11 +439,11 @@ export default function DocsViewer() {
                   type="button"
                   onClick={() => setOpenId(expanded ? "" : ep.id)}
                   aria-expanded={expanded}
-                  className="group flex w-full flex-col gap-2 px-5 py-4 text-left transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-fill/85 sm:flex-row sm:items-center sm:justify-between"
+                  className="group flex w-full flex-col gap-2 px-5 py-4 text-left transition-colors duration-150 hover:bg-fill/85 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex min-w-0 flex-wrap items-center gap-3">
                     <span
-                      className={`inline-flex min-w-[68px] justify-center rounded-lg border px-2 py-1 font-mono text-[11px] font-semibold ${methodClass(ep.method)}`}
+                      className={`inline-flex min-w-[68px] justify-center rounded-md border px-2 py-1 font-mono text-[11px] font-semibold ${methodClass(ep.method)}`}
                     >
                       {ep.method}
                     </span>
@@ -491,7 +491,7 @@ export default function DocsViewer() {
                               type="button"
                               onClick={() => tryEndpoint(ep)}
                               data-fill
-                              className="btn-fill inline-flex h-9 items-center gap-1.5 rounded-xl bg-brand px-3.5 text-[12px] font-medium text-white"
+                              className="btn-fill inline-flex h-9 items-center gap-2 rounded-xl bg-brand px-4 text-[12px] font-medium text-white"
                             >
                               <span className="btn-fill-bg" aria-hidden="true" />
                               <Play size={13} strokeWidth={1.8} aria-hidden="true" />
@@ -501,7 +501,7 @@ export default function DocsViewer() {
                           <button
                             type="button"
                             onClick={() => copyCurl(ep)}
-                            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-[12px] font-medium text-ink transition-[background-color,border-color,transform] duration-150 hover:-translate-y-px hover:border-line-strong hover:bg-fill"
+                            className="inline-flex h-9 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[12px] font-medium text-ink transition-[background-color,border-color] duration-150 hover:border-line-strong hover:bg-fill"
                           >
                             {copiedId === ep.id ? (
                               <>
@@ -529,7 +529,7 @@ export default function DocsViewer() {
                               >
                                 <div className="flex items-center gap-2">
                                   <span className="font-mono font-medium text-ink">{p.name}</span>
-                                  <span className="rounded bg-chrome px-1.5 py-0.5 font-mono text-[11px] text-muted">
+                                  <span className="rounded-md bg-chrome px-2 py-0.5 font-mono text-[11px] text-muted">
                                     {p.location} · {p.type}
                                   </span>
                                   {p.required && (

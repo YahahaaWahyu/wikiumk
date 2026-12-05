@@ -12,7 +12,7 @@ export default function NotFoundPage({ message }: { message: string }) {
         tabIndex={-1}
         className="flex flex-1 flex-col items-center justify-center px-4 py-20 text-center sm:px-6"
       >
-        <div className="surface-card mx-auto w-full max-w-[520px] rounded-3xl p-8 sm:p-12">
+        <div className="surface-card mx-auto w-full max-w-[520px] rounded-2xl p-8 sm:p-12">
           <p className="font-mono text-[20px] font-medium leading-none text-muted sm:text-[24px]">
             404
           </p>
@@ -35,7 +35,7 @@ export default function NotFoundPage({ message }: { message: string }) {
             </Link>
             <Link
               href="/beranda"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-chrome px-5 text-[14px] font-medium text-ink transition-[background-color,border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-line-strong hover:bg-fill"
+              className="group inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-chrome px-5 text-[14px] font-medium text-ink transition-[background-color,border-color,box-shadow] duration-150 hover:border-line-strong hover:bg-fill hover:shadow-xs"
             >
               <Search size={16} strokeWidth={1.6} aria-hidden="true" />
               Jelajah Artikel

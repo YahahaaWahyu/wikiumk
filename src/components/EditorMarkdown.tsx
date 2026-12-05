@@ -427,12 +427,12 @@ export default function EditorMarkdown({
   return (
     <div className="surface-card rounded-2xl border border-line-strong">
       <div className="flex items-center justify-between gap-3 rounded-t-2xl border-b border-line bg-chrome/60 px-3 py-2">
-        <div className="inline-flex rounded-xl bg-chrome p-1">
+        <div className="inline-flex rounded-lg bg-chrome p-1">
           <button
             type="button"
             onClick={() => setTab("tulis")}
             aria-pressed={tab === "tulis"}
-            className={`rounded-lg px-4 py-1.5 text-[13px] font-medium transition-colors ${
+            className={`rounded px-4 py-1 text-[13px] font-medium transition-colors duration-150 ${
               tab === "tulis" ? "bg-surface text-ink shadow-xs" : "text-muted hover:text-ink"
             }`}
           >
@@ -442,7 +442,7 @@ export default function EditorMarkdown({
             type="button"
             onClick={() => setTab("pratinjau")}
             aria-pressed={tab === "pratinjau"}
-            className={`rounded-lg px-4 py-1.5 text-[13px] font-medium transition-colors ${
+            className={`rounded px-4 py-1 text-[13px] font-medium transition-colors duration-150 ${
               tab === "pratinjau" ? "bg-surface text-ink shadow-xs" : "text-muted hover:text-ink"
             }`}
           >
@@ -475,8 +475,8 @@ export default function EditorMarkdown({
             </ToolButton>
             {menuHeading && (
               <div
-                className={`dropdown-pop surface-card absolute left-0 z-30 w-[160px] max-w-[calc(100vw-24px)] rounded-xl p-1.5 shadow-xl ${
-                  headingUp ? "bottom-full mb-1.5 origin-bottom-left" : "top-full mt-1.5 origin-top-left"
+                className={`dropdown-pop surface-card absolute left-0 z-30 w-[160px] max-w-[calc(100vw-24px)] rounded-xl p-1 shadow-xl ${
+                  headingUp ? "bottom-full mb-2 origin-bottom-left" : "top-full mt-2 origin-top-left"
                 }`}
               >
                 {[1, 2, 3, 4, 5, 6].map((n) => (
@@ -516,8 +516,8 @@ export default function EditorMarkdown({
               <Ellipsis size={16} strokeWidth={1.6} aria-hidden="true" />
             </ToolButton>
             {menuAlat && (
-              <div className="dropdown-pop surface-card origin-top-right absolute right-0 top-full z-20 mt-1.5 flex max-h-[260px] w-[264px] max-w-[calc(100vw-48px)] flex-col overflow-y-auto rounded-xl p-1.5 shadow-xl">
-                <div className="sticky top-0 z-10 bg-surface pb-1.5">
+              <div className="dropdown-pop surface-card origin-top-right absolute right-0 top-full z-20 mt-2 flex max-h-[260px] w-[264px] max-w-[calc(100vw-48px)] flex-col overflow-y-auto rounded-xl p-1 shadow-xl">
+                <div className="sticky top-0 z-10 bg-surface pb-2">
                   <Search
                     size={15}
                     strokeWidth={1.6}
@@ -609,10 +609,10 @@ export default function EditorMarkdown({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="block min-h-[320px] w-full resize-y rounded-b-2xl bg-surface px-4 py-3.5 font-mono text-[14px] leading-[1.65] text-ink placeholder:text-muted focus:outline-none"
+          className="block min-h-[320px] w-full resize-y rounded-b-2xl bg-surface px-4 py-4 font-mono text-[14px] leading-[1.65] text-ink placeholder:text-muted focus:outline-none"
         />
       ) : (
-        <div className="min-h-[320px] max-h-[520px] overflow-y-auto rounded-b-2xl bg-surface px-5 py-4">
+        <div className="min-h-[320px] max-h-[520px] overflow-y-auto rounded-b-2xl bg-surface px-4 py-4">
           {kosong ? (
             <p className="text-[14px] text-muted">
               Belum ada isi untuk dipratinjau.

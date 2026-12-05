@@ -136,7 +136,7 @@ export default function ArticleBrowser({
       <div className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-[13px] font-medium text-brand-ink">Direktori Pengetahuan</p>
-          <h1 className="mt-1.5 font-serif text-[34px] leading-[1.08] tracking-[-0.025em] text-ink sm:text-[44px]">
+          <h1 className="mt-2 font-serif text-[34px] leading-[1.08] tracking-[-0.025em] text-ink sm:text-[44px]">
             Jelajah Artikel
           </h1>
           <p className="mt-2 font-mono text-[13px] tabular-nums text-muted">
@@ -155,10 +155,10 @@ export default function ArticleBrowser({
               type="button"
               onClick={() => setView("grid")}
               aria-pressed={view === "grid"}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium transition-[background-color,border-color,color,transform] duration-150 ${
+              className={`inline-flex h-8 items-center gap-2 rounded-lg border px-3 text-[13px] font-medium transition-[background-color,border-color,color,box-shadow] duration-150 ${
                 view === "grid"
-                  ? "border-transparent bg-surface text-ink shadow-sm hover:-translate-y-px hover:border-line-strong hover:bg-fill/80"
-                  : "border-transparent text-muted hover:-translate-y-px hover:bg-surface/80 hover:text-ink"
+                  ? "border-line bg-surface text-ink shadow-xs hover:border-line-strong hover:shadow-sm"
+                  : "border-transparent text-muted hover:bg-surface/80 hover:text-ink hover:shadow-xs"
               }`}
             >
               <LayoutGrid size={15} strokeWidth={1.6} aria-hidden="true" />
@@ -168,10 +168,10 @@ export default function ArticleBrowser({
               type="button"
               onClick={() => setView("list")}
               aria-pressed={view === "list"}
-              className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium transition-[background-color,border-color,color,transform] duration-150 ${
+              className={`inline-flex h-8 items-center gap-2 rounded-lg border px-3 text-[13px] font-medium transition-[background-color,border-color,color,box-shadow] duration-150 ${
                 view === "list"
-                  ? "border-transparent bg-surface text-ink shadow-sm hover:-translate-y-px hover:border-line-strong hover:bg-fill/80"
-                  : "border-transparent text-muted hover:-translate-y-px hover:bg-surface/80 hover:text-ink"
+                  ? "border-line bg-surface text-ink shadow-xs hover:border-line-strong hover:shadow-sm"
+                  : "border-transparent text-muted hover:bg-surface/80 hover:text-ink hover:shadow-xs"
               }`}
             >
               <ListIcon size={15} strokeWidth={1.6} aria-hidden="true" />
@@ -189,7 +189,7 @@ export default function ArticleBrowser({
               size={17}
               strokeWidth={1.6}
               aria-hidden="true"
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
             />
             <input
               type="search"
@@ -200,7 +200,7 @@ export default function ArticleBrowser({
               }}
               placeholder="Cari artikel"
               aria-label="Cari artikel"
-              className="h-11 w-full rounded-xl border border-line-strong bg-surface pl-10 pr-9 text-[15px] text-ink placeholder:text-muted focus:border-brand focus:outline-none"
+              className="h-11 w-full rounded-xl border border-line-strong bg-surface pl-10 pr-10 text-[15px] text-ink placeholder:text-muted focus:border-brand focus:outline-none"
             />
             {query && (
               <button
@@ -210,7 +210,7 @@ export default function ArticleBrowser({
                   setPage(1);
                 }}
                 aria-label="Hapus pencarian"
-                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-muted hover:bg-fill hover:text-ink"
+                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-muted transition-colors duration-150 hover:bg-fill hover:text-ink"
               >
                 <X size={15} strokeWidth={1.6} aria-hidden="true" />
               </button>
@@ -222,12 +222,12 @@ export default function ArticleBrowser({
             type="button"
             onClick={() => setSheetOpen(true)}
             aria-expanded={sheetOpen}
-            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink transition-colors hover:bg-fill"
+            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink transition-colors duration-150 hover:bg-fill"
           >
             <SlidersHorizontal size={16} strokeWidth={1.6} aria-hidden="true" />
             <span>Saring</span>
             {activeFilterCount > 0 && (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 font-mono text-[11px] text-white">
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-md bg-brand px-1 font-mono text-[11px] text-white">
                 {activeFilterCount}
               </span>
             )}
@@ -236,7 +236,7 @@ export default function ArticleBrowser({
 
         <nav
           aria-label="Kategori artikel"
-          className="flex flex-wrap items-center gap-1.5"
+          className="flex flex-wrap items-center gap-2"
         >
           {filterItems.map((c) => {
             const active = category === c.slug;
@@ -249,7 +249,7 @@ export default function ArticleBrowser({
                   setPage(1);
                 }}
                 aria-pressed={active}
-                className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl border px-3.5 text-[13px] transition-colors ${
+                className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl border px-4 text-[13px] transition-colors duration-150 ${
                   active
                     ? "border-brand bg-brand font-medium text-white"
                     : "border-line bg-surface text-ink hover:bg-fill"
@@ -305,7 +305,7 @@ export default function ArticleBrowser({
                   setPage(1);
                 }}
                 aria-label="Hapus pencarian"
-                className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-muted hover:bg-fill hover:text-ink"
+                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-muted transition-colors duration-150 hover:bg-fill hover:text-ink"
               >
                 <X size={14} strokeWidth={1.6} aria-hidden="true" />
               </button>
@@ -313,8 +313,8 @@ export default function ArticleBrowser({
           </div>
 
           <div>
-            <p className="px-2 text-[12px] font-medium text-muted">Kategori</p>
-            <nav aria-label="Saring kategori" className="mt-2 flex flex-col gap-0.5">
+            <p className="px-3 text-[12px] font-medium text-muted">Kategori</p>
+            <nav aria-label="Saring kategori" className="mt-2 flex flex-col gap-1">
               {filterItems.map((c) => {
                 const active = category === c.slug;
                 return (
@@ -326,13 +326,13 @@ export default function ArticleBrowser({
                       setPage(1);
                     }}
                     aria-pressed={active}
-                    className={`flex h-9 items-center justify-between rounded-xl border px-2.5 text-[14px] transition-[background-color,border-color,color,transform] duration-150 ${
+                    className={`flex h-9 items-center justify-between rounded-xl border px-3 text-[14px] transition-[background-color,border-color,color,box-shadow] duration-150 ${
                       active
-                        ? "border-transparent bg-fill font-medium text-ink hover:translate-x-0.5 hover:border-line-strong hover:bg-chrome"
-                        : "border-transparent text-muted hover:translate-x-0.5 hover:bg-chrome hover:text-ink"
+                        ? "border-line bg-fill font-medium text-ink hover:border-line-strong hover:shadow-xs"
+                        : "border-transparent text-muted hover:bg-chrome hover:text-ink hover:shadow-xs"
                     }`}
                   >
-                    <span className="flex items-center gap-2.5 truncate">
+                    <span className="flex items-center gap-3 truncate">
                       <span
                         className={`h-2 w-2 shrink-0 rounded-full ${
                           c.slug ? categoryDotClass(c.slug) : "bg-ink"
@@ -351,8 +351,8 @@ export default function ArticleBrowser({
           </div>
 
           <div>
-            <p className="px-2 text-[12px] font-medium text-muted">Urutkan</p>
-            <div className="mt-2 flex flex-col gap-0.5">
+            <p className="px-3 text-[12px] font-medium text-muted">Urutkan</p>
+            <div className="mt-2 flex flex-col gap-1">
               {SORT_ITEMS.map(({ value, label, Ikon }) => {
                 const active = sort === value;
                 return (
@@ -364,10 +364,10 @@ export default function ArticleBrowser({
                       setPage(1);
                     }}
                     aria-pressed={active}
-                    className={`flex h-9 items-center gap-2.5 rounded-xl border px-2.5 text-[14px] transition-[background-color,border-color,color,transform] duration-150 ${
+                    className={`flex h-9 items-center gap-3 rounded-xl border px-3 text-[14px] transition-[background-color,border-color,color,box-shadow] duration-150 ${
                       active
-                        ? "border-transparent bg-fill font-medium text-ink hover:translate-x-0.5 hover:border-line-strong hover:bg-chrome"
-                        : "border-transparent text-muted hover:translate-x-0.5 hover:bg-chrome hover:text-ink"
+                        ? "border-line bg-fill font-medium text-ink hover:border-line-strong hover:shadow-xs"
+                        : "border-transparent text-muted hover:bg-chrome hover:text-ink hover:shadow-xs"
                     }`}
                   >
                     <Ikon size={16} strokeWidth={1.6} className="shrink-0" aria-hidden="true" />
@@ -382,8 +382,8 @@ export default function ArticleBrowser({
           </div>
 
           <div>
-            <p className="px-2 text-[12px] font-medium text-muted">Tahun Terbit</p>
-            <div className="mt-2 flex flex-col gap-0.5">
+            <p className="px-3 text-[12px] font-medium text-muted">Tahun Terbit</p>
+            <div className="mt-2 flex flex-col gap-1">
               <button
                 type="button"
                 onClick={() => {
@@ -391,10 +391,10 @@ export default function ArticleBrowser({
                   setPage(1);
                 }}
                 aria-pressed={waktu === ""}
-                className={`flex h-9 items-center gap-2.5 rounded-xl border px-2.5 text-[14px] transition-[background-color,border-color,color,transform] duration-150 ${
+                className={`flex h-9 items-center gap-3 rounded-xl border px-3 text-[14px] transition-colors duration-150 ${
                   waktu === ""
-                    ? "border-transparent bg-fill font-medium text-ink hover:translate-x-0.5 hover:border-line-strong hover:bg-chrome"
-                    : "border-transparent text-muted hover:translate-x-0.5 hover:bg-chrome hover:text-ink"
+                    ? "border-line bg-fill font-medium text-ink"
+                    : "border-transparent text-muted hover:bg-chrome hover:text-ink"
                 }`}
               >
                 <CalendarDays size={16} strokeWidth={1.6} className="shrink-0" aria-hidden="true" />
@@ -414,10 +414,10 @@ export default function ArticleBrowser({
                       setPage(1);
                     }}
                     aria-pressed={active}
-                    className={`flex h-9 items-center gap-2.5 rounded-xl border px-2.5 text-[14px] transition-[background-color,border-color,color,transform] duration-150 ${
+                    className={`flex h-9 items-center gap-3 rounded-xl border px-3 text-[14px] transition-[background-color,border-color,color,box-shadow] duration-150 ${
                       active
-                        ? "border-transparent bg-fill font-medium text-ink hover:translate-x-0.5 hover:border-line-strong hover:bg-chrome"
-                        : "border-transparent text-muted hover:translate-x-0.5 hover:bg-chrome hover:text-ink"
+                        ? "border-line bg-fill font-medium text-ink hover:border-line-strong hover:shadow-xs"
+                        : "border-transparent text-muted hover:bg-chrome hover:text-ink hover:shadow-xs"
                     }`}
                   >
                     <Calendar size={16} strokeWidth={1.6} className="shrink-0" aria-hidden="true" />
@@ -435,7 +435,7 @@ export default function ArticleBrowser({
             <button
               type="button"
               onClick={resetAll}
-              className="flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface px-3 text-[13px] font-medium text-ink transition-colors hover:bg-fill"
+              className="flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface px-3 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-fill"
             >
               <RotateCcw size={14} strokeWidth={1.6} aria-hidden="true" />
               <span>Atur ulang saringan</span>
@@ -443,22 +443,22 @@ export default function ArticleBrowser({
           )}
 
           <div className="border-t border-line pt-5">
-            <p className="px-2 text-[12px] font-medium text-muted">Paling Populer</p>
+            <p className="px-3 text-[12px] font-medium text-muted">Paling Populer</p>
             <ol className="mt-2 space-y-1 px-1">
               {popular.map((article, idx) => (
                 <li key={article.slug}>
                   <Link
                     href={`/artikel/${article.slug}`}
-                    className="group flex min-h-[44px] items-start gap-2.5 rounded-xl px-2 py-2 transition-[background-color,transform] duration-150 hover:translate-x-0.5 hover:bg-chrome"
+                    className="group flex min-h-[44px] items-start gap-3 rounded-xl px-2 py-2 transition-colors duration-150 hover:bg-chrome"
                   >
                     <span className="mt-0.5 w-4 shrink-0 font-mono text-[12px] tabular-nums text-muted">
                       {idx + 1}
                     </span>
                     <div className="min-w-0">
-                      <span className="block text-[13px] font-medium leading-snug text-ink transition-colors group-hover:text-brand-ink">
+                      <span className="block text-[13px] font-medium leading-snug text-ink transition-colors duration-150 group-hover:text-brand-ink">
                         {article.title}
                       </span>
-                      <span className="mt-0.5 block font-mono text-[11px] tabular-nums text-muted">
+                      <span className="mt-1 block font-mono text-[11px] tabular-nums text-muted">
                         {article.readCount.toLocaleString("id-ID")} dibaca
                       </span>
                     </div>
@@ -472,7 +472,7 @@ export default function ArticleBrowser({
         {/* Area konten utama */}
         <section id="katalog-hasil" className="min-w-0 scroll-mt-24">
           {visible.length === 0 ? (
-            <div className="surface-card flex flex-col items-center justify-center rounded-[24px] px-6 py-16 text-center">
+            <div className="surface-card flex flex-col items-center justify-center rounded-2xl px-6 py-16 text-center">
               <Search size={24} strokeWidth={1.5} className="text-muted" aria-hidden="true" />
               <h2 className="mt-4 font-serif text-[24px] text-ink">
                 Tidak ada artikel yang cocok
@@ -494,7 +494,7 @@ export default function ArticleBrowser({
               )}
             </div>
           ) : view === "list" ? (
-            <div key="list" className="panel-rise surface-card overflow-hidden rounded-[24px]">
+            <div key="list" className="panel-rise surface-card overflow-hidden rounded-2xl">
               {visible.map((article) => (
                 <ArticleCard key={article.slug} article={article} variant="row" />
               ))}
@@ -540,7 +540,7 @@ export default function ArticleBrowser({
             if (e.target === e.currentTarget) setSheetOpen(false);
           }}
         >
-          <div className="modal-sheet w-full max-w-[440px] rounded-t-[24px] border border-line bg-surface p-6 shadow-2xl sm:rounded-[24px]">
+          <div className="modal-sheet w-full max-w-[440px] rounded-t-2xl border border-line bg-surface p-6 shadow-2xl sm:rounded-2xl">
             <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line-strong sm:hidden" />
             <div className="flex items-center justify-between">
               <h2 id="filter-sheet-title" className="text-[17px] font-semibold text-ink">
@@ -550,7 +550,7 @@ export default function ArticleBrowser({
                 type="button"
                 onClick={() => setSheetOpen(false)}
                 aria-label="Tutup panel saringan"
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-chrome text-ink hover:bg-fill"
+                className="flex h-9 w-9 items-center justify-center rounded-xl bg-chrome text-ink transition-colors duration-150 hover:bg-fill"
               >
                 <X size={17} strokeWidth={1.6} aria-hidden="true" />
               </button>
@@ -570,10 +570,10 @@ export default function ArticleBrowser({
                         setPage(1);
                       }}
                       aria-pressed={active}
-                      className={`flex min-h-[42px] items-center gap-2 rounded-xl border px-3 text-[13px] font-medium ${
+                      className={`flex min-h-[44px] items-center gap-2 rounded-xl border px-3 text-[13px] font-medium transition-colors duration-150 ${
                         active
                           ? "border-brand bg-brand text-white"
-                          : "border-line bg-chrome/60 text-ink"
+                          : "border-line bg-chrome/60 text-ink hover:border-line-strong hover:bg-fill"
                       }`}
                     >
                       <Ikon size={15} strokeWidth={1.6} aria-hidden="true" />
@@ -594,10 +594,10 @@ export default function ArticleBrowser({
                     setPage(1);
                   }}
                   aria-pressed={waktu === ""}
-                  className={`min-h-[40px] rounded-xl border px-3.5 text-[13px] font-medium ${
+                  className={`min-h-[40px] rounded-xl border px-4 text-[13px] font-medium transition-colors duration-150 ${
                     waktu === ""
                       ? "border-brand bg-brand text-white"
-                      : "border-line bg-chrome/60 text-ink"
+                      : "border-line bg-chrome/60 text-ink hover:border-line-strong hover:bg-fill"
                   }`}
                 >
                   Semua waktu
@@ -613,10 +613,10 @@ export default function ArticleBrowser({
                         setPage(1);
                       }}
                       aria-pressed={active}
-                      className={`min-h-[40px] rounded-xl border px-3.5 font-mono text-[13px] tabular-nums ${
+                      className={`min-h-[40px] rounded-xl border px-4 font-mono text-[13px] tabular-nums transition-colors duration-150 ${
                         active
                           ? "border-brand bg-brand text-white"
-                          : "border-line bg-chrome/60 text-ink"
+                          : "border-line bg-chrome/60 text-ink hover:border-line-strong hover:bg-fill"
                       }`}
                     >
                       {t}
@@ -626,7 +626,7 @@ export default function ArticleBrowser({
               </div>
             </div>
 
-            <div className="mt-6 flex gap-2.5">
+            <div className="mt-6 flex gap-3">
               {hasFilters && (
                 <button
                   type="button"

@@ -148,7 +148,7 @@ export default function HomeCanvas({
           <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
             <div className="flex flex-col gap-5 lg:col-span-6 xl:col-span-5">
               <div data-intro>
-                <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1 text-[12px] font-medium text-muted backdrop-blur-md">
+                <p className="inline-flex items-center gap-2 rounded-md border border-line bg-surface/80 px-3 py-1 text-[12px] font-medium text-muted backdrop-blur-md">
                   <span className="h-1.5 w-1.5 rounded-full bg-brand-ink" aria-hidden="true" />
                   {site.hero.eyebrow}
                 </p>
@@ -170,22 +170,22 @@ export default function HomeCanvas({
               <div
                 data-reveal="up"
                 data-intro
-                className="glass-panel rounded-[24px] p-4 sm:p-5"
+                className="glass-panel rounded-3xl p-3"
               >
                 <div
                   role="tablist"
                   aria-label="Mode jendela utama"
-                  className="grid grid-cols-2 gap-1 rounded-[14px] bg-chrome/85 p-1"
+                  className="grid grid-cols-2 gap-1 rounded-xl bg-chrome/85 p-1"
                 >
                   <button
                     type="button"
                     role="tab"
                     aria-selected={tab === "cari"}
                     onClick={() => setTab("cari")}
-                    className={`flex min-h-[38px] items-center justify-center gap-2 rounded-[10px] border px-3 text-[13px] font-medium transition-[background-color,border-color,color,transform] duration-150 ${
+                    className={`flex min-h-[36px] items-center justify-center gap-2 rounded-lg border px-3 text-[13px] font-medium transition-[background-color,border-color,color,box-shadow] duration-150 ${
                       tab === "cari"
-                        ? "border-transparent bg-surface text-ink shadow-sm hover:-translate-y-px hover:border-line-strong hover:bg-fill/75"
-                        : "border-transparent text-muted hover:-translate-y-px hover:bg-surface/80 hover:text-ink"
+                        ? "border-line bg-surface text-ink shadow-xs hover:border-line-strong hover:shadow-sm"
+                        : "border-transparent text-muted hover:bg-surface/80 hover:text-ink hover:shadow-xs"
                     }`}
                   >
                     <Search size={15} strokeWidth={1.6} aria-hidden="true" />
@@ -196,10 +196,10 @@ export default function HomeCanvas({
                     role="tab"
                     aria-selected={tab === "sorotan"}
                     onClick={() => setTab("sorotan")}
-                    className={`flex min-h-[38px] items-center justify-center gap-2 rounded-[10px] border px-3 text-[13px] font-medium transition-[background-color,border-color,color,transform] duration-150 ${
+                    className={`flex min-h-[36px] items-center justify-center gap-2 rounded-lg border px-3 text-[13px] font-medium transition-[background-color,border-color,color,box-shadow] duration-150 ${
                       tab === "sorotan"
-                        ? "border-transparent bg-surface text-ink shadow-sm hover:-translate-y-px hover:border-line-strong hover:bg-fill/75"
-                        : "border-transparent text-muted hover:-translate-y-px hover:bg-surface/80 hover:text-ink"
+                        ? "border-line bg-surface text-ink shadow-xs hover:border-line-strong hover:shadow-sm"
+                        : "border-transparent text-muted hover:bg-surface/80 hover:text-ink hover:shadow-xs"
                     }`}
                   >
                     <Bookmark size={15} strokeWidth={1.6} aria-hidden="true" />
@@ -208,13 +208,13 @@ export default function HomeCanvas({
                 </div>
 
                 {tab === "cari" ? (
-                  <div key="cari" className="panel-rise mt-4">
+                  <div key="cari" className="panel-rise mt-3">
                     <form onSubmit={handleSearchSubmit} className="relative">
                       <Search
                         size={17}
                         strokeWidth={1.6}
                         aria-hidden="true"
-                        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
+                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
                       />
                       <input
                         type="search"
@@ -222,14 +222,14 @@ export default function HomeCanvas({
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Cari beasiswa, jadwal UAS, KKN"
                         aria-label="Cari artikel Wiki UMK"
-                        className="h-11 w-full rounded-[14px] border border-line-strong bg-surface/95 pl-10 pr-10 text-[14px] text-ink placeholder:text-muted focus:border-brand focus:outline-none"
+                        className="h-11 w-full rounded-xl border border-line-strong bg-surface/95 pl-10 pr-10 text-[14px] text-ink placeholder:text-muted focus:border-brand focus:outline-none"
                       />
                       {query && (
                         <button
                           type="button"
                           onClick={() => setQuery("")}
                           aria-label="Hapus kata kunci"
-                          className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-muted hover:bg-fill hover:text-ink"
+                          className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-muted transition-colors duration-150 hover:bg-fill hover:text-ink"
                         >
                           <X size={15} strokeWidth={1.6} aria-hidden="true" />
                         </button>
@@ -237,12 +237,12 @@ export default function HomeCanvas({
                     </form>
 
                     {/* Jalur akses kategori satu ketukan */}
-                    <div className="mt-3 flex flex-wrap gap-1.5">
+                    <div className="mt-3 flex flex-wrap gap-2">
                       {categories.map((cat) => (
                         <Link
                           key={cat.slug}
                           href={`/beranda?category=${cat.slug}`}
-                          className="inline-flex min-h-[34px] items-center gap-2 rounded-[10px] border border-line bg-surface/80 px-3 text-[12px] font-medium text-ink transition-[background-color,border-color,transform] duration-150 hover:-translate-y-px hover:border-line-strong hover:bg-fill"
+                          className="inline-flex min-h-[36px] items-center gap-2 rounded-lg border border-line bg-surface/80 px-3 text-[12px] font-medium text-ink transition-[background-color,border-color,box-shadow] duration-150 hover:border-line-strong hover:bg-fill hover:shadow-xs"
                         >
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${categoryDotClass(cat.slug)}`}
@@ -257,9 +257,9 @@ export default function HomeCanvas({
                     </div>
 
                     {/* Daftar hasil langsung di dalam kartu */}
-                    <div className="mt-3 divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-surface/85">
+                    <div className="mt-3 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface/85">
                       {quickMatches.length === 0 ? (
-                        <p className="px-3.5 py-4 text-[13px] text-muted">
+                        <p className="px-4 py-4 text-[13px] text-muted">
                           Belum ada artikel yang cocok dengan kata kunci ini.
                         </p>
                       ) : (
@@ -267,13 +267,13 @@ export default function HomeCanvas({
                           <Link
                             key={article.slug}
                             href={`/artikel/${article.slug}`}
-                            className="group flex min-h-[48px] items-center justify-between gap-3 px-3.5 py-2.5 transition-colors hover:bg-fill/80"
+                            className="group flex min-h-[48px] items-center justify-between gap-3 px-4 py-3 transition-colors duration-150 hover:bg-fill/80"
                           >
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-[14px] font-medium text-ink group-hover:text-brand-ink">
                                 {article.title}
                               </p>
-                              <p className="mt-0.5 flex items-center gap-2 text-[12px] text-muted">
+                              <p className="mt-1 flex items-center gap-2 text-[12px] text-muted">
                                 <span>{article.category.name}</span>
                                 <span aria-hidden="true">·</span>
                                 <span className="font-mono tabular-nums">
@@ -285,14 +285,14 @@ export default function HomeCanvas({
                               size={16}
                               strokeWidth={1.6}
                               aria-hidden="true"
-                              className="shrink-0 text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
+                              className="shrink-0 text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
                             />
                           </Link>
                         ))
                       )}
                     </div>
 
-                    <div className="mt-4 flex items-center gap-2.5">
+                    <div className="mt-3 flex items-center gap-3">
                       <Link
                         href={
                           query.trim()
@@ -300,7 +300,7 @@ export default function HomeCanvas({
                             : "/beranda"
                         }
                         data-fill
-                        className="btn-fill inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[14px] bg-brand px-5 text-[14px] font-medium text-white"
+                        className="btn-fill inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-5 text-[14px] font-medium text-white"
                       >
                         <span className="btn-fill-bg" aria-hidden="true" />
                         <span>{query.trim() ? "Lihat semua hasil" : site.hero.primaryCta}</span>
@@ -309,13 +309,13 @@ export default function HomeCanvas({
                     </div>
                   </div>
                 ) : (
-                  <div key="sorotan" className="panel-rise mt-4">
-                    <div className="divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-surface/85">
+                  <div key="sorotan" className="panel-rise mt-3">
+                    <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface/85">
                       {popularArticles.map((article, i) => (
                         <Link
                           key={article.slug}
                           href={`/artikel/${article.slug}`}
-                          className="group flex min-h-[54px] items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-fill/80"
+                          className="group flex min-h-[48px] items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-fill/80"
                         >
                           <span className="w-5 shrink-0 font-mono text-[12px] tabular-nums text-muted">
                             {String(i + 1).padStart(2, "0")}
@@ -324,7 +324,7 @@ export default function HomeCanvas({
                             <p className="truncate text-[14px] font-medium text-ink group-hover:text-brand-ink">
                               {article.title}
                             </p>
-                            <p className="mt-0.5 font-mono text-[12px] tabular-nums text-muted">
+                            <p className="mt-1 font-mono text-[12px] tabular-nums text-muted">
                               {article.readCount.toLocaleString("id-ID")} dibaca · {article.category.name}
                             </p>
                           </div>
@@ -332,17 +332,17 @@ export default function HomeCanvas({
                             size={16}
                             strokeWidth={1.6}
                             aria-hidden="true"
-                            className="shrink-0 text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
+                            className="shrink-0 text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
                           />
                         </Link>
                       ))}
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between gap-3">
+                    <div className="mt-3 flex items-center justify-between gap-3">
                       <Link
                         href="/beranda"
                         data-fill
-                        className="btn-fill inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[14px] bg-brand px-5 text-[14px] font-medium text-white"
+                        className="btn-fill inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-5 text-[14px] font-medium text-white"
                       >
                         <span className="btn-fill-bg" aria-hidden="true" />
                         <span>Buka seluruh arsip</span>
@@ -350,7 +350,7 @@ export default function HomeCanvas({
                       </Link>
                       <Link
                         href="/tentang"
-                        className="inline-flex h-11 items-center justify-center rounded-[14px] border border-line bg-surface/90 px-4 text-[14px] font-medium text-ink transition-colors hover:bg-fill"
+                        className="inline-flex h-11 items-center justify-center rounded-xl border border-line bg-surface/90 px-4 text-[14px] font-medium text-ink transition-[background-color,border-color,box-shadow] duration-150 hover:border-line-strong hover:bg-fill hover:shadow-xs"
                       >
                         Tentang
                       </Link>
@@ -365,9 +365,14 @@ export default function HomeCanvas({
               <button
                 type="button"
                 onClick={cycleCanvas}
-                className="glass-chrome inline-flex min-h-[40px] items-center gap-2.5 rounded-full px-3.5 py-1.5 text-[12px] text-ink transition-[background-color,border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-line-strong hover:bg-surface"
+                className="group glass-chrome inline-flex min-h-[40px] items-center gap-2 rounded-xl px-4 py-2 text-[12px] text-ink transition-[background-color,border-color,box-shadow] duration-150 hover:border-line-strong hover:bg-surface hover:shadow-sm"
               >
-                <ImageIcon size={14} strokeWidth={1.6} className="text-brand-ink" aria-hidden="true" />
+                <ImageIcon
+                  size={14}
+                  strokeWidth={1.6}
+                  className="text-brand-ink transition-transform duration-150 group-hover:-rotate-6"
+                  aria-hidden="true"
+                />
                 <span className="font-medium">{activeLabel}</span>
                 <span className="text-muted">· Ganti suasana</span>
               </button>
@@ -390,10 +395,15 @@ export default function HomeCanvas({
           </div>
           <Link
             href="/beranda"
-            className="inline-flex min-h-[40px] w-fit items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[14px] font-medium text-ink transition-[background-color,border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-line-strong hover:bg-fill"
+            className="group inline-flex min-h-[40px] w-fit items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[14px] font-medium text-ink transition-[background-color,border-color,box-shadow] duration-150 hover:border-line-strong hover:bg-fill hover:shadow-xs"
           >
             <span>Lihat semua arsip</span>
-            <ArrowRight size={15} strokeWidth={1.6} aria-hidden="true" />
+            <ArrowRight
+              size={15}
+              strokeWidth={1.6}
+              aria-hidden="true"
+              className="transition-transform duration-150 group-hover:translate-x-0.5"
+            />
           </Link>
         </div>
 
@@ -402,11 +412,11 @@ export default function HomeCanvas({
             <Link
               href={`/artikel/${featuredArticle.slug}`}
               data-reveal="up"
-              className="surface-card group flex flex-col justify-between rounded-[24px] p-6 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-line-strong sm:p-8 lg:col-span-7"
+              className="surface-card group flex flex-col justify-between rounded-2xl p-6 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-sm lg:col-span-7"
             >
               <div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-2 rounded-lg border border-line bg-chrome px-3 py-1 text-[12px] font-medium text-ink">
+                  <span className="inline-flex items-center gap-2 rounded-md border border-line bg-chrome px-3 py-1 text-[12px] font-medium text-ink">
                     <span
                       className={`h-2 w-2 rounded-full ${categoryDotClass(featuredArticle.category.slug)}`}
                       aria-hidden="true"
@@ -418,7 +428,7 @@ export default function HomeCanvas({
                   </span>
                 </div>
 
-                <h3 className="mt-6 font-serif text-[28px] leading-[1.15] tracking-[-0.02em] text-ink transition-colors group-hover:text-brand-ink sm:text-[36px]">
+                <h3 className="mt-6 font-serif text-[28px] leading-[1.15] tracking-[-0.02em] text-ink transition-colors duration-150 group-hover:text-brand-ink sm:text-[36px]">
                   {featuredArticle.title}
                 </h3>
 
@@ -440,13 +450,13 @@ export default function HomeCanvas({
                     {formatDate(featuredArticle.createdAt)}
                   </span>
                 </span>
-                <span className="inline-flex items-center gap-1.5 font-medium text-brand-ink">
+                <span className="inline-flex items-center gap-2 font-medium text-brand-ink">
                   <span>Baca panduan</span>
                   <ArrowUpRight
                     size={16}
                     strokeWidth={1.6}
                     aria-hidden="true"
-                    className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    className="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   />
                 </span>
               </div>
@@ -458,7 +468,7 @@ export default function HomeCanvas({
             <div
               data-reveal="up"
               data-delay="0.06"
-              className="surface-card grid grid-cols-3 divide-x divide-line rounded-[24px] p-5 sm:p-6"
+              className="surface-card grid grid-cols-3 divide-x divide-line rounded-2xl p-6"
             >
               <div className="pr-3">
                 <p className="font-mono text-[26px] font-medium leading-none tabular-nums text-ink sm:text-[32px]">
@@ -484,7 +494,7 @@ export default function HomeCanvas({
             <div
               data-reveal="up"
               data-delay="0.12"
-              className="surface-card flex flex-1 flex-col justify-between rounded-[24px] p-5 sm:p-6"
+              className="surface-card flex flex-1 flex-col justify-between rounded-2xl p-6"
             >
               <p className="text-[13px] font-medium text-muted">Ruang lingkup arsip</p>
               <div className="mt-4 divide-y divide-line">
@@ -497,14 +507,14 @@ export default function HomeCanvas({
                       className="group flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
                     >
                       <div className="min-w-0">
-                        <p className="flex items-center gap-2 text-[15px] font-medium text-ink group-hover:text-brand-ink">
+                        <p className="flex items-center gap-2 text-[15px] font-medium text-ink transition-colors duration-150 group-hover:text-brand-ink">
                           <span
                             className={`h-2 w-2 rounded-full ${categoryDotClass(scope.slug)}`}
                             aria-hidden="true"
                           />
                           <span>{scope.title}</span>
                         </p>
-                        <p className="mt-0.5 line-clamp-1 text-[13px] text-muted">
+                        <p className="mt-1 line-clamp-1 text-[13px] text-muted">
                           {scope.summary}
                         </p>
                       </div>
@@ -524,7 +534,7 @@ export default function HomeCanvas({
               href={`/artikel/${article.slug}`}
               data-reveal="up"
               data-delay={String(0.05 * (idx + 1))}
-              className="surface-card group flex flex-col justify-between rounded-[20px] p-6 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-line-strong lg:col-span-4"
+              className="surface-card group flex flex-col justify-between rounded-2xl p-6 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-sm lg:col-span-4"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
@@ -539,10 +549,10 @@ export default function HomeCanvas({
                     size={16}
                     strokeWidth={1.6}
                     aria-hidden="true"
-                    className="text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
+                    className="text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
                   />
                 </div>
-                <h3 className="mt-3 text-[18px] font-medium leading-[1.35] text-ink transition-colors group-hover:text-brand-ink">
+                <h3 className="mt-3 text-[18px] font-medium leading-[1.35] text-ink transition-colors duration-150 group-hover:text-brand-ink">
                   {article.title}
                 </h3>
                 <p className="mt-2 line-clamp-2 text-[14px] leading-relaxed text-muted">
@@ -564,16 +574,21 @@ export default function HomeCanvas({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-[13px] font-medium text-brand-ink">Indeks Terbaru</p>
-              <h2 className="mt-1.5 font-serif text-[28px] leading-[1.12] tracking-[-0.02em] text-ink sm:text-[36px]">
+              <h2 className="mt-2 font-serif text-[28px] leading-[1.12] tracking-[-0.02em] text-ink sm:text-[36px]">
                 Rilis pengumuman dan catatan terbaru
               </h2>
             </div>
             <Link
               href="/beranda"
-              className="inline-flex min-h-[40px] w-fit items-center gap-1.5 rounded-xl border border-line bg-surface px-4 text-[13px] font-medium text-ink transition-[background-color,border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-line-strong hover:bg-fill"
+              className="group inline-flex min-h-[40px] w-fit items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[13px] font-medium text-ink transition-[background-color,border-color,box-shadow] duration-150 hover:border-line-strong hover:bg-fill hover:shadow-xs"
             >
               <span>Buka direktori penuh</span>
-              <ArrowRight size={15} strokeWidth={1.6} aria-hidden="true" />
+              <ArrowRight
+                size={15}
+                strokeWidth={1.6}
+                aria-hidden="true"
+                className="transition-transform duration-150 group-hover:translate-x-0.5"
+              />
             </Link>
           </div>
 
@@ -587,7 +602,7 @@ export default function HomeCanvas({
                     href={`/artikel/${article.slug}`}
                     onMouseEnter={() => setHoveredSlug(article.slug)}
                     onFocus={() => setHoveredSlug(article.slug)}
-                    className={`group flex min-h-[64px] flex-col justify-between gap-2 px-3 py-4 transition-colors sm:flex-row sm:items-center sm:gap-6 ${
+                    className={`group flex min-h-[64px] flex-col justify-between gap-2 px-3 py-4 transition-colors duration-150 sm:flex-row sm:items-center sm:gap-6 ${
                       active ? "bg-chrome/70" : "hover:bg-chrome/45"
                     }`}
                   >
@@ -596,7 +611,7 @@ export default function HomeCanvas({
                         className={`h-2 w-2 shrink-0 rounded-full ${categoryDotClass(article.category.slug)}`}
                         aria-hidden="true"
                       />
-                      <span className="truncate text-[16px] font-medium text-ink group-hover:text-brand-ink">
+                      <span className="truncate text-[16px] font-medium text-ink transition-colors duration-150 group-hover:text-brand-ink">
                         {article.title}
                       </span>
                     </div>
@@ -608,7 +623,7 @@ export default function HomeCanvas({
                         size={15}
                         strokeWidth={1.6}
                         aria-hidden="true"
-                        className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
+                        className="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
                       />
                     </div>
                   </Link>
@@ -618,7 +633,7 @@ export default function HomeCanvas({
 
             {previewArticle && (
               <aside className="hidden lg:col-span-4 lg:block">
-                <div className="surface-card sticky top-24 rounded-[24px] p-6">
+                <div className="surface-card sticky top-24 rounded-2xl p-6">
                   <div key={previewArticle.slug} className="panel-rise">
                     <div className="flex items-center justify-between text-[12px] text-muted">
                       <span className="inline-flex items-center gap-2 font-medium text-ink">

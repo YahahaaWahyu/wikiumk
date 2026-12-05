@@ -22,13 +22,13 @@ const ACCOUNT_LINKS = [
 
 export default function Footer() {
   return (
-    <footer className="mt-auto border-t border-line bg-surface/85 px-4 pt-14 pb-8 sm:px-6 lg:px-10">
+    <footer className="mt-auto border-t border-line bg-surface/85 px-4 pt-12 pb-8 sm:px-6 lg:px-10">
       <div className="mx-auto max-w-[1380px]">
         <div className="grid grid-cols-1 gap-10 pb-12 md:grid-cols-12">
           <div className="md:col-span-5">
             <Link
               href="/"
-              className="inline-flex items-center gap-2.5 text-ink transition-opacity hover:opacity-80"
+              className="inline-flex items-center gap-3 text-ink transition-opacity duration-150 hover:opacity-80"
             >
               <BrandMark className="h-7 w-7 text-ink" />
               <span className="text-[18px] font-semibold tracking-[-0.02em]">Wiki UMK</span>
@@ -48,7 +48,7 @@ export default function Footer() {
                 <Link
                   key={l.href}
                   href={l.href}
-                  className="inline-flex min-h-[36px] w-fit items-center text-[14px] text-ink transition-[transform,color] duration-150 hover:translate-x-0.5 hover:text-brand-ink"
+                  className="inline-flex min-h-[36px] w-fit items-center text-[14px] text-ink transition-colors duration-150 hover:text-brand-ink"
                 >
                   {l.label}
                 </Link>
@@ -61,7 +61,7 @@ export default function Footer() {
                 <Link
                   key={l.href}
                   href={l.href}
-                  className="inline-flex min-h-[36px] w-fit items-center text-[14px] text-ink transition-[transform,color] duration-150 hover:translate-x-0.5 hover:text-brand-ink"
+                  className="inline-flex min-h-[36px] w-fit items-center text-[14px] text-ink transition-colors duration-150 hover:text-brand-ink"
                 >
                   {l.label}
                 </Link>
@@ -75,7 +75,7 @@ export default function Footer() {
                   key={l.href}
                   href={l.href}
                   prefetch={l.href === "/admin" ? false : undefined}
-                  className="inline-flex min-h-[36px] w-fit items-center text-[14px] text-ink transition-[transform,color] duration-150 hover:translate-x-0.5 hover:text-brand-ink"
+                  className="inline-flex min-h-[36px] w-fit items-center text-[14px] text-ink transition-colors duration-150 hover:text-brand-ink"
                 >
                   {l.label}
                 </Link>

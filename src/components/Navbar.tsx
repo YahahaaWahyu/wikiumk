@@ -198,17 +198,17 @@ export default function Navbar({
       data-navbar-root
       className={
         floating
-          ? "fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4 pointer-events-none"
-          : "sticky top-0 z-50 px-3 pt-3 sm:px-6 pointer-events-none"
+          ? "fixed inset-x-0 top-0 z-50 px-4 pt-3 sm:px-6 sm:pt-4 lg:px-10 pointer-events-none"
+          : "sticky top-0 z-50 px-4 pt-3 sm:px-6 lg:px-10 pointer-events-none"
       }
     >
-      <div className="pointer-events-auto mx-auto flex h-14 max-w-[1380px] items-center justify-between gap-4 rounded-2xl px-3 sm:px-4 glass-chrome">
+      <div className="pointer-events-auto mx-auto flex h-14 max-w-[1380px] items-center justify-between gap-4 rounded-2xl p-2 glass-chrome">
         <div className="flex items-center gap-6">
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-ink transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-fill/80"
+            className="group flex shrink-0 items-center gap-2 rounded-lg px-2 py-2 text-ink transition-colors duration-150 hover:bg-fill/80"
           >
-            <BrandMark className="h-6 w-6 text-ink" />
+            <BrandMark className="h-6 w-6 text-ink transition-transform duration-150 group-hover:-rotate-3" />
             <span className="text-[15px] font-semibold tracking-[-0.02em]">Wiki UMK</span>
           </Link>
 
@@ -221,7 +221,7 @@ export default function Navbar({
                   href={l.href}
                   aria-current={active ? "page" : undefined}
                   onClick={(e) => handleLinkClick(e, l.href)}
-                  className={`nav-draw rounded-lg px-3 py-1.5 text-[14px] transition-[transform,color,background-color] duration-150 hover:bg-fill/75 hover:-translate-y-px ${
+                  className={`nav-draw rounded-lg px-3 py-2 text-[14px] transition-[color,background-color] duration-150 hover:bg-fill/75 ${
                     active ? "font-medium text-ink" : "text-muted hover:text-ink"
                   }`}
                 >
@@ -235,14 +235,14 @@ export default function Navbar({
         <div className="hidden items-center gap-2 md:flex">
           {variant === "admin" ? (
             <>
-              <span className="rounded-lg bg-chrome px-2.5 py-1 font-mono text-[12px] text-muted">
+              <span className="rounded-md bg-chrome px-3 py-1 font-mono text-[12px] text-muted">
                 Admin
               </span>
               <button
                 type="button"
                 onClick={handleSignOut}
                 disabled={busy}
-                className="h-9 rounded-xl border border-line bg-surface px-3.5 text-[13px] font-medium text-ink transition-colors hover:bg-fill disabled:opacity-40"
+                className="h-9 rounded-lg border border-line bg-surface px-4 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-fill disabled:opacity-40"
               >
                 Keluar
               </button>
@@ -250,21 +250,21 @@ export default function Navbar({
           ) : isPending ? (
             <span
               aria-hidden="true"
-              className="inline-block h-9 w-24 rounded-xl bg-chrome/80"
+              className="inline-block h-9 w-24 rounded-lg bg-chrome/80"
             />
           ) : session ? (
             <>
               {isAdmin ? (
                 <Link
                   href="/admin"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-surface/80 px-3 text-[13px] font-medium text-ink transition-colors hover:bg-fill"
+                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface/80 px-3 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-fill"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-brand-ink" aria-hidden="true" />
                   <span className="max-w-[140px] truncate">{session.user.name}</span>
                   <ArrowUpRight size={14} strokeWidth={1.6} className="text-muted" aria-hidden="true" />
                 </Link>
               ) : (
-                <span className="inline-flex h-9 items-center rounded-xl bg-chrome/80 px-3 text-[13px] text-ink">
+                <span className="inline-flex h-9 items-center rounded-lg bg-chrome/80 px-3 text-[13px] text-ink">
                   <span className="max-w-[140px] truncate">{session.user.name}</span>
                 </span>
               )}
@@ -272,7 +272,7 @@ export default function Navbar({
                 type="button"
                 onClick={handleSignOut}
                 disabled={busy}
-                className="h-9 rounded-xl border border-line bg-surface/80 px-3.5 text-[13px] font-medium text-ink transition-colors hover:bg-fill disabled:opacity-40"
+                className="h-9 rounded-lg border border-line bg-surface/80 px-4 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-fill disabled:opacity-40"
               >
                 Keluar
               </button>
@@ -281,7 +281,7 @@ export default function Navbar({
             <Link
               href="/login"
               data-fill
-              className="btn-fill inline-flex h-9 items-center justify-center rounded-xl bg-brand px-4 text-[13px] font-medium text-white"
+              className="btn-fill inline-flex h-9 items-center justify-center rounded-lg bg-brand px-4 text-[13px] font-medium text-white"
             >
               <span className="btn-fill-bg" aria-hidden="true" />
               Masuk
@@ -302,7 +302,7 @@ export default function Navbar({
               setOpen((o) => !o);
               setError(null);
             }}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface/80 text-ink transition-[background-color,border-color,transform] duration-150 hover:border-line-strong hover:bg-fill active:scale-[0.97]"
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface/80 text-ink transition-[background-color,border-color,transform] duration-150 hover:border-line-strong hover:bg-fill active:scale-[0.97]"
           >
             <span className="relative flex h-[18px] w-[18px] items-center justify-center" aria-hidden="true">
               <Menu
@@ -329,7 +329,7 @@ export default function Navbar({
         ref={drawerRef}
         inert={!open || undefined}
         aria-hidden={!open}
-        className="invisible pointer-events-none absolute inset-x-3 top-full mx-auto mt-2 max-w-[1380px] rounded-2xl border border-line bg-surface p-3 opacity-0 shadow-[var(--glass-shadow)] sm:inset-x-6 md:hidden"
+        className="invisible pointer-events-none absolute inset-x-4 top-full mx-auto mt-2 max-w-[1380px] rounded-2xl border border-line bg-surface p-2 opacity-0 shadow-[var(--glass-shadow)] sm:inset-x-6 md:hidden"
       >
         <nav aria-label="Navigasi seluler" className="flex flex-col gap-1">
           {links.map((l) => {
@@ -340,7 +340,7 @@ export default function Navbar({
                 href={l.href}
                 data-nav-item
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-[44px] items-center justify-between rounded-xl px-3.5 text-[15px] transition-colors ${
+                className={`flex min-h-[44px] items-center justify-between rounded-lg px-4 text-[15px] transition-colors duration-150 ${
                   active ? "bg-fill font-medium text-ink" : "text-muted hover:bg-chrome hover:text-ink"
                 }`}
                 onClick={(e) => {
@@ -360,14 +360,14 @@ export default function Navbar({
               href="/admin"
               data-nav-item
               onClick={() => setOpen(false)}
-              className="flex min-h-[44px] items-center justify-between rounded-xl px-3.5 text-[15px] text-ink hover:bg-chrome"
+              className="flex min-h-[44px] items-center justify-between rounded-lg px-4 text-[15px] text-ink hover:bg-chrome"
             >
               <span>Kelola Artikel</span>
               <ArrowUpRight size={16} strokeWidth={1.5} className="text-muted" aria-hidden="true" />
             </Link>
           )}
 
-          <div data-nav-item className="my-1.5 border-t border-line" />
+          <div data-nav-item className="my-2 border-t border-line" />
 
           {session ? (
             <div data-nav-item className="flex items-center justify-between gap-3 px-2 py-1">
@@ -376,7 +376,7 @@ export default function Navbar({
                 type="button"
                 onClick={handleSignOut}
                 disabled={busy}
-                className="inline-flex min-h-[40px] items-center justify-center rounded-xl border border-line bg-surface px-4 text-[13px] font-medium text-ink hover:bg-fill disabled:opacity-40"
+                className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-line bg-surface px-4 text-[13px] font-medium text-ink hover:bg-fill disabled:opacity-40"
               >
                 Keluar
               </button>
@@ -385,9 +385,11 @@ export default function Navbar({
             <Link
               href="/login"
               data-nav-item
+              data-fill
               onClick={() => setOpen(false)}
-              className="flex min-h-[44px] items-center justify-center rounded-xl bg-brand px-4 text-[15px] font-medium text-white transition-colors hover:bg-brand-hover"
+              className="btn-fill flex min-h-[44px] items-center justify-center rounded-lg bg-brand px-4 text-[15px] font-medium text-white"
             >
+              <span className="btn-fill-bg" aria-hidden="true" />
               Masuk
             </Link>
           )}

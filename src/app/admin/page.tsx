@@ -51,7 +51,7 @@ export default async function Admin({
           <div className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-[13px] font-medium text-brand-ink">Ruang Pengelola</p>
-              <h1 className="mt-1.5 font-serif text-[32px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[40px]">
+              <h1 className="mt-2 font-serif text-[32px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[40px]">
                 Kelola Artikel
               </h1>
               <p className="mt-2 font-mono text-[13px] tabular-nums text-muted">
@@ -97,7 +97,7 @@ export default async function Admin({
               name="category"
               defaultValue={selectedCategory}
               aria-label="Saring kategori"
-              className="h-11 rounded-xl border border-line-strong bg-surface px-3.5 text-[14px] text-ink focus:border-brand focus:outline-none sm:w-[190px]"
+              className="h-11 rounded-xl border border-line-strong bg-surface px-4 text-[14px] text-ink focus:border-brand focus:outline-none sm:w-[190px]"
             >
               <option value="">Semua kategori</option>
               {categories.map((c) => (
@@ -110,14 +110,14 @@ export default async function Admin({
             <div className="flex items-center gap-2">
               <button
                 type="submit"
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-line bg-chrome px-4 text-[14px] font-medium text-ink transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-fill"
+                className="inline-flex h-11 items-center justify-center rounded-xl border border-line bg-chrome px-4 text-[14px] font-medium text-ink transition-colors duration-150 hover:bg-fill"
               >
                 Terapkan
               </button>
               {hasFilters && (
                 <Link
                   href="/admin"
-                  className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-[13px] font-medium text-muted transition-[background-color,color,transform] duration-150 hover:-translate-y-px hover:bg-fill hover:text-ink"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 text-[13px] font-medium text-muted transition-colors duration-150 hover:bg-fill hover:text-ink"
                 >
                   <RotateCcw size={14} strokeWidth={1.6} aria-hidden="true" />
                   <span>Reset</span>
@@ -127,7 +127,7 @@ export default async function Admin({
           </form>
 
           {data.length === 0 ? (
-            <div className="surface-card mt-6 flex flex-col items-center justify-center rounded-[24px] px-6 py-16 text-center">
+            <div className="surface-card mt-6 flex flex-col items-center justify-center rounded-2xl px-6 py-16 text-center">
               <p className="font-serif text-[24px] text-ink">Tidak ada hasil ditemukan</p>
               <p className="mt-2 text-[14px] text-muted">
                 Coba ubah kata kunci saringan atau buat artikel baru untuk Wiki UMK.
@@ -167,7 +167,7 @@ export default async function Admin({
                     <div className="mt-4 flex items-center gap-2 border-t border-line pt-3">
                       <Link
                         href={`/admin/artikel/${article.slug}/ubah`}
-                        className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-line bg-chrome px-3 text-[13px] font-medium text-ink transition-colors hover:bg-fill"
+                        className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-chrome px-3 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-fill"
                       >
                         <Pencil size={14} strokeWidth={1.6} aria-hidden="true" />
                         <span>Ubah</span>
@@ -179,15 +179,15 @@ export default async function Admin({
               </div>
 
               {/* Tabel responsif untuk desktop tanpa lebar minimum berlebih */}
-              <div className="surface-card mt-6 hidden overflow-hidden rounded-[24px] md:block">
+              <div className="surface-card mt-6 hidden overflow-hidden rounded-2xl md:block">
                 <table className="w-full table-fixed border-collapse text-[14px]">
                   <thead>
                     <tr className="border-b border-line bg-chrome/70 text-[12px] text-muted">
-                      <th className="w-[42%] px-5 py-3.5 text-left font-medium">Judul</th>
-                      <th className="w-[15%] px-4 py-3.5 text-left font-medium">Kategori</th>
-                      <th className="w-[15%] px-4 py-3.5 text-left font-medium">Penulis</th>
-                      <th className="w-[13%] px-4 py-3.5 text-left font-medium">Dibuat</th>
-                      <th className="w-[15%] px-5 py-3.5 text-right font-medium">Aksi</th>
+                      <th className="w-[42%] px-5 py-4 text-left font-medium">Judul</th>
+                      <th className="w-[15%] px-4 py-4 text-left font-medium">Kategori</th>
+                      <th className="w-[15%] px-4 py-4 text-left font-medium">Penulis</th>
+                      <th className="w-[13%] px-4 py-4 text-left font-medium">Dibuat</th>
+                      <th className="w-[15%] px-5 py-4 text-right font-medium">Aksi</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
@@ -226,7 +226,7 @@ export default async function Admin({
                           <div className="inline-flex items-center justify-end gap-2">
                             <Link
                               href={`/admin/artikel/${article.slug}/ubah`}
-                              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-line bg-chrome px-3 text-[13px] font-medium text-ink transition-colors hover:bg-fill"
+                              className="inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-line bg-chrome px-3 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-fill"
                             >
                               <Pencil size={14} strokeWidth={1.6} aria-hidden="true" />
                               <span>Ubah</span>

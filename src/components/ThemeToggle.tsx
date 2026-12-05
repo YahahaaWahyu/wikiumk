@@ -107,12 +107,22 @@ export default function ThemeToggle() {
       onClick={toggle}
       aria-label={dark ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
       title={dark ? "Mode terang" : "Mode gelap"}
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface/75 text-ink transition-[background-color,border-color,transform] duration-150 hover:border-line-strong hover:bg-fill active:scale-[0.97]"
+      className="group flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface/75 text-ink transition-[background-color,border-color,transform] duration-150 hover:border-line-strong hover:bg-fill active:scale-[0.97]"
     >
       {dark ? (
-        <Sun size={17} strokeWidth={1.6} aria-hidden="true" />
+        <Sun
+          size={17}
+          strokeWidth={1.6}
+          aria-hidden="true"
+          className="transition-transform duration-150 group-hover:rotate-12"
+        />
       ) : (
-        <Moon size={17} strokeWidth={1.6} aria-hidden="true" />
+        <Moon
+          size={17}
+          strokeWidth={1.6}
+          aria-hidden="true"
+          className="transition-transform duration-150 group-hover:-rotate-12"
+        />
       )}
     </button>
   );

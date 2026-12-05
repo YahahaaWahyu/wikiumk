@@ -95,8 +95,8 @@ export default function ArticleOutline({ meta }: { meta?: OutlineMeta }) {
                       scrollToTarget(`#${item.id}`);
                       history.replaceState(null, "", `#${item.id}`);
                     }}
-                    className={`rounded-lg py-1.5 pr-2 text-[13px] leading-snug transition-[background-color,color,transform] duration-150 hover:translate-x-0.5 ${
-                      item.level === 3 ? "pl-5" : "pl-2.5"
+                    className={`rounded-lg py-2 pr-2 text-[13px] leading-snug transition-colors duration-150 ${
+                      item.level === 3 ? "pl-5" : "pl-3"
                     } ${
                       active
                         ? "bg-fill font-medium text-ink"
@@ -114,7 +114,7 @@ export default function ArticleOutline({ meta }: { meta?: OutlineMeta }) {
         {meta && (
           <div className="surface-card rounded-2xl p-5">
             <p className="text-[12px] font-medium text-muted">Ringkasan Dokumen</p>
-            <dl className="mt-3 space-y-2.5 text-[13px]">
+            <dl className="mt-3 space-y-3 text-[13px]">
               <div className="flex items-center justify-between gap-2">
                 <dt className="text-muted">Penulis</dt>
                 <dd className="truncate font-medium text-ink">{meta.authorName}</dd>
@@ -141,7 +141,7 @@ export default function ArticleOutline({ meta }: { meta?: OutlineMeta }) {
               <button
                 type="button"
                 onClick={copyUrl}
-                className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-line bg-chrome px-3 text-[12px] font-medium text-ink transition-[background-color,border-color,transform] duration-150 hover:-translate-y-px hover:border-line-strong hover:bg-fill"
+                className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-xl border border-line bg-chrome px-3 text-[12px] font-medium text-ink transition-[background-color,border-color] duration-150 hover:border-line-strong hover:bg-fill"
               >
                 {copied ? (
                   <>
@@ -157,7 +157,7 @@ export default function ArticleOutline({ meta }: { meta?: OutlineMeta }) {
               </button>
               <Link
                 href={`/beranda?category=${meta.categorySlug}`}
-                className="inline-flex h-9 w-full items-center justify-between rounded-xl px-3 text-[12px] font-medium text-brand-ink transition-[background-color,transform] duration-150 hover:translate-x-0.5 hover:bg-chrome"
+                className="group inline-flex h-9 w-full items-center justify-between rounded-xl px-3 text-[12px] font-medium text-brand-ink transition-colors duration-150 hover:bg-chrome"
               >
                 <span className="flex items-center gap-2">
                   <span
@@ -166,7 +166,12 @@ export default function ArticleOutline({ meta }: { meta?: OutlineMeta }) {
                   />
                   Semua di {meta.categoryName}
                 </span>
-                <ArrowRight size={14} strokeWidth={1.6} aria-hidden="true" />
+                <ArrowRight
+                  size={14}
+                  strokeWidth={1.6}
+                  aria-hidden="true"
+                  className="transition-transform duration-150 group-hover:translate-x-0.5"
+                />
               </Link>
             </div>
           </div>

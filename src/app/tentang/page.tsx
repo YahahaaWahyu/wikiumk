@@ -47,31 +47,31 @@ export default async function TentangPage() {
           {/* Pita angka nyata */}
           <section
             aria-label="Ringkasan statistik arsip"
-            className="surface-card mt-12 grid grid-cols-1 divide-y divide-line rounded-[24px] p-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:p-8"
+            className="surface-card mt-12 grid grid-cols-1 divide-y divide-line rounded-2xl p-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0"
           >
             <div className="pb-5 sm:pr-6 sm:pb-0">
               <p className="font-mono text-[34px] font-medium leading-none tabular-nums text-ink sm:text-[42px]">
                 {articles.length}
               </p>
-              <p className="mt-2.5 text-[14px] text-muted">Artikel dan panduan terbit</p>
+              <p className="mt-3 text-[14px] text-muted">Artikel dan panduan terbit</p>
             </div>
             <div className="py-5 sm:px-6 sm:py-0">
               <p className="font-mono text-[34px] font-medium leading-none tabular-nums text-ink sm:text-[42px]">
                 {categories.length}
               </p>
-              <p className="mt-2.5 text-[14px] text-muted">Kategori informasi terstruktur</p>
+              <p className="mt-3 text-[14px] text-muted">Kategori informasi terstruktur</p>
             </div>
             <div className="pt-5 sm:pl-6 sm:pt-0">
               <p className="font-mono text-[34px] font-medium leading-none tabular-nums text-ink sm:text-[42px]">
                 {totalReads.toLocaleString("id-ID")}
               </p>
-              <p className="mt-2.5 text-[14px] text-muted">Pembacaan artikel tercatat</p>
+              <p className="mt-3 text-[14px] text-muted">Pembacaan artikel tercatat</p>
             </div>
           </section>
 
           {/* Grid bento tujuan dan arsitektur konten */}
           <section className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <div className="surface-card rounded-[24px] p-6 sm:p-8 lg:col-span-7">
+            <div className="surface-card rounded-2xl p-6 lg:col-span-7">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-chrome text-brand-ink">
                 <Compass size={20} strokeWidth={1.6} aria-hidden="true" />
               </div>
@@ -83,7 +83,7 @@ export default async function TentangPage() {
               </p>
             </div>
 
-            <div className="surface-card rounded-[24px] p-6 sm:p-8 lg:col-span-5">
+            <div className="surface-card rounded-2xl p-6 lg:col-span-5">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-chrome text-brand-ink">
                 <FileCode2 size={20} strokeWidth={1.6} aria-hidden="true" />
               </div>
@@ -97,7 +97,7 @@ export default async function TentangPage() {
           </section>
 
           {/* Ruang lingkup kategori */}
-          <section className="mt-14">
+          <section className="mt-12">
             <h2 className="font-serif text-[28px] tracking-[-0.02em] text-ink">
               Ruang lingkup direktori
             </h2>
@@ -108,7 +108,7 @@ export default async function TentangPage() {
                   <Link
                     key={scope.slug}
                     href={`/beranda?category=${scope.slug}`}
-                    className="surface-card group flex flex-col justify-between rounded-[24px] p-6 transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:bg-chrome/45"
+                    className="surface-card group flex flex-col justify-between rounded-2xl p-6 transition-[border-color,background-color,box-shadow] duration-150 hover:border-line-strong hover:bg-chrome/45 hover:shadow-sm"
                   >
                     <div>
                       <div className="flex items-center justify-between">
@@ -127,13 +127,13 @@ export default async function TentangPage() {
                         {scope.summary}
                       </p>
                     </div>
-                    <span className="mt-6 inline-flex items-center gap-1.5 text-[13px] font-medium text-brand-ink">
+                    <span className="mt-6 inline-flex items-center gap-2 text-[13px] font-medium text-brand-ink">
                       <span>Buka kategori</span>
                       <ArrowRight
                         size={15}
                         strokeWidth={1.6}
                         aria-hidden="true"
-                        className="transition-transform duration-200 group-hover:translate-x-1"
+                        className="transition-transform duration-150 group-hover:translate-x-1"
                       />
                     </span>
                   </Link>
@@ -143,7 +143,7 @@ export default async function TentangPage() {
           </section>
 
           {/* Pita ajakan aksi penutup */}
-          <section className="surface-card mt-14 flex flex-col gap-6 rounded-[24px] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <section className="surface-card mt-12 flex flex-col gap-6 rounded-2xl p-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-4">
               <div className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-chrome text-brand-ink sm:flex">
                 <BookMarked size={20} strokeWidth={1.6} aria-hidden="true" />
@@ -168,7 +168,7 @@ export default async function TentangPage() {
               </Link>
               <Link
                 href="/docs"
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-line bg-chrome px-5 text-[14px] font-medium text-ink transition-[background-color,border-color,transform] duration-150 hover:-translate-y-0.5 hover:border-line-strong hover:bg-fill"
+                className="inline-flex h-11 items-center justify-center rounded-xl border border-line bg-chrome px-5 text-[14px] font-medium text-ink transition-[background-color,border-color,box-shadow] duration-150 hover:border-line-strong hover:bg-fill hover:shadow-xs"
               >
                 Dokumentasi API
               </Link>

@@ -35,11 +35,11 @@ export default function SaveDialog({
         if (e.target === e.currentTarget && !busy) onCancel();
       }}
     >
-      <div className="modal-sheet surface-card w-full max-w-[420px] rounded-[24px] p-6 shadow-2xl">
+      <div className="modal-sheet surface-card w-full max-w-[420px] rounded-2xl p-6 shadow-2xl">
         <h2 id="save-dialog-title" className="text-[18px] font-semibold text-ink">
           {isEdit ? "Simpan perubahan artikel?" : "Terbitkan artikel baru?"}
         </h2>
-        <p className="mt-2.5 text-[14px] leading-relaxed text-muted">
+        <p className="mt-2 text-[14px] leading-relaxed text-muted">
           {isEdit ? "Perubahan pada artikel " : "Artikel "}
           <span className="font-medium text-ink">
             &ldquo;{articleTitle.trim() || "Tanpa judul"}&rdquo;
@@ -47,12 +47,12 @@ export default function SaveDialog({
           akan disimpan ke basis data Wiki UMK.
         </p>
 
-        <div className="mt-6 flex justify-end gap-2.5">
+        <div className="mt-6 flex justify-end gap-3">
           <button
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="inline-flex h-10 items-center justify-center rounded-xl border border-line bg-chrome px-4 text-[14px] font-medium text-ink transition-colors hover:bg-fill disabled:opacity-40"
+            className="inline-flex h-10 items-center justify-center rounded-xl border border-line bg-chrome px-4 text-[14px] font-medium text-ink transition-colors duration-150 hover:bg-fill disabled:opacity-40"
           >
             Batal
           </button>
@@ -60,8 +60,10 @@ export default function SaveDialog({
             type="button"
             onClick={onConfirm}
             disabled={busy}
-            className="inline-flex h-10 items-center justify-center rounded-xl bg-brand px-5 text-[14px] font-medium text-white transition-colors hover:bg-brand-hover disabled:opacity-50"
+            data-fill
+            className="btn-fill inline-flex h-10 items-center justify-center rounded-xl bg-brand px-5 text-[14px] font-medium text-white disabled:opacity-50"
           >
+            <span className="btn-fill-bg" aria-hidden="true" />
             {busy ? "Menyimpan..." : isEdit ? "Simpan perubahan" : "Simpan"}
           </button>
         </div>
