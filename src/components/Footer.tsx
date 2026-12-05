@@ -28,10 +28,9 @@ export default function Footer() {
           <div className="md:col-span-5">
             <Link
               href="/"
-              className="inline-flex items-center gap-3 text-ink transition-opacity duration-150 hover:opacity-80"
+              className="inline-flex items-center text-ink transition-opacity duration-150 hover:opacity-80"
             >
-              <BrandMark className="h-7 w-7 text-ink" />
-              <span className="text-[18px] font-semibold tracking-[-0.02em]">Wiki UMK</span>
+              <BrandMark className="h-9 w-auto" />
             </Link>
             <p className="mt-4 max-w-[36ch] font-serif text-[22px] leading-[1.3] tracking-[-0.02em] text-ink sm:text-[26px]">
               Arsip pengetahuan akademik dan informasi kegiatan mahasiswa Universitas Muria Kudus.

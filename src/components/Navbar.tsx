@@ -206,10 +206,9 @@ export default function Navbar({
         <div className="flex items-center gap-6">
           <Link
             href="/"
-            className="group flex shrink-0 items-center gap-2 rounded-lg px-2 py-2 text-ink transition-colors duration-150 hover:bg-fill/80"
+            className="group flex shrink-0 items-center rounded-lg px-2 py-1.5 text-ink transition-colors duration-150 hover:bg-fill/80"
           >
-            <BrandMark className="h-6 w-6 text-ink transition-transform duration-150 group-hover:-rotate-3" />
-            <span className="text-[15px] font-semibold tracking-[-0.02em]">Wiki UMK</span>
+            <BrandMark className="h-7 w-auto transition-opacity duration-150 group-hover:opacity-80" />
           </Link>
 
           <nav aria-label="Navigasi utama" className="hidden items-center gap-1 md:flex">
