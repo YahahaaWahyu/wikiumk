@@ -1,44 +1,56 @@
 "use client";
 
-// Konfirmasi hapus, struktur dan kelas sama dengan SaveDialog supaya kedua
-// konfirmasi tampil seragam.
+import { useEffect } from "react";
+
 interface DeleteDialogProps {
   articleTitle: string;
-  // Saat true permintaan sudah berjalan, tombol konfirmasi dikunci supaya
-  // klik ganda tidak mengirim dua kali.
   busy: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 }
 
-export default function DeleteDialog({ articleTitle, busy, onCancel, onConfirm }: DeleteDialogProps) {
+export default function DeleteDialog({
+  articleTitle,
+  busy,
+  onCancel,
+  onConfirm,
+}: DeleteDialogProps) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !busy) onCancel();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [busy, onCancel]);
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="delete-dialog-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 px-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-4 backdrop-blur-xs"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !busy) onCancel();
+      }}
     >
-      <div className="w-full max-w-[400px] rounded-lg border border-line bg-paper p-6 shadow-lg">
-        <h2
-          id="delete-dialog-title"
-          className="text-[15px] font-semibold leading-[18px]"
-        >
+      <div className="surface-card w-full max-w-[420px] rounded-[24px] p-6 shadow-2xl">
+        <h2 id="delete-dialog-title" className="text-[18px] font-semibold text-ink">
           Hapus artikel ini?
         </h2>
-        <p className="mt-2 text-[13px] leading-4 text-muted">
+        <p className="mt-2.5 text-[14px] leading-relaxed text-muted">
           Artikel{" "}
           <span className="font-medium text-ink">
             &ldquo;{articleTitle.trim() || "Tanpa judul"}&rdquo;
           </span>{" "}
-          akan dihapus permanen dan tidak bisa dikembalikan.
+          akan dihapus permanen dan tidak dapat dikembalikan.
         </p>
 
-        <div className="mt-6 flex justify-end gap-3">
+        <div className="mt-6 flex justify-end gap-2.5">
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex h-9 items-center justify-center rounded-lg border border-line bg-chrome px-5 text-[13px] text-ink hover:bg-fill transition-colors"
+            disabled={busy}
+            className="inline-flex h-10 items-center justify-center rounded-xl border border-line bg-chrome px-4 text-[14px] font-medium text-ink transition-colors hover:bg-fill disabled:opacity-40"
           >
             Batal
           </button>
@@ -46,9 +58,9 @@ export default function DeleteDialog({ articleTitle, busy, onCancel, onConfirm }
             type="button"
             onClick={onConfirm}
             disabled={busy}
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-dark px-5 text-[13px] text-paper hover:opacity-90 transition-opacity disabled:opacity-40"
+            className="inline-flex h-10 items-center justify-center rounded-xl bg-red-600 px-5 text-[14px] font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-50"
           >
-            Hapus
+            {busy ? "Menghapus..." : "Hapus"}
           </button>
         </div>
       </div>

@@ -53,5 +53,10 @@ export function Mermaid({ chart }: { chart: string }) {
     );
   }
 
-  return <div dangerouslySetInnerHTML={{ __html: svg }} />;
+  return (
+    <div
+      className="my-6 overflow-x-auto rounded-xl border border-line bg-white p-4 text-[#111318]"
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  );
 }

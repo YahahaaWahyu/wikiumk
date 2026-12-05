@@ -1,14 +1,25 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
 import ArticleBrowser from "@/components/ArticleBrowser";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import { getCategories, listAllArticles } from "@/lib/articles";
 
-// Datanya dibaca dari database per-request supaya halaman publik selalu sama
-// dengan yang dikelola admin. Baris ini mematikan validasi instant-navigation.
+export const metadata: Metadata = {
+  title: "Jelajah Artikel",
+  description:
+    "Telusuri pengumuman akademik, panduan tugas akhir, dan agenda organisasi mahasiswa Universitas Muria Kudus.",
+};
+
+// Datanya dibaca per permintaan agar selalu sejalan dengan pembaruan admin.
 export const instant = false;
 
 export default async function Beranda() {
-  const [articles, categories] = await Promise.all([listAllArticles(), getCategories()]);
+  const [articles, categories] = await Promise.all([
+    listAllArticles(),
+    getCategories(),
+  ]);
+
   const cardArticles = articles.map((a) => ({
     slug: a.slug,
     title: a.title,
@@ -22,20 +33,21 @@ export default async function Beranda() {
   return (
     <>
       <Navbar />
-      <main className="relative px-4 pb-24 lg:px-[120px]">
-        {/* Panel tengah lebih lebar dari konten (margin 88px vs konten 120px) dengan fill lebih tipis dari Navbar */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-2 right-2 z-0 border-x border-line/40 bg-paper/45 backdrop-blur-sm lg:left-[88px] lg:right-[88px]"
-        />
-
-        {/* Bagian Artikel Wiki, saringan kategori menyatu di dalam pita pencarian */}
-        <section
-          id="artikel"
-          className="relative -mx-4 overflow-x-clip px-4 pt-12 pb-16 scroll-mt-32 lg:-mx-[120px] lg:px-[120px]"
+      <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
+        <Suspense
+          fallback={
+            <div className="mx-auto w-full max-w-[1380px] px-4 py-12 sm:px-6 lg:px-10">
+              <div className="h-10 w-56 rounded-xl bg-chrome" />
+              <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div className="h-48 rounded-2xl bg-chrome md:col-span-2" />
+                <div className="h-44 rounded-2xl bg-chrome" />
+                <div className="h-44 rounded-2xl bg-chrome" />
+              </div>
+            </div>
+          }
         >
           <ArticleBrowser articles={cardArticles} categories={categories} />
-        </section>
+        </Suspense>
       </main>
       <Footer />
     </>

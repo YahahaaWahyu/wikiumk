@@ -3,35 +3,47 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { BrandMark } from "@/components/BrandMark";
 import ThemeToggle from "@/components/ThemeToggle";
 import { authClient } from "@/lib/auth-client";
 
 const GUEST_LINKS = [
-  { href: "/beranda", label: "Beranda" },
+  { href: "/beranda", label: "Jelajah" },
   { href: "/tentang", label: "Tentang" },
+  { href: "/docs", label: "API" },
 ];
 
 const ADMIN_LINKS = [
-  { href: "/beranda", label: "Beranda" },
-  { href: "/admin", label: "Kelola artikel" },
+  { href: "/beranda", label: "Jelajah" },
+  { href: "/admin", label: "Kelola Artikel" },
+  { href: "/admin/artikel/baru", label: "Tulis Baru" },
 ];
 
-export default function Navbar({ variant = "guest" }: { variant?: "guest" | "admin" }) {
+export default function Navbar({
+  variant = "guest",
+  floating = false,
+}: {
+  variant?: "guest" | "admin";
+  floating?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Ref sinkron menahan klik ganda sebelum render menonaktifkan tombol.
   const busyRef = useRef(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const pathname = usePathname();
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending } = authClient.useSession();
   const links = variant === "admin" ? ADMIN_LINKS : GUEST_LINKS;
-  // Plugin admin mengirim role di runtime, tapi fieldnya tidak ikut ter-type di klien.
   const isAdmin = !!session && (session.user as { role?: string }).role === "ADMIN";
 
-  // Link ke path yang sama: Next tidak scroll, jadi kita yang scroll.
+  function isActivePath(href: string) {
+    if (href === "/admin") return pathname === "/admin";
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
+
   function handleLinkClick(e: React.MouseEvent<HTMLAnchorElement>, href: string) {
     const [path, hash] = href.split("#");
     if (path !== pathname) return;
@@ -41,12 +53,10 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
     } else {
       window.scrollTo({ top: 0 });
     }
-    // href selalu menunjuk halaman yang sedang terbuka, jadi query yang sedang
-    // aktif ikut dipertahankan supaya saringan tidak hilang dari URL.
     history.replaceState(
       null,
       "",
-      location.pathname + location.search + (hash ? `#${hash}` : "")
+      location.pathname + location.search + (hash ? `#${hash}` : ""),
     );
   }
 
@@ -57,7 +67,9 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
     setError(null);
     try {
       await authClient.signOut();
+      setOpen(false);
       router.push("/login");
+      router.refresh();
     } catch {
       busyRef.current = false;
       setError("Gagal keluar, periksa koneksi");
@@ -67,18 +79,32 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
     }
   }
 
-  // Menu mobile tertutup saat klik di luar header atau saat Escape ditekan,
-  // sama seperti popup filter di pita pencarian.
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       const el = e.target as HTMLElement;
-      if (!el.closest?.("header")) setOpen(false);
+      if (!el.closest?.("[data-navbar-root]")) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      menuButtonRef.current?.focus();
+      if (e.key === "Escape") {
+        setOpen(false);
+        menuButtonRef.current?.focus();
+      }
+      if (e.key === "Tab" && drawerRef.current) {
+        const focusables = drawerRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
@@ -89,148 +115,190 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 shrink-0 border-b border-white/20 bg-brand text-white backdrop-blur-md dark:border-line dark:bg-paper/85 dark:text-ink">
-      <div className="flex h-16 items-center px-4 lg:px-[120px]">
-        <Link href="/" className="flex items-center lg:w-[300px] lg:shrink-0">
-          {/* Logo tidak diolah next/image, jadi img biasa yang dipakai. Versi putih dipakai karena navbar biru di light mode dan gelap di dark mode. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo/logo-dark.svg" alt="Wiki UMK" className="h-16 w-auto" />
-        </Link>
+    <header
+      data-navbar-root
+      className={
+        floating
+          ? "fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-4 pointer-events-none"
+          : "sticky top-0 z-50 px-3 pt-3 sm:px-6 pointer-events-none"
+      }
+    >
+      <div className="pointer-events-auto mx-auto flex h-14 max-w-[1380px] items-center justify-between gap-4 rounded-2xl px-3 sm:px-4 glass-chrome">
+        <div className="flex items-center gap-6">
+          <Link
+            href="/"
+            className="flex shrink-0 items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-ink transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-fill/80"
+          >
+            <BrandMark className="h-6 w-6 text-ink" />
+            <span className="text-[15px] font-semibold tracking-[-0.02em]">Wiki UMK</span>
+          </Link>
 
-        <nav className="ml-12 hidden items-center gap-12 text-[13px] lg:flex">
-          {links.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              onClick={(e) => handleLinkClick(e, l.href)}
-              className="transition-opacity hover:opacity-70"
-            >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-
-        {variant === "admin" ? (
-          <div className="ml-auto hidden items-center gap-3 lg:flex">
-            <div className="ml-6 flex items-center gap-3">
-              <span className="text-[13px]">Admin</span>
-            </div>
-            <button
-              type="button"
-              onClick={handleSignOut}
-              disabled={busy}
-              className="h-8 w-16 rounded-lg border border-line bg-chrome text-[13px] text-ink transition-colors hover:bg-fill disabled:opacity-40"
-            >
-              Keluar
-            </button>
-            <ThemeToggle variant="navbar" />
-          </div>
-        ) : (
-          <div className="ml-auto hidden items-center gap-3 lg:flex">
-            {session ? (
-              <>
-                <div className="ml-6 flex items-center gap-3">
-                  {isAdmin ? (
-                    <Link href="/admin" className="text-[13px] transition-opacity hover:opacity-70">
-                      {session.user.name}
-                    </Link>
-                  ) : (
-                    <span className="text-[13px]">{session.user.name}</span>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  disabled={busy}
-                  className="h-8 w-16 rounded-lg border border-line bg-chrome text-[13px] text-ink transition-colors hover:bg-fill disabled:opacity-40"
+          <nav aria-label="Navigasi utama" className="hidden items-center gap-1 md:flex">
+            {links.map((l) => {
+              const active = isActivePath(l.href);
+              return (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={(e) => handleLinkClick(e, l.href)}
+                  className={`nav-draw rounded-lg px-3 py-1.5 text-[14px] transition-[transform,color,background-color] duration-150 hover:bg-fill/75 hover:-translate-y-px ${
+                    active ? "font-medium text-ink" : "text-muted hover:text-ink"
+                  }`}
                 >
-                  Keluar
-                </button>
-              </>
-            ) : (
-              <Link
-                href="/login"
-                className="ml-6 flex h-8 w-24 items-center justify-center rounded-lg bg-dark text-[13px] text-paper transition-opacity hover:opacity-90"
-              >
-                Masuk
-              </Link>
-            )}
-            <ThemeToggle variant="navbar" />
-          </div>
-        )}
+                  {l.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
 
-        <div className="ml-auto flex items-center gap-2 lg:hidden">
-          <ThemeToggle variant="navbar" />
+        <div className="hidden items-center gap-2 md:flex">
+          {variant === "admin" ? (
+            <>
+              <span className="rounded-lg bg-chrome px-2.5 py-1 font-mono text-[12px] text-muted">
+                Admin
+              </span>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={busy}
+                className="h-9 rounded-xl border border-line bg-surface px-3.5 text-[13px] font-medium text-ink transition-colors hover:bg-fill disabled:opacity-40"
+              >
+                Keluar
+              </button>
+            </>
+          ) : isPending ? (
+            <span
+              aria-hidden="true"
+              className="inline-block h-9 w-24 rounded-xl bg-chrome/80"
+            />
+          ) : session ? (
+            <>
+              {isAdmin ? (
+                <Link
+                  href="/admin"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-surface/80 px-3 text-[13px] font-medium text-ink transition-colors hover:bg-fill"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand-ink" aria-hidden="true" />
+                  <span className="max-w-[140px] truncate">{session.user.name}</span>
+                  <ArrowUpRight size={14} strokeWidth={1.6} className="text-muted" aria-hidden="true" />
+                </Link>
+              ) : (
+                <span className="inline-flex h-9 items-center rounded-xl bg-chrome/80 px-3 text-[13px] text-ink">
+                  <span className="max-w-[140px] truncate">{session.user.name}</span>
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={busy}
+                className="h-9 rounded-xl border border-line bg-surface/80 px-3.5 text-[13px] font-medium text-ink transition-colors hover:bg-fill disabled:opacity-40"
+              >
+                Keluar
+              </button>
+            </>
+          ) : (
+            <Link
+              href="/login"
+              data-fill
+              className="btn-fill inline-flex h-9 items-center justify-center rounded-xl bg-brand px-4 text-[13px] font-medium text-white transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-brand-hover"
+            >
+              <span className="btn-fill-bg" aria-hidden="true" />
+              Masuk
+            </Link>
+          )}
+          <ThemeToggle />
+        </div>
+
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
           <button
             ref={menuButtonRef}
             type="button"
             aria-expanded={open}
-            aria-label={open ? "Tutup menu" : "Buka menu"}
+            aria-controls="mobile-nav-sheet"
+            aria-label={open ? "Tutup menu navigasi" : "Buka menu navigasi"}
             onClick={() => {
               setOpen((o) => !o);
-              // Pesan galat tidak boleh menimpa panel menu yang terbuka.
               setError(null);
             }}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/30 transition-colors hover:bg-white/10 dark:border-line dark:hover:bg-fill"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface/80 text-ink transition-colors hover:bg-fill active:scale-[0.97]"
           >
             {open ? (
-              <X size={18} strokeWidth={1.5} aria-hidden />
+              <X size={18} strokeWidth={1.6} aria-hidden="true" />
             ) : (
-              <Menu size={18} strokeWidth={1.5} aria-hidden />
+              <Menu size={18} strokeWidth={1.6} aria-hidden="true" />
             )}
           </button>
         </div>
       </div>
 
       {open && (
-        <div className="border-t border-white/30 px-4 py-4 dark:border-line lg:hidden">
-          <nav className="flex flex-col gap-4 text-[13px]">
-            {links.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className="transition-opacity hover:opacity-70"
-                onClick={(e) => {
-                  // Menu tertutup mengubah tinggi layout, jadi scroll setelah DOM update.
-                  const [path] = l.href.split("#");
-                  if (path === pathname) {
-                    e.preventDefault();
-                    setOpen(false);
-                    setTimeout(() => handleLinkClick(e, l.href), 0);
-                  } else {
-                    handleLinkClick(e, l.href);
-                    setOpen(false);
-                  }
-                }}
-              >
-                {l.label}
-              </Link>
-            ))}
-            {/* Blok sesi tidak lagi dikecualikan untuk variant admin, karena
-                menu mobile /admin jadi satu-satunya jalan keluar di ponsel. */}
+        <div
+          id="mobile-nav-sheet"
+          ref={drawerRef}
+          className="pointer-events-auto mx-auto mt-2 max-w-[1380px] rounded-2xl p-3 glass-panel md:hidden"
+        >
+          <nav aria-label="Navigasi seluler" className="flex flex-col gap-1">
+            {links.map((l) => {
+              const active = isActivePath(l.href);
+              return (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex min-h-[44px] items-center justify-between rounded-xl px-3.5 text-[15px] transition-colors ${
+                    active ? "bg-fill font-medium text-ink" : "text-muted hover:bg-chrome hover:text-ink"
+                  }`}
+                  onClick={(e) => {
+                    const [path] = l.href.split("#");
+                    if (path === pathname) {
+                      e.preventDefault();
+                      setOpen(false);
+                      setTimeout(() => handleLinkClick(e, l.href), 0);
+                    } else {
+                      handleLinkClick(e, l.href);
+                      setOpen(false);
+                    }
+                  }}
+                >
+                  <span>{l.label}</span>
+                  <ArrowUpRight size={16} strokeWidth={1.5} className="text-muted" aria-hidden="true" />
+                </Link>
+              );
+            })}
+
             {isAdmin && variant !== "admin" && (
               <Link
                 href="/admin"
                 onClick={() => setOpen(false)}
-                className="transition-opacity hover:opacity-70"
+                className="flex min-h-[44px] items-center justify-between rounded-xl px-3.5 text-[15px] text-ink hover:bg-chrome"
               >
-                Admin
+                <span>Kelola Artikel</span>
+                <ArrowUpRight size={16} strokeWidth={1.5} className="text-muted" aria-hidden="true" />
               </Link>
             )}
+
+            <div className="my-1.5 border-t border-line" />
+
             {session ? (
-              <button
-                type="button"
-                onClick={handleSignOut}
-                disabled={busy}
-                className="text-left transition-opacity hover:opacity-70 disabled:opacity-40"
-              >
-                Keluar
-              </button>
+              <div className="flex items-center justify-between gap-3 px-2 py-1">
+                <span className="truncate text-[13px] text-muted">{session.user.name}</span>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  disabled={busy}
+                  className="inline-flex min-h-[40px] items-center justify-center rounded-xl border border-line bg-surface px-4 text-[13px] font-medium text-ink hover:bg-fill disabled:opacity-40"
+                >
+                  Keluar
+                </button>
+              </div>
             ) : (
               <Link
                 href="/login"
                 onClick={() => setOpen(false)}
-                className="transition-opacity hover:opacity-70"
+                className="flex min-h-[44px] items-center justify-center rounded-xl bg-brand px-4 text-[15px] font-medium text-white transition-colors hover:bg-brand-hover"
               >
                 Masuk
               </Link>
@@ -239,15 +307,13 @@ export default function Navbar({ variant = "guest" }: { variant?: "guest" | "adm
         </div>
       )}
 
-      {/* Posisi absolut di bawah header supaya tidak menggeser baris tombol
-          pada lebar layar mana pun. */}
       {error && (
-        <span
+        <div
           role="alert"
-          className="absolute right-4 top-full z-50 mt-2 rounded-lg border border-line bg-paper px-3 py-1.5 text-[11px] leading-[13px] text-red-600 shadow-lg lg:right-[120px]"
+          className="pointer-events-auto mx-auto mt-2 max-w-[1380px] rounded-xl border border-red-500/30 bg-surface px-4 py-2 text-[13px] text-red-600 shadow-lg dark:text-red-400"
         >
           {error}
-        </span>
+        </div>
       )}
     </header>
   );

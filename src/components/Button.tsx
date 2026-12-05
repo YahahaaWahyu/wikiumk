@@ -14,8 +14,10 @@ export default function Button({
   children: React.ReactNode;
 }) {
   const classes = [
-    "inline-flex h-10 items-center justify-center rounded-lg px-6 text-[13px]",
-    variant === "primary" ? "bg-dark text-paper" : "border border-line bg-chrome text-ink",
+    "inline-flex h-11 items-center justify-center rounded-xl px-5 text-[14px] font-medium transition-colors duration-150",
+    variant === "primary"
+      ? "bg-brand text-white hover:bg-brand-hover"
+      : "border border-line bg-chrome text-ink hover:bg-fill",
   ].join(" ");
 
   const style = width ? { width } : undefined;

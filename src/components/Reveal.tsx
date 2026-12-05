@@ -20,9 +20,7 @@ export default function Reveal({
     const el = ref.current;
     if (!el) return;
 
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion) {
       const id = requestAnimationFrame(() => setVisible(true));
       return () => cancelAnimationFrame(id);
@@ -32,12 +30,12 @@ export default function Reveal({
       (entries) => {
         const entry = entries[0];
         if (!entry) return;
-        // Hysteresis: tampil di 0.15, hanya sembunyi saat benar-benar keluar
-        // layar, supaya elemen di batas viewport tidak berkedip.
-        if (entry.intersectionRatio >= 0.15) setVisible(true);
-        else if (entry.intersectionRatio === 0) setVisible(false);
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
       },
-      { threshold: [0, 0.15], rootMargin: "0px 0px -16px 0px" }
+      { threshold: 0.08, rootMargin: "0px 0px -12px 0px" },
     );
 
     observer.observe(el);
@@ -47,8 +45,8 @@ export default function Reveal({
   return (
     <div
       ref={ref}
-      className={`transition-[opacity,transform] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        visible ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
+      className={`transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        visible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
       } ${className}`}
       style={{ transitionDelay: visible ? `${delayMs}ms` : "0ms" }}
     >
