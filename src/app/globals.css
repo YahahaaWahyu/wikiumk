@@ -399,20 +399,22 @@ button,
 [data-touch-item] {
   touch-action: pan-y;
   transition:
-    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
 }
 
 [data-touch-item][data-pressed="true"] {
-  transform: scale(0.985);
+  transform: scale(0.978);
   border-color: var(--line-strong);
+  box-shadow: 0 2px 10px -4px rgba(17, 19, 24, 0.12);
 }
 
 [data-touch-item="row"][data-pressed="true"] {
   transform: scale(0.992);
   background-color: var(--chrome);
+  box-shadow: none;
 }
 
 @media (hover: none) {

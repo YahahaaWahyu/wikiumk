@@ -349,7 +349,7 @@ export function setupMotion(): Promise<void> | void {
     };
   });
 
-  // Umpan balik tekan-tahan-geser pada kartu dan baris daftar dengan pegas GSAP tanpa mengganggu scroll vertikal.
+  // Umpan balik tekan-tahan-geser pada kartu dan baris daftar lewat CSS compositor murni tanpa mengganggu scroll vertikal.
   onPage(() => {
     if (prefersReducedMotion()) return;
     let activeItem: HTMLElement | null = null;
@@ -358,36 +358,11 @@ export function setupMotion(): Promise<void> | void {
     let startY = 0;
     let scrolling = false;
 
-    const releaseItem = (el: HTMLElement | null) => {
-      if (!el) return;
-      delete el.dataset.pressed;
-      gsap.to(el, {
-        x: 0,
-        y: 0,
-        scale: 1,
-        duration: 0.36,
-        ease: "back.out(1.7)",
-        overwrite: "auto",
-        clearProps: "transform",
-      });
-    };
-
-    const pressItem = (el: HTMLElement) => {
-      el.dataset.pressed = "true";
-      const isRow = el.dataset.touchItem === "row";
-      gsap.to(el, {
-        scale: isRow ? 0.99 : 0.972,
-        duration: 0.16,
-        ease: "power2.out",
-        overwrite: "auto",
-      });
-    };
-
     const setPressed = (next: HTMLElement | null) => {
       if (activeItem === next) return;
-      releaseItem(activeItem);
+      if (activeItem) delete activeItem.dataset.pressed;
       activeItem = next;
-      if (activeItem) pressItem(activeItem);
+      if (activeItem) activeItem.dataset.pressed = "true";
     };
 
     const clear = () => {
@@ -416,27 +391,9 @@ export function setupMotion(): Promise<void> | void {
         setPressed(null);
         return;
       }
-      if (activeItem) {
-        const isRow = activeItem.dataset.touchItem === "row";
-        const mx = Math.max(-10, Math.min(10, dx * 0.14));
-        const my = isRow ? 0 : Math.max(-7, Math.min(7, dy * 0.12));
-        gsap.to(activeItem, {
-          x: mx,
-          y: my,
-          duration: 0.12,
-          ease: "power2.out",
-          overwrite: "auto",
-        });
-      }
-      if (Math.hypot(dx, dy) > 12) {
+      if (Math.hypot(dx, dy) > 10) {
         const under = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-touch-item]") ?? null;
-        if (under && under !== activeItem) {
-          startX = e.clientX;
-          startY = e.clientY;
-          setPressed(under);
-        } else if (!under) {
-          setPressed(null);
-        }
+        if (under !== activeItem) setPressed(under);
       }
     };
 

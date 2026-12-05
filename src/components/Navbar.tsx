@@ -338,7 +338,7 @@ export default function Navbar({
           if (!Number.isFinite(start) || !t) return;
           const dy = Math.min(0, t.clientY - start);
           if (dy < -4) {
-            e.currentTarget.style.transform = `translateY(${dy}px)`;
+            gsap.set(e.currentTarget, { y: dy });
           }
         }}
         onTouchEnd={(e) => {

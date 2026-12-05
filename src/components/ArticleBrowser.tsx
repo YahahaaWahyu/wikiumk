@@ -56,7 +56,7 @@ export default function ArticleBrowser({
   const [view, setView] = useState<ViewMode>("grid");
   const [page, setPage] = useState(1);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [sheetClosing, setSheetClosing] = useState(false);
+  const [sheetEntered, setSheetEntered] = useState(false);
   const [sheetDetent, setSheetDetent] = useState<"medium" | "large">("medium");
   const [dragY, setDragY] = useState(0);
   const [isDraggingSheet, setIsDraggingSheet] = useState(false);
@@ -116,25 +116,25 @@ export default function ArticleBrowser({
       window.clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
-    setSheetClosing(false);
     setSheetDetent("medium");
     setDragY(0);
     setIsDraggingSheet(false);
+    setSheetEntered(false);
     setSheetOpen(true);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => setSheetEntered(true));
+    });
   }
 
   const closeSheet = useCallback(() => {
-    setSheetClosing((closing) => {
-      if (closing) return true;
-      setIsDraggingSheet(false);
-      closeTimerRef.current = window.setTimeout(() => {
-        closeTimerRef.current = null;
-        setSheetOpen(false);
-        setSheetClosing(false);
-        setDragY(0);
-      }, 260);
-      return true;
-    });
+    if (closeTimerRef.current) return;
+    setIsDraggingSheet(false);
+    setSheetEntered(false);
+    setDragY(0);
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      setSheetOpen(false);
+    }, 300);
   }, []);
 
   useEffect(() => {
@@ -171,10 +171,10 @@ export default function ArticleBrowser({
     if (!d || d.pointerId !== e.pointerId) return;
     const dy = e.clientY - d.startY;
     if (sheetDetent === "large" && dy < 0) {
-      setDragY(Math.max(-24, dy * 0.2));
+      setDragY(0);
       return;
     }
-    setDragY(dy < 0 ? Math.max(-140, dy * 0.55) : dy);
+    setDragY(dy < 0 ? Math.max(-280, dy) : dy);
   }
 
   function onGrabberEnd(e: React.PointerEvent<HTMLDivElement>) {
@@ -629,35 +629,39 @@ export default function ArticleBrowser({
           role="dialog"
           aria-modal="true"
           aria-labelledby="filter-sheet-title"
-          className="modal-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/45 transition-opacity duration-[260ms] ease-[cubic-bezier(0.32,0.72,0,1)] sm:items-center sm:p-4 lg:hidden"
-          style={
-            sheetClosing
-              ? { opacity: 0, pointerEvents: "none" }
-              : dragY > 0
-                ? { backgroundColor: `rgba(0, 0, 0, ${Math.max(0.12, 0.45 - dragY / 560)})` }
-                : undefined
-          }
+          className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4 lg:hidden"
+          style={{
+            backgroundColor: sheetEntered
+              ? `rgba(0, 0, 0, ${dragY > 0 ? Math.max(0.1, 0.45 - dragY / 560) : 0.45})`
+              : "rgba(0, 0, 0, 0)",
+            transition: isDraggingSheet ? "none" : "background-color 0.3s cubic-bezier(0.32, 0.72, 0, 1)",
+            pointerEvents: sheetEntered ? "auto" : "none",
+          }}
           onClick={(e) => {
             if (e.target === e.currentTarget) closeSheet();
           }}
         >
           <div
-            data-dragging={isDraggingSheet || dragY !== 0 || undefined}
-            data-closing={sheetClosing || undefined}
-            className={`modal-sheet flex w-full flex-col border border-line bg-surface shadow-2xl ${
+            className={`flex w-full flex-col border border-line bg-surface shadow-2xl will-change-[transform,height] ${
               sheetDetent === "large"
-                ? "h-[100dvh] max-h-[100dvh] rounded-none pt-[max(12px,env(safe-area-inset-top))] sm:h-auto sm:max-h-[90vh] sm:max-w-[440px] sm:rounded-2xl sm:pt-0"
-                : "max-h-[82dvh] max-w-[440px] rounded-t-2xl sm:rounded-2xl"
+                ? "rounded-none pt-[max(12px,env(safe-area-inset-top))] sm:h-auto sm:max-h-[90vh] sm:max-w-[440px] sm:rounded-2xl sm:pt-0"
+                : "max-w-[440px] rounded-t-2xl sm:rounded-2xl"
             }`}
             style={{
-              transform: sheetClosing
+              height:
+                sheetDetent === "large"
+                  ? "100dvh"
+                  : dragY < 0
+                    ? `min(100dvh, calc(min(500px, 64dvh) + ${-dragY}px))`
+                    : "min(500px, 64dvh)",
+              transform: !sheetEntered
                 ? "translateY(100%)"
-                : dragY !== 0
+                : dragY > 0
                   ? `translateY(${dragY}px)`
-                  : undefined,
+                  : "translateY(0)",
               transition: isDraggingSheet
                 ? "none"
-                : "transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), height 0.28s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.28s ease",
+                : "transform 0.32s cubic-bezier(0.32, 0.72, 0, 1), height 0.32s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.32s cubic-bezier(0.32, 0.72, 0, 1)",
             }}
           >
             <div
