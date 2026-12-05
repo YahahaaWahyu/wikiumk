@@ -30,12 +30,12 @@ export default function SaveDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="save-dialog-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-4 backdrop-blur-xs"
+      className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-4"
       onClick={(e) => {
         if (e.target === e.currentTarget && !busy) onCancel();
       }}
     >
-      <div className="surface-card w-full max-w-[420px] rounded-[24px] p-6 shadow-2xl">
+      <div className="modal-sheet surface-card w-full max-w-[420px] rounded-[24px] p-6 shadow-2xl">
         <h2 id="save-dialog-title" className="text-[18px] font-semibold text-ink">
           {isEdit ? "Simpan perubahan artikel?" : "Terbitkan artikel baru?"}
         </h2>

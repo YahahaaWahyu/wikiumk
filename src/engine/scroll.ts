@@ -28,7 +28,7 @@ export function initScroll() {
     lerp: 0.12,
     wheelMultiplier: 1,
     touchMultiplier: 1.1,
-    anchors: true,
+    anchors: false,
   });
   lenis.on("scroll", (l: Lenis) => {
     state.y = l.scroll;
@@ -61,7 +61,27 @@ export function resetScroll() {
 }
 
 export function scrollToTarget(target: string | HTMLElement | number) {
-  if (lenis) lenis.scrollTo(target, { duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 4) });
-  else if (typeof target === "number") scrollTo({ top: target });
-  else (typeof target === "string" ? document.querySelector(target) : target)?.scrollIntoView();
+  const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
+  if (typeof target === "number") {
+    if (lenis) lenis.scrollTo(target, { duration: 0.9, easing: easeOutQuart });
+    else scrollTo({ top: target });
+    return;
+  }
+  const el =
+    typeof target === "string"
+      ? target.startsWith("#")
+        ? document.getElementById(target.slice(1))
+        : document.querySelector<HTMLElement>(target)
+      : target;
+  if (!el) return;
+  const marginTop = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  if (lenis) {
+    lenis.scrollTo(el, {
+      offset: marginTop > 0 ? 0 : -92,
+      duration: 0.9,
+      easing: easeOutQuart,
+    });
+  } else {
+    el.scrollIntoView();
+  }
 }

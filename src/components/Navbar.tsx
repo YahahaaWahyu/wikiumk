@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 import ThemeToggle from "@/components/ThemeToggle";
+import { ease, prefersReducedMotion, scrollToTarget } from "@/engine";
 import { authClient } from "@/lib/auth-client";
 
 const GUEST_LINKS = [
@@ -33,6 +35,7 @@ export default function Navbar({
   const busyRef = useRef(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
+  const prevOpenRef = useRef(open);
   const router = useRouter();
   const pathname = usePathname();
   const { data: session, isPending } = authClient.useSession();
@@ -49,9 +52,9 @@ export default function Navbar({
     if (path !== pathname) return;
     e.preventDefault();
     if (hash) {
-      document.getElementById(hash)?.scrollIntoView();
+      scrollToTarget(`#${hash}`);
     } else {
-      window.scrollTo({ top: 0 });
+      scrollToTarget(0);
     }
     history.replaceState(
       null,
@@ -80,6 +83,76 @@ export default function Navbar({
   }
 
   useEffect(() => {
+    const sheet = drawerRef.current;
+    if (!sheet) return;
+    const rows = sheet.querySelectorAll<HTMLElement>("[data-nav-item]");
+    const reduced = prefersReducedMotion();
+
+    if (prevOpenRef.current === open) {
+      gsap.set(sheet, {
+        autoAlpha: 0,
+        y: -8,
+        clipPath: "inset(0% 0% 100% 0% round 16px)",
+        pointerEvents: "none",
+      });
+      return;
+    }
+    prevOpenRef.current = open;
+
+    if (reduced) {
+      gsap.set(sheet, {
+        autoAlpha: open ? 1 : 0,
+        y: 0,
+        clipPath: "inset(0% 0% 0% 0% round 16px)",
+        pointerEvents: open ? "auto" : "none",
+      });
+      gsap.set(rows, { autoAlpha: open ? 1 : 0, y: 0 });
+      return;
+    }
+
+    if (open) {
+      const tl = gsap.timeline();
+      tl.to(sheet, {
+        autoAlpha: 1,
+        y: 0,
+        clipPath: "inset(0% 0% 0% 0% round 16px)",
+        pointerEvents: "auto",
+        duration: 0.38,
+        ease: ease.out,
+        overwrite: true,
+      }).fromTo(
+        rows,
+        { autoAlpha: 0, y: -6 },
+        {
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.3,
+          stagger: 0.035,
+          ease: ease.out,
+          overwrite: true,
+        },
+        0.06,
+      );
+      return () => {
+        tl.kill();
+      };
+    }
+
+    const closeTween = gsap.to(sheet, {
+      autoAlpha: 0,
+      y: -8,
+      clipPath: "inset(0% 0% 100% 0% round 16px)",
+      pointerEvents: "none",
+      duration: 0.26,
+      ease: ease.soft,
+      overwrite: true,
+    });
+    return () => {
+      closeTween.kill();
+    };
+  }, [open]);
+
+  useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       const el = e.target as HTMLElement;
@@ -106,11 +179,17 @@ export default function Navbar({
         }
       }
     };
+    const mq = window.matchMedia("(min-width: 768px)");
+    const onMq = () => {
+      if (mq.matches) setOpen(false);
+    };
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
+    mq.addEventListener("change", onMq);
     return () => {
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey);
+      mq.removeEventListener("change", onMq);
     };
   }, [open]);
 
@@ -202,7 +281,7 @@ export default function Navbar({
             <Link
               href="/login"
               data-fill
-              className="btn-fill inline-flex h-9 items-center justify-center rounded-xl bg-brand px-4 text-[13px] font-medium text-white transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-brand-hover"
+              className="btn-fill inline-flex h-9 items-center justify-center rounded-xl bg-brand px-4 text-[13px] font-medium text-white"
             >
               <span className="btn-fill-bg" aria-hidden="true" />
               Masuk
@@ -223,89 +302,97 @@ export default function Navbar({
               setOpen((o) => !o);
               setError(null);
             }}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface/80 text-ink transition-colors hover:bg-fill active:scale-[0.97]"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-surface/80 text-ink transition-[background-color,border-color,transform] duration-150 hover:border-line-strong hover:bg-fill active:scale-[0.97]"
           >
-            {open ? (
-              <X size={18} strokeWidth={1.6} aria-hidden="true" />
-            ) : (
-              <Menu size={18} strokeWidth={1.6} aria-hidden="true" />
-            )}
+            <span className="relative flex h-[18px] w-[18px] items-center justify-center" aria-hidden="true">
+              <Menu
+                size={18}
+                strokeWidth={1.6}
+                className={`absolute transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  open ? "scale-75 rotate-45 opacity-0" : "scale-100 rotate-0 opacity-100"
+                }`}
+              />
+              <X
+                size={18}
+                strokeWidth={1.6}
+                className={`absolute transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  open ? "scale-100 rotate-0 opacity-100" : "scale-75 -rotate-45 opacity-0"
+                }`}
+              />
+            </span>
           </button>
         </div>
       </div>
 
-      {open && (
-        <div
-          id="mobile-nav-sheet"
-          ref={drawerRef}
-          className="pointer-events-auto mx-auto mt-2 max-w-[1380px] rounded-2xl p-3 glass-panel md:hidden"
-        >
-          <nav aria-label="Navigasi seluler" className="flex flex-col gap-1">
-            {links.map((l) => {
-              const active = isActivePath(l.href);
-              return (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex min-h-[44px] items-center justify-between rounded-xl px-3.5 text-[15px] transition-colors ${
-                    active ? "bg-fill font-medium text-ink" : "text-muted hover:bg-chrome hover:text-ink"
-                  }`}
-                  onClick={(e) => {
-                    const [path] = l.href.split("#");
-                    if (path === pathname) {
-                      e.preventDefault();
-                      setOpen(false);
-                      setTimeout(() => handleLinkClick(e, l.href), 0);
-                    } else {
-                      handleLinkClick(e, l.href);
-                      setOpen(false);
-                    }
-                  }}
-                >
-                  <span>{l.label}</span>
-                  <ArrowUpRight size={16} strokeWidth={1.5} className="text-muted" aria-hidden="true" />
-                </Link>
-              );
-            })}
-
-            {isAdmin && variant !== "admin" && (
+      <div
+        id="mobile-nav-sheet"
+        ref={drawerRef}
+        inert={!open || undefined}
+        aria-hidden={!open}
+        className="invisible pointer-events-none absolute inset-x-3 top-full mx-auto mt-2 max-w-[1380px] rounded-2xl border border-line bg-surface p-3 opacity-0 shadow-[var(--glass-shadow)] sm:inset-x-6 md:hidden"
+      >
+        <nav aria-label="Navigasi seluler" className="flex flex-col gap-1">
+          {links.map((l) => {
+            const active = isActivePath(l.href);
+            return (
               <Link
-                href="/admin"
-                onClick={() => setOpen(false)}
-                className="flex min-h-[44px] items-center justify-between rounded-xl px-3.5 text-[15px] text-ink hover:bg-chrome"
+                key={l.href}
+                href={l.href}
+                data-nav-item
+                aria-current={active ? "page" : undefined}
+                className={`flex min-h-[44px] items-center justify-between rounded-xl px-3.5 text-[15px] transition-colors ${
+                  active ? "bg-fill font-medium text-ink" : "text-muted hover:bg-chrome hover:text-ink"
+                }`}
+                onClick={(e) => {
+                  handleLinkClick(e, l.href);
+                  setOpen(false);
+                  if (e.detail === 0) menuButtonRef.current?.focus();
+                }}
               >
-                <span>Kelola Artikel</span>
+                <span>{l.label}</span>
                 <ArrowUpRight size={16} strokeWidth={1.5} className="text-muted" aria-hidden="true" />
               </Link>
-            )}
+            );
+          })}
 
-            <div className="my-1.5 border-t border-line" />
+          {isAdmin && variant !== "admin" && (
+            <Link
+              href="/admin"
+              data-nav-item
+              onClick={() => setOpen(false)}
+              className="flex min-h-[44px] items-center justify-between rounded-xl px-3.5 text-[15px] text-ink hover:bg-chrome"
+            >
+              <span>Kelola Artikel</span>
+              <ArrowUpRight size={16} strokeWidth={1.5} className="text-muted" aria-hidden="true" />
+            </Link>
+          )}
 
-            {session ? (
-              <div className="flex items-center justify-between gap-3 px-2 py-1">
-                <span className="truncate text-[13px] text-muted">{session.user.name}</span>
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  disabled={busy}
-                  className="inline-flex min-h-[40px] items-center justify-center rounded-xl border border-line bg-surface px-4 text-[13px] font-medium text-ink hover:bg-fill disabled:opacity-40"
-                >
-                  Keluar
-                </button>
-              </div>
-            ) : (
-              <Link
-                href="/login"
-                onClick={() => setOpen(false)}
-                className="flex min-h-[44px] items-center justify-center rounded-xl bg-brand px-4 text-[15px] font-medium text-white transition-colors hover:bg-brand-hover"
+          <div data-nav-item className="my-1.5 border-t border-line" />
+
+          {session ? (
+            <div data-nav-item className="flex items-center justify-between gap-3 px-2 py-1">
+              <span className="truncate text-[13px] text-muted">{session.user.name}</span>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={busy}
+                className="inline-flex min-h-[40px] items-center justify-center rounded-xl border border-line bg-surface px-4 text-[13px] font-medium text-ink hover:bg-fill disabled:opacity-40"
               >
-                Masuk
-              </Link>
-            )}
-          </nav>
-        </div>
-      )}
+                Keluar
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              data-nav-item
+              onClick={() => setOpen(false)}
+              className="flex min-h-[44px] items-center justify-center rounded-xl bg-brand px-4 text-[15px] font-medium text-white transition-colors hover:bg-brand-hover"
+            >
+              Masuk
+            </Link>
+          )}
+        </nav>
+      </div>
 
       {error && (
         <div

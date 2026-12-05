@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { flushSync, createPortal } from "react-dom";
+import { flushSync } from "react-dom";
 import { MDXRemote, type MDXRemoteSerializeResult } from "next-mdx-remote";
 import { serializePreview } from "@/lib/serialize-preview";
 import { mdxComponents } from "@/components/mdx";
@@ -178,11 +178,7 @@ export default function EditorMarkdown({
   const [preview, setPreview] = useState<PreviewState>({ status: "loading" });
   const [menuAlat, setMenuAlat] = useState(false);
   const [menuHeading, setMenuHeading] = useState(false);
-  const [posHeading, setPosHeading] = useState<{
-    left: number;
-    top: number;
-    naik: boolean;
-  }>({ left: 0, top: 0, naik: false });
+  const [headingUp, setHeadingUp] = useState(false);
   const [cari, setCari] = useState("");
   const taRef = useRef<HTMLTextAreaElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
@@ -429,8 +425,8 @@ export default function EditorMarkdown({
     warnaTampil.length === 0;
 
   return (
-    <div className="surface-card overflow-hidden rounded-2xl border border-line-strong">
-      <div className="flex items-center justify-between gap-3 border-b border-line bg-chrome/60 px-3 py-2">
+    <div className="surface-card rounded-2xl border border-line-strong">
+      <div className="flex items-center justify-between gap-3 rounded-t-2xl border-b border-line bg-chrome/60 px-3 py-2">
         <div className="inline-flex rounded-xl bg-chrome p-1">
           <button
             type="button"
@@ -461,57 +457,46 @@ export default function EditorMarkdown({
 
       <div className="border-b border-line bg-surface px-3 py-2 text-[13px]">
         <div className="flex items-center gap-1.5">
-          <div className={`min-w-0 flex-1 ${toolbarRow}`}>
-            <div data-heading ref={headingRef} className="relative">
-              <ToolButton
-                label="Tingkat judul"
-                onClick={() => {
-                  if (!menuHeading && headingRef.current) {
-                    const r = headingRef.current.getBoundingClientRect();
-                    const naik = window.innerHeight - r.bottom < 220;
-                    setPosHeading({
-                      left: r.left + window.scrollX,
-                      top: (naik ? r.top - 4 : r.bottom + 4) + window.scrollY,
-                      naik,
-                    });
-                  }
-                  setMenuHeading((v) => !v);
-                }}
+          <div data-heading ref={headingRef} className="relative shrink-0">
+            <ToolButton
+              label="Tingkat judul"
+              onClick={() => {
+                if (!menuHeading && headingRef.current) {
+                  const r = headingRef.current.getBoundingClientRect();
+                  setHeadingUp(window.innerHeight - r.bottom < 220);
+                }
+                setMenuHeading((v) => !v);
+              }}
+            >
+              <span className="flex items-center gap-1">
+                <Heading size={16} strokeWidth={1.6} aria-hidden="true" />
+                <ChevronDown size={14} strokeWidth={1.6} aria-hidden="true" />
+              </span>
+            </ToolButton>
+            {menuHeading && (
+              <div
+                className={`dropdown-pop surface-card absolute left-0 z-30 w-[160px] max-w-[calc(100vw-24px)] rounded-xl p-1.5 shadow-xl ${
+                  headingUp ? "bottom-full mb-1.5 origin-bottom-left" : "top-full mt-1.5 origin-top-left"
+                }`}
               >
-                <span className="flex items-center gap-1">
-                  <Heading size={16} strokeWidth={1.6} aria-hidden="true" />
-                  <ChevronDown size={14} strokeWidth={1.6} aria-hidden="true" />
-                </span>
-              </ToolButton>
-            </div>
-            {menuHeading &&
-              createPortal(
-                <div
-                  data-heading
-                  style={{
-                    left: posHeading.left,
-                    top: posHeading.top,
-                    transform: posHeading.naik ? "translateY(-100%)" : undefined,
-                  }}
-                  className="surface-card absolute z-50 w-[160px] max-w-[calc(100vw-24px)] rounded-xl p-1.5 shadow-xl"
-                >
-                  {[1, 2, 3, 4, 5, 6].map((n) => (
-                    <MenuRow
-                      key={n}
-                      label={`Heading ${n}`}
-                      Ikon={headingIkon[n - 1]}
-                      onClick={() => {
-                        jalankan((t, f, s) =>
-                          toggleBlockPlan(t, f, s, specHeading("#".repeat(n))),
-                        );
-                        setMenuHeading(false);
-                      }}
-                    />
-                  ))}
-                </div>,
-                document.body,
-              )}
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <MenuRow
+                    key={n}
+                    label={`Heading ${n}`}
+                    Ikon={headingIkon[n - 1]}
+                    onClick={() => {
+                      jalankan((t, f, s) =>
+                        toggleBlockPlan(t, f, s, specHeading("#".repeat(n))),
+                      );
+                      setMenuHeading(false);
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
 
+          <div className={`min-w-0 flex-1 ${toolbarRow}`}>
             <ToolButton label="Tebal" onClick={() => bungkus("**", "**", "teks")}>
               <Bold size={16} strokeWidth={1.6} aria-hidden="true" />
             </ToolButton>
@@ -531,7 +516,7 @@ export default function EditorMarkdown({
               <Ellipsis size={16} strokeWidth={1.6} aria-hidden="true" />
             </ToolButton>
             {menuAlat && (
-              <div className="surface-card absolute right-0 top-full z-20 mt-1.5 flex max-h-[260px] w-[264px] max-w-[calc(100vw-48px)] flex-col overflow-y-auto rounded-xl p-1.5 shadow-xl">
+              <div className="dropdown-pop surface-card origin-top-right absolute right-0 top-full z-20 mt-1.5 flex max-h-[260px] w-[264px] max-w-[calc(100vw-48px)] flex-col overflow-y-auto rounded-xl p-1.5 shadow-xl">
                 <div className="sticky top-0 z-10 bg-surface pb-1.5">
                   <Search
                     size={15}
@@ -624,10 +609,10 @@ export default function EditorMarkdown({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="block min-h-[320px] w-full resize-y bg-surface px-4 py-3.5 font-mono text-[14px] leading-[1.65] text-ink placeholder:text-muted focus:outline-none"
+          className="block min-h-[320px] w-full resize-y rounded-b-2xl bg-surface px-4 py-3.5 font-mono text-[14px] leading-[1.65] text-ink placeholder:text-muted focus:outline-none"
         />
       ) : (
-        <div className="min-h-[320px] max-h-[520px] overflow-y-auto bg-surface px-5 py-4">
+        <div className="min-h-[320px] max-h-[520px] overflow-y-auto rounded-b-2xl bg-surface px-5 py-4">
           {kosong ? (
             <p className="text-[14px] text-muted">
               Belum ada isi untuk dipratinjau.

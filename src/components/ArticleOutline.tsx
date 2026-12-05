@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, Check, Copy } from "lucide-react";
+import { scrollToTarget } from "@/engine";
 import { categoryDotClass } from "@/lib/data";
 
 interface HeadingItem {
@@ -89,6 +90,11 @@ export default function ArticleOutline({ meta }: { meta?: OutlineMeta }) {
                     key={item.id}
                     href={`#${item.id}`}
                     data-no-transition
+                    onClick={(e) => {
+                      e.preventDefault();
+                      scrollToTarget(`#${item.id}`);
+                      history.replaceState(null, "", `#${item.id}`);
+                    }}
                     className={`rounded-lg py-1.5 pr-2 text-[13px] leading-snug transition-[background-color,color,transform] duration-150 hover:translate-x-0.5 ${
                       item.level === 3 ? "pl-5" : "pl-2.5"
                     } ${

@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import ArticleCard from "@/components/ArticleCard";
 import Pagination from "@/components/Pagination";
+import { scrollToTarget } from "@/engine";
 import {
   categoryDotClass,
   type ArticleSummary,
@@ -126,7 +127,7 @@ export default function ArticleBrowser({
 
   function goToPage(p: number) {
     setPage(p);
-    document.getElementById("katalog-hasil")?.scrollIntoView({ behavior: "smooth" });
+    scrollToTarget("#katalog-hasil");
   }
 
   return (
@@ -483,21 +484,23 @@ export default function ArticleBrowser({
                 <button
                   type="button"
                   onClick={resetAll}
-                  className="mt-6 inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-4 text-[13px] font-medium text-white transition-colors hover:bg-brand-hover"
+                  data-fill
+                  className="btn-fill mt-6 inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-4 text-[13px] font-medium text-white"
                 >
+                  <span className="btn-fill-bg" aria-hidden="true" />
                   <RotateCcw size={14} strokeWidth={1.6} aria-hidden="true" />
                   <span>Reset saringan</span>
                 </button>
               )}
             </div>
           ) : view === "list" ? (
-            <div className="surface-card overflow-hidden rounded-[24px]">
+            <div key="list" className="panel-rise surface-card overflow-hidden rounded-[24px]">
               {visible.map((article) => (
                 <ArticleCard key={article.slug} article={article} variant="row" />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div key="grid" className="panel-rise grid grid-cols-1 gap-5 md:grid-cols-2">
               {visible.map((article, idx) => {
                 const isLead = idx === 0 && current === 1 && !term;
                 return (
@@ -532,12 +535,12 @@ export default function ArticleBrowser({
           role="dialog"
           aria-modal="true"
           aria-labelledby="filter-sheet-title"
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-xs sm:items-center sm:p-4 lg:hidden"
+          className="modal-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/45 sm:items-center sm:p-4 lg:hidden"
           onClick={(e) => {
             if (e.target === e.currentTarget) setSheetOpen(false);
           }}
         >
-          <div className="w-full max-w-[440px] rounded-t-[24px] border border-line bg-surface p-6 shadow-2xl sm:rounded-[24px]">
+          <div className="modal-sheet w-full max-w-[440px] rounded-t-[24px] border border-line bg-surface p-6 shadow-2xl sm:rounded-[24px]">
             <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line-strong sm:hidden" />
             <div className="flex items-center justify-between">
               <h2 id="filter-sheet-title" className="text-[17px] font-semibold text-ink">
@@ -639,8 +642,10 @@ export default function ArticleBrowser({
               <button
                 type="button"
                 onClick={() => setSheetOpen(false)}
-                className="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-brand text-[14px] font-medium text-white"
+                data-fill
+                className="btn-fill inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-brand text-[14px] font-medium text-white"
               >
+                <span className="btn-fill-bg" aria-hidden="true" />
                 Terapkan
               </button>
             </div>

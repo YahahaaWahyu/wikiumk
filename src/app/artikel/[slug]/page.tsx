@@ -159,8 +159,10 @@ export default async function ArticlePage({
                 <div className="flex flex-wrap gap-2.5">
                   <Link
                     href={`/beranda?category=${article.category.slug}`}
-                    className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-4 text-[13px] font-medium text-white transition-[background-color,transform] duration-150 hover:-translate-y-0.5 hover:bg-brand-hover"
+                    data-fill
+                    className="btn-fill inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-4 text-[13px] font-medium text-white"
                   >
+                    <span className="btn-fill-bg" aria-hidden="true" />
                     <span>Kategori {article.category.name}</span>
                     <ArrowRight size={15} strokeWidth={1.6} aria-hidden="true" />
                   </Link>

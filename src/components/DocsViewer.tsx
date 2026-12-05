@@ -329,8 +329,10 @@ export default function DocsViewer() {
           </a>
           <Link
             href="/"
-            className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-4 text-[13px] font-medium text-white transition-[background-color,transform] duration-150 hover:-translate-y-0.5 hover:bg-brand-hover"
+            data-fill
+            className="btn-fill inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-4 text-[13px] font-medium text-white"
           >
+            <span className="btn-fill-bg" aria-hidden="true" />
             <ArrowLeft size={15} strokeWidth={1.6} aria-hidden="true" />
             <span>Beranda Utama</span>
           </Link>
@@ -456,112 +458,124 @@ export default function DocsViewer() {
 
                   <div className="flex items-center justify-between gap-3 sm:justify-end">
                     <span className="text-[13px] text-muted">{ep.summary}</span>
-                    <ChevronDown
-                      size={16}
-                      strokeWidth={1.6}
-                      aria-hidden="true"
-                      className={`shrink-0 text-muted transition-transform duration-200 group-hover:translate-y-0.5 group-hover:text-ink ${
-                        expanded ? "rotate-180" : ""
-                      }`}
-                    />
+                    <span className="inline-flex shrink-0 transition-transform duration-200 group-hover:translate-y-0.5">
+                      <ChevronDown
+                        size={16}
+                        strokeWidth={1.6}
+                        aria-hidden="true"
+                        className={`text-muted transition-transform duration-200 group-hover:text-ink ${
+                          expanded ? "rotate-180" : ""
+                        }`}
+                      />
+                    </span>
                   </div>
                 </button>
 
-                {expanded && (
-                  <div className="border-t border-line bg-chrome/30 px-5 py-5">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                      <p className="max-w-[68ch] text-[14px] leading-relaxed text-muted">
-                        {ep.description}
-                      </p>
+                <div
+                  data-accordion-body
+                  data-open={expanded}
+                  inert={!expanded || undefined}
+                  aria-hidden={!expanded}
+                  className="accordion-panel"
+                >
+                  <div>
+                    <div className="border-t border-line bg-chrome/30 px-5 py-5">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="max-w-[68ch] text-[14px] leading-relaxed text-muted">
+                          {ep.description}
+                        </p>
 
-                      <div className="flex flex-wrap items-center gap-2">
-                        {ep.canTryGet && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          {ep.canTryGet && (
+                            <button
+                              type="button"
+                              onClick={() => tryEndpoint(ep)}
+                              data-fill
+                              className="btn-fill inline-flex h-9 items-center gap-1.5 rounded-xl bg-brand px-3.5 text-[12px] font-medium text-white"
+                            >
+                              <span className="btn-fill-bg" aria-hidden="true" />
+                              <Play size={13} strokeWidth={1.8} aria-hidden="true" />
+                              <span>Uji Langsung</span>
+                            </button>
+                          )}
                           <button
                             type="button"
-                            onClick={() => tryEndpoint(ep)}
-                            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-brand px-3.5 text-[12px] font-medium text-white transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-brand-hover"
+                            onClick={() => copyCurl(ep)}
+                            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-[12px] font-medium text-ink transition-[background-color,border-color,transform] duration-150 hover:-translate-y-px hover:border-line-strong hover:bg-fill"
                           >
-                            <Play size={13} strokeWidth={1.8} aria-hidden="true" />
-                            <span>Uji Langsung</span>
+                            {copiedId === ep.id ? (
+                              <>
+                                <Check size={13} strokeWidth={1.8} className="text-brand-ink" aria-hidden="true" />
+                                <span>cURL tersalin</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy size={13} strokeWidth={1.6} aria-hidden="true" />
+                                <span>Salin cURL</span>
+                              </>
+                            )}
                           </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => copyCurl(ep)}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3.5 text-[12px] font-medium text-ink transition-[background-color,border-color,transform] duration-150 hover:-translate-y-px hover:border-line-strong hover:bg-fill"
-                        >
-                          {copiedId === ep.id ? (
-                            <>
-                              <Check size={13} strokeWidth={1.8} className="text-brand-ink" aria-hidden="true" />
-                              <span>cURL tersalin</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy size={13} strokeWidth={1.6} aria-hidden="true" />
-                              <span>Salin cURL</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    </div>
-
-                    {ep.params && ep.params.length > 0 && (
-                      <div className="mt-4">
-                        <p className="text-[12px] font-medium text-muted">Parameter</p>
-                        <div className="mt-2 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
-                          {ep.params.map((p) => (
-                            <div
-                              key={p.name}
-                              className="flex flex-col gap-1 px-4 py-2.5 text-[13px] sm:flex-row sm:items-center sm:justify-between"
-                            >
-                              <div className="flex items-center gap-2">
-                                <span className="font-mono font-medium text-ink">{p.name}</span>
-                                <span className="rounded bg-chrome px-1.5 py-0.5 font-mono text-[11px] text-muted">
-                                  {p.location} · {p.type}
-                                </span>
-                                {p.required && (
-                                  <span className="text-[11px] font-medium text-brand-ink">Wajib</span>
-                                )}
-                              </div>
-                              <span className="text-muted">{p.note}</span>
-                            </div>
-                          ))}
                         </div>
                       </div>
-                    )}
 
-                    <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-                      {ep.requestExample && (
-                        <div>
-                          <p className="text-[12px] font-medium text-muted">Contoh Request Body</p>
-                          <pre className="mt-2 overflow-x-auto rounded-xl border border-line bg-surface p-4 font-mono text-[12px] leading-relaxed text-ink">
-                            {ep.requestExample}
-                          </pre>
+                      {ep.params && ep.params.length > 0 && (
+                        <div className="mt-4">
+                          <p className="text-[12px] font-medium text-muted">Parameter</p>
+                          <div className="mt-2 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+                            {ep.params.map((p) => (
+                              <div
+                                key={p.name}
+                                className="flex flex-col gap-1 px-4 py-2.5 text-[13px] sm:flex-row sm:items-center sm:justify-between"
+                              >
+                                <div className="flex items-center gap-2">
+                                  <span className="font-mono font-medium text-ink">{p.name}</span>
+                                  <span className="rounded bg-chrome px-1.5 py-0.5 font-mono text-[11px] text-muted">
+                                    {p.location} · {p.type}
+                                  </span>
+                                  {p.required && (
+                                    <span className="text-[11px] font-medium text-brand-ink">Wajib</span>
+                                  )}
+                                </div>
+                                <span className="text-muted">{p.note}</span>
+                              </div>
+                            ))}
+                          </div>
                         </div>
                       )}
 
-                      <div className={ep.requestExample ? "" : "lg:col-span-2"}>
-                        <p className="text-[12px] font-medium text-muted">
-                          Contoh Respons ({ep.responseStatus})
-                        </p>
-                        <pre className="mt-2 overflow-x-auto rounded-xl border border-line bg-surface p-4 font-mono text-[12px] leading-relaxed text-ink">
-                          {ep.responseExample}
-                        </pre>
-                      </div>
-                    </div>
+                      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+                        {ep.requestExample && (
+                          <div>
+                            <p className="text-[12px] font-medium text-muted">Contoh Request Body</p>
+                            <pre className="mt-2 overflow-x-auto rounded-xl border border-line bg-surface p-4 font-mono text-[12px] leading-relaxed text-ink">
+                              {ep.requestExample}
+                            </pre>
+                          </div>
+                        )}
 
-                    {live && (
-                      <div className="mt-4">
-                        <p className="text-[12px] font-medium text-brand-ink">
-                          Hasil Uji Langsung ({live.status})
-                        </p>
-                        <pre className="mt-2 max-h-64 overflow-auto rounded-xl border border-brand/25 bg-surface p-4 font-mono text-[12px] leading-relaxed text-ink">
-                          {live.loading ? "Mengambil respons dari server..." : live.body}
-                        </pre>
+                        <div className={ep.requestExample ? "" : "lg:col-span-2"}>
+                          <p className="text-[12px] font-medium text-muted">
+                            {`Respons ${ep.responseStatus}`}
+                          </p>
+                          <pre className="mt-2 overflow-x-auto rounded-xl border border-line bg-surface p-4 font-mono text-[12px] leading-relaxed text-ink">
+                            {ep.responseExample}
+                          </pre>
+                        </div>
                       </div>
-                    )}
+
+                      {live && (
+                        <div className="mt-4">
+                          <p className="text-[12px] font-medium text-brand-ink">
+                            Hasil Uji Langsung ({live.status})
+                          </p>
+                          <pre className="mt-2 max-h-64 overflow-auto rounded-xl border border-brand/25 bg-surface p-4 font-mono text-[12px] leading-relaxed text-ink">
+                            {live.loading ? "Mengambil respons dari server..." : live.body}
+                          </pre>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                )}
+                </div>
               </div>
             );
           })

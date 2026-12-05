@@ -49,59 +49,96 @@ export function setupMotion() {
     },
   });
 
-  // Gerak halus pada tombol primer dari sisi datangnya kursor.
+  // Gerak halus pada tombol primer dari sisi datangnya kursor melalui delegasi DOM.
   onPage(() => {
     if (isTouch() || prefersReducedMotion()) return;
-    const offs: (() => void)[] = [];
-    document.querySelectorAll<HTMLElement>("[data-fill]").forEach((btn) => {
+    const openBtns = new Set<HTMLElement>();
+    const hovered = new WeakSet<HTMLElement>();
+    const focused = new WeakSet<HTMLElement>();
+    const pick = (e: Event) => (e.target as Element | null)?.closest<HTMLElement>("[data-fill]") ?? null;
+    const left = (btn: HTMLElement, rel: EventTarget | null) => !(rel instanceof Node && btn.contains(rel));
+    const from = (btn: HTMLElement, e: PointerEvent) => {
+      const r = btn.getBoundingClientRect();
+      return `${e.clientX - r.left}px ${e.clientY - r.top}px`;
+    };
+    const open = (btn: HTMLElement, at: string) => {
+      if ((btn as HTMLButtonElement).disabled) return;
       const fill = btn.querySelector<HTMLElement>(".btn-fill-bg");
       if (!fill) return;
-      const from = (e: PointerEvent) => {
-        const r = btn.getBoundingClientRect();
-        return `${e.clientX - r.left}px ${e.clientY - r.top}px`;
-      };
-      let closed = true;
-      const open = (at: string) => {
-        if (closed) gsap.set(fill, { clipPath: `circle(0% at ${at})` });
-        closed = false;
-        btn.classList.add("is-filled");
-        gsap.to(fill, {
-          clipPath: `circle(155% at ${at})`,
-          duration: 0.48,
-          ease: ease.soft,
-          overwrite: true,
-        });
-      };
-      const close = (at: string) => {
-        btn.classList.remove("is-filled");
-        gsap.to(fill, {
-          clipPath: `circle(0% at ${at})`,
-          duration: 0.4,
-          ease: ease.soft,
-          overwrite: true,
-          onComplete: () => {
-            closed = true;
-          },
-        });
-      };
-      const onEnter = (e: PointerEvent) => open(from(e));
-      const onLeave = (e: PointerEvent) => close(from(e));
-      const onFocus = () => {
-        if (btn.matches(":focus-visible")) open("50% 50%");
-      };
-      const onBlur = () => close("50% 50%");
-      btn.addEventListener("pointerenter", onEnter);
-      btn.addEventListener("pointerleave", onLeave);
-      btn.addEventListener("focus", onFocus);
-      btn.addEventListener("blur", onBlur);
-      offs.push(() => {
-        btn.removeEventListener("pointerenter", onEnter);
-        btn.removeEventListener("pointerleave", onLeave);
-        btn.removeEventListener("focus", onFocus);
-        btn.removeEventListener("blur", onBlur);
+      if (!openBtns.has(btn)) gsap.set(fill, { clipPath: `circle(0% at ${at})` });
+      openBtns.add(btn);
+      btn.classList.add("is-filled");
+      gsap.to(fill, {
+        clipPath: `circle(155% at ${at})`,
+        duration: 0.48,
+        ease: ease.soft,
+        overwrite: true,
       });
-    });
-    return () => offs.forEach((fn) => fn());
+    };
+    const close = (btn: HTMLElement, at: string) => {
+      if (hovered.has(btn) || focused.has(btn)) return;
+      const fill = btn.querySelector<HTMLElement>(".btn-fill-bg");
+      if (!fill) return;
+      btn.classList.remove("is-filled");
+      gsap.to(fill, {
+        clipPath: `circle(0% at ${at})`,
+        duration: 0.4,
+        ease: ease.soft,
+        overwrite: true,
+        onComplete: () => {
+          if (!hovered.has(btn) && !focused.has(btn)) openBtns.delete(btn);
+        },
+      });
+    };
+    const sweepStale = () => {
+      for (const btn of openBtns) {
+        if ((btn as HTMLButtonElement).disabled || (!btn.matches(":hover") && !btn.matches(":focus-visible"))) {
+          hovered.delete(btn);
+          focused.delete(btn);
+          close(btn, "50% 50%");
+        }
+      }
+    };
+    const onOver = (e: PointerEvent) => {
+      sweepStale();
+      const btn = pick(e);
+      if (btn && left(btn, e.relatedTarget)) {
+        hovered.add(btn);
+        open(btn, from(btn, e));
+      }
+    };
+    const onOut = (e: PointerEvent) => {
+      const btn = pick(e);
+      if (btn && left(btn, e.relatedTarget)) {
+        hovered.delete(btn);
+        close(btn, from(btn, e));
+      }
+    };
+    const onFocusIn = (e: FocusEvent) => {
+      sweepStale();
+      const btn = pick(e);
+      if (btn && btn.matches(":focus-visible") && left(btn, e.relatedTarget)) {
+        focused.add(btn);
+        open(btn, "50% 50%");
+      }
+    };
+    const onFocusOut = (e: FocusEvent) => {
+      const btn = pick(e);
+      if (btn && left(btn, e.relatedTarget)) {
+        focused.delete(btn);
+        close(btn, "50% 50%");
+      }
+    };
+    document.addEventListener("pointerover", onOver);
+    document.addEventListener("pointerout", onOut);
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("focusout", onFocusOut);
+    return () => {
+      document.removeEventListener("pointerover", onOver);
+      document.removeEventListener("pointerout", onOut);
+      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("focusout", onFocusOut);
+    };
   });
 
   // Kanvas ilustrasi utama bernapas sangat pelan saat diam dan berhenti ketika di luar layar.
@@ -113,16 +150,21 @@ export function setupMotion() {
     const aim = { x: 0, y: 0 };
     const cur = { x: 0, y: 0 };
     const touch = isTouch();
+    const setX = gsap.quickSetter(stage, "x", "px");
+    const setY = gsap.quickSetter(stage, "y", "px");
+    const setScale = gsap.quickSetter(stage, "scale");
+    let running = false;
 
     let offScroll: (() => void) | undefined;
     const onMove = (e: PointerEvent) => {
+      if (!running) return;
       aim.x = (e.clientX / innerWidth - 0.5) * 14;
       aim.y = (e.clientY / innerHeight - 0.5) * 10;
     };
 
     if (touch) {
       offScroll = onScroll(({ velocity }) => {
-        aim.y = gsap.utils.clamp(-8, 8, velocity * 0.15);
+        if (running) aim.y = gsap.utils.clamp(-8, 8, velocity * 0.15);
       });
     } else {
       addEventListener("pointermove", onMove, { passive: true });
@@ -136,20 +178,33 @@ export function setupMotion() {
       cur.y += (aim.y - cur.y) * k;
       const breath = Math.sin(t * 0.45) * 3;
       const scale = 1.025 + Math.cos(t * 0.32) * 0.004;
-      stage.style.transform = `translate3d(${(cur.x + breath).toFixed(2)}px, ${cur.y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+      setX(Math.round((cur.x + breath) * 100) / 100);
+      setY(Math.round(cur.y * 100) / 100);
+      setScale(Math.round(scale * 10000) / 10000);
+    };
+
+    const start = () => {
+      if (running) return;
+      running = true;
+      gsap.ticker.add(tick);
+    };
+    const stop = () => {
+      if (!running) return;
+      running = false;
+      gsap.ticker.remove(tick);
     };
 
     const st = ScrollTrigger.create({
       trigger: stage,
       onToggle: (self) => {
-        if (self.isActive) gsap.ticker.add(tick);
-        else gsap.ticker.remove(tick);
+        if (self.isActive) start();
+        else stop();
       },
     });
-    gsap.ticker.add(tick);
+    if (st.isActive) start();
 
     return () => {
-      gsap.ticker.remove(tick);
+      stop();
       st.kill();
       if (!touch) removeEventListener("pointermove", onMove);
       offScroll?.();

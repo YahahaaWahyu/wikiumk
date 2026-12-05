@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore, type MouseEvent } from "react";
+import { useRef, useSyncExternalStore, type MouseEvent } from "react";
 import { Moon, Sun } from "lucide-react";
 
 function subscribeTheme(callback: () => void) {
@@ -21,6 +21,7 @@ function getServerThemeSnapshot(): null {
 }
 
 export default function ThemeToggle() {
+  const activeTransitionRef = useRef<ViewTransition | null>(null);
   const dark = useSyncExternalStore(
     subscribeTheme,
     getThemeSnapshot,
@@ -53,11 +54,27 @@ export default function ThemeToggle() {
       Math.max(y, window.innerHeight - y),
     );
 
+    try {
+      activeTransitionRef.current?.skipTransition();
+    } catch {
+      // Abaikan transisi sebelumnya bila sudah selesai
+    }
+
     const transition = document.startViewTransition(() => {
       applyTheme(next);
     });
+    activeTransitionRef.current = transition;
+    transition.finished.catch(() => {}).finally(() => {
+      if (activeTransitionRef.current === transition) {
+        activeTransitionRef.current = null;
+      }
+    });
 
-    await transition.ready;
+    try {
+      await transition.ready;
+    } catch {
+      return;
+    }
 
     document.documentElement.animate(
       {

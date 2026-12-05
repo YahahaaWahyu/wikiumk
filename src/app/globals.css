@@ -266,8 +266,85 @@ html.lenis body {
   clip-path: circle(0% at 50% 50%);
 }
 
-.btn-fill:active .btn-fill-bg {
-  clip-path: circle(155% at 50% 50%);
+@media (hover: none) {
+  .btn-fill:active .btn-fill-bg {
+    clip-path: circle(155% at 50% 50%);
+  }
+}
+
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+}
+
+.accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.accordion-panel > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@keyframes modal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes panel-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes dropdown-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.modal-backdrop {
+  animation: modal-fade 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal-sheet {
+  animation: sheet-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.panel-rise {
+  animation: panel-rise 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dropdown-pop {
+  animation: dropdown-pop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Penyesuaian tema kode Shiki antara mode terang dan gelap */
@@ -305,6 +382,10 @@ html.lenis body {
 
   .btn-fill:focus-visible .btn-fill-bg {
     clip-path: none;
+  }
+
+  .accordion-panel {
+    transition: none;
   }
 }
 

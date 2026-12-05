@@ -108,38 +108,34 @@ export default function HomeCanvas({
           className="pointer-events-none absolute inset-0 overflow-hidden"
         >
           <div data-idle-canvas className="relative h-full w-full will-change-transform">
-            {canvasOverride === "auto" ? (
-              <>
-                <Image
-                  src={morning.src}
-                  alt={morning.alt}
-                  fill
-                  loading="eager"
-                  fetchPriority="high"
-                  sizes="100vw"
-                  className="object-cover object-[72%_center] lg:object-right dark:hidden"
-                />
-                <Image
-                  src={twilight.src}
-                  alt={twilight.alt}
-                  fill
-                  loading="eager"
-                  fetchPriority="high"
-                  sizes="100vw"
-                  className="hidden object-cover object-[72%_center] lg:object-right dark:block"
-                />
-              </>
-            ) : (
-              <Image
-                src={site.canvases[canvasOverride].src}
-                alt={site.canvases[canvasOverride].alt}
-                fill
-                loading="eager"
-                fetchPriority="high"
-                sizes="100vw"
-                className="object-cover object-[72%_center] lg:object-right"
-              />
-            )}
+            <Image
+              src={morning.src}
+              alt={morning.alt}
+              fill
+              loading="eager"
+              fetchPriority="high"
+              sizes="100vw"
+              className={`object-cover object-[72%_center] transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:object-right ${
+                canvasOverride === "auto"
+                  ? "opacity-100 dark:opacity-0"
+                  : canvasOverride === 0
+                    ? "opacity-100"
+                    : "opacity-0"
+              }`}
+            />
+            <Image
+              src={twilight.src}
+              alt={twilight.alt}
+              fill
+              sizes="100vw"
+              className={`object-cover object-[72%_center] transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:object-right ${
+                canvasOverride === "auto"
+                  ? "opacity-0 dark:opacity-100"
+                  : canvasOverride === 1
+                    ? "opacity-100"
+                    : "opacity-0"
+              }`}
+            />
           </div>
 
           {/* Lapisan peredam kontras di sisi kiri dan atas agar kartu serta teks selalu jelas */}
@@ -211,7 +207,7 @@ export default function HomeCanvas({
                 </div>
 
                 {tab === "cari" ? (
-                  <div className="mt-4">
+                  <div key="cari" className="panel-rise mt-4">
                     <form onSubmit={handleSearchSubmit} className="relative">
                       <Search
                         size={17}
@@ -312,7 +308,7 @@ export default function HomeCanvas({
                     </div>
                   </div>
                 ) : (
-                  <div className="mt-4">
+                  <div key="sorotan" className="panel-rise mt-4">
                     <div className="divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-surface/85">
                       {popularArticles.map((article, i) => (
                         <Link
@@ -622,31 +618,35 @@ export default function HomeCanvas({
             {previewArticle && (
               <aside className="hidden lg:col-span-4 lg:block">
                 <div className="surface-card sticky top-24 rounded-[24px] p-6">
-                  <div className="flex items-center justify-between text-[12px] text-muted">
-                    <span className="inline-flex items-center gap-2 font-medium text-ink">
-                      <BookOpen size={15} strokeWidth={1.6} className="text-brand-ink" aria-hidden="true" />
-                      Pratinjau ringkas
-                    </span>
-                    <span className="font-mono tabular-nums">
-                      {previewArticle.readCount.toLocaleString("id-ID")} dibaca
-                    </span>
-                  </div>
-                  <h3 className="mt-4 font-serif text-[24px] leading-[1.18] tracking-[-0.015em] text-ink">
-                    {previewArticle.title}
-                  </h3>
-                  <p className="mt-3 text-[14px] leading-[1.6] text-muted">
-                    {previewArticle.summary}
-                  </p>
-                  <div className="mt-5 flex items-center justify-between border-t border-line pt-4 text-[12px] text-muted">
-                    <span>{previewArticle.author.name}</span>
-                    <span className="font-mono tabular-nums">
-                      {formatDate(previewArticle.createdAt)}
-                    </span>
+                  <div key={previewArticle.slug} className="panel-rise">
+                    <div className="flex items-center justify-between text-[12px] text-muted">
+                      <span className="inline-flex items-center gap-2 font-medium text-ink">
+                        <BookOpen size={15} strokeWidth={1.6} className="text-brand-ink" aria-hidden="true" />
+                        Pratinjau ringkas
+                      </span>
+                      <span className="font-mono tabular-nums">
+                        {previewArticle.readCount.toLocaleString("id-ID")} dibaca
+                      </span>
+                    </div>
+                    <h3 className="mt-4 font-serif text-[24px] leading-[1.18] tracking-[-0.015em] text-ink">
+                      {previewArticle.title}
+                    </h3>
+                    <p className="mt-3 text-[14px] leading-[1.6] text-muted">
+                      {previewArticle.summary}
+                    </p>
+                    <div className="mt-5 flex items-center justify-between border-t border-line pt-4 text-[12px] text-muted">
+                      <span>{previewArticle.author.name}</span>
+                      <span className="font-mono tabular-nums">
+                        {formatDate(previewArticle.createdAt)}
+                      </span>
+                    </div>
                   </div>
                   <Link
                     href={`/artikel/${previewArticle.slug}`}
-                    className="mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 text-[13px] font-medium text-white transition-colors hover:bg-brand-hover"
+                    data-fill
+                    className="btn-fill mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 text-[13px] font-medium text-white"
                   >
+                    <span className="btn-fill-bg" aria-hidden="true" />
                     <span>Baca selengkapnya</span>
                     <ArrowRight size={15} strokeWidth={1.6} aria-hidden="true" />
                   </Link>
