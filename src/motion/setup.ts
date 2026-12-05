@@ -349,19 +349,45 @@ export function setupMotion(): Promise<void> | void {
     };
   });
 
-  // Umpan balik tekan-tahan-geser pada kartu dan baris daftar di layar sentuh tanpa mengganggu scroll vertikal.
+  // Umpan balik tekan-tahan-geser pada kartu dan baris daftar dengan pegas GSAP tanpa mengganggu scroll vertikal.
   onPage(() => {
+    if (prefersReducedMotion()) return;
     let activeItem: HTMLElement | null = null;
     let pointerId: number | null = null;
     let startX = 0;
     let startY = 0;
     let scrolling = false;
 
+    const releaseItem = (el: HTMLElement | null) => {
+      if (!el) return;
+      delete el.dataset.pressed;
+      gsap.to(el, {
+        x: 0,
+        y: 0,
+        scale: 1,
+        duration: 0.36,
+        ease: "back.out(1.7)",
+        overwrite: "auto",
+        clearProps: "transform",
+      });
+    };
+
+    const pressItem = (el: HTMLElement) => {
+      el.dataset.pressed = "true";
+      const isRow = el.dataset.touchItem === "row";
+      gsap.to(el, {
+        scale: isRow ? 0.99 : 0.972,
+        duration: 0.16,
+        ease: "power2.out",
+        overwrite: "auto",
+      });
+    };
+
     const setPressed = (next: HTMLElement | null) => {
       if (activeItem === next) return;
-      if (activeItem) delete activeItem.dataset.pressed;
+      releaseItem(activeItem);
       activeItem = next;
-      if (activeItem) activeItem.dataset.pressed = "true";
+      if (activeItem) pressItem(activeItem);
     };
 
     const clear = () => {
@@ -385,14 +411,32 @@ export function setupMotion(): Promise<void> | void {
       if (pointerId === null || e.pointerId !== pointerId || scrolling) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
-      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
         scrolling = true;
         setPressed(null);
         return;
       }
-      if (Math.hypot(dx, dy) > 8) {
+      if (activeItem) {
+        const isRow = activeItem.dataset.touchItem === "row";
+        const mx = Math.max(-10, Math.min(10, dx * 0.14));
+        const my = isRow ? 0 : Math.max(-7, Math.min(7, dy * 0.12));
+        gsap.to(activeItem, {
+          x: mx,
+          y: my,
+          duration: 0.12,
+          ease: "power2.out",
+          overwrite: "auto",
+        });
+      }
+      if (Math.hypot(dx, dy) > 12) {
         const under = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-touch-item]") ?? null;
-        setPressed(under);
+        if (under && under !== activeItem) {
+          startX = e.clientX;
+          startY = e.clientY;
+          setPressed(under);
+        } else if (!under) {
+          setPressed(null);
+        }
       }
     };
 

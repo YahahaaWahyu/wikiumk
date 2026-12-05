@@ -519,6 +519,11 @@ button,
   animation: sheet-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.modal-sheet[data-dragging="true"],
+.modal-sheet[data-closing="true"] {
+  animation: none;
+}
+
 .panel-rise {
   animation: panel-rise 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

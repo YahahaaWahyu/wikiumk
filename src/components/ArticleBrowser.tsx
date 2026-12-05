@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowDownAZ,
   ArrowDownWideNarrow,
@@ -56,11 +56,13 @@ export default function ArticleBrowser({
   const [view, setView] = useState<ViewMode>("grid");
   const [page, setPage] = useState(1);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetClosing, setSheetClosing] = useState(false);
   const [sheetDetent, setSheetDetent] = useState<"medium" | "large">("medium");
   const [dragY, setDragY] = useState(0);
   const [isDraggingSheet, setIsDraggingSheet] = useState(false);
 
   const filterButtonRef = useRef<HTMLButtonElement>(null);
+  const closeTimerRef = useRef<number | null>(null);
   const dragRef = useRef<{ startY: number; startTime: number; pointerId: number } | null>(null);
   const term = query.trim().toLowerCase();
 
@@ -110,17 +112,36 @@ export default function ArticleBrowser({
   const activeFilterCount = (waktu ? 1 : 0) + (sort !== "terbaru" ? 1 : 0);
 
   function openSheet() {
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setSheetClosing(false);
     setSheetDetent("medium");
     setDragY(0);
     setIsDraggingSheet(false);
     setSheetOpen(true);
   }
 
-  function closeSheet() {
-    setDragY(0);
-    setIsDraggingSheet(false);
-    setSheetOpen(false);
-  }
+  const closeSheet = useCallback(() => {
+    setSheetClosing((closing) => {
+      if (closing) return true;
+      setIsDraggingSheet(false);
+      closeTimerRef.current = window.setTimeout(() => {
+        closeTimerRef.current = null;
+        setSheetOpen(false);
+        setSheetClosing(false);
+        setDragY(0);
+      }, 260);
+      return true;
+    });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!sheetOpen) return;
@@ -137,7 +158,7 @@ export default function ArticleBrowser({
       document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", onKey);
     };
-  }, [sheetOpen]);
+  }, [sheetOpen, closeSheet]);
 
   function onGrabberDown(e: React.PointerEvent<HTMLDivElement>) {
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -169,14 +190,22 @@ export default function ArticleBrowser({
     if (sheetDetent === "medium") {
       if (dy < -56 || vy < -0.4) {
         setSheetDetent("large");
-      } else if (dy > 80 || vy > 0.45) {
+        setDragY(0);
+        return;
+      }
+      if (dy > 80 || vy > 0.45) {
         closeSheet();
+        return;
       }
     } else {
       if (dy > 200 || (dy > 120 && vy > 1.2)) {
         closeSheet();
-      } else if (dy > 56 || vy > 0.35) {
+        return;
+      }
+      if (dy > 56 || vy > 0.35) {
         setSheetDetent("medium");
+        setDragY(0);
+        return;
       }
     }
     setDragY(0);
@@ -600,27 +629,35 @@ export default function ArticleBrowser({
           role="dialog"
           aria-modal="true"
           aria-labelledby="filter-sheet-title"
-          className="modal-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/45 sm:items-center sm:p-4 lg:hidden"
+          className="modal-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/45 transition-opacity duration-[260ms] ease-[cubic-bezier(0.32,0.72,0,1)] sm:items-center sm:p-4 lg:hidden"
           style={
-            dragY > 0
-              ? { backgroundColor: `rgba(0, 0, 0, ${Math.max(0.12, 0.45 - dragY / 560)})` }
-              : undefined
+            sheetClosing
+              ? { opacity: 0, pointerEvents: "none" }
+              : dragY > 0
+                ? { backgroundColor: `rgba(0, 0, 0, ${Math.max(0.12, 0.45 - dragY / 560)})` }
+                : undefined
           }
           onClick={(e) => {
             if (e.target === e.currentTarget) closeSheet();
           }}
         >
           <div
+            data-dragging={isDraggingSheet || dragY !== 0 || undefined}
+            data-closing={sheetClosing || undefined}
             className={`modal-sheet flex w-full flex-col border border-line bg-surface shadow-2xl ${
               sheetDetent === "large"
                 ? "h-[100dvh] max-h-[100dvh] rounded-none pt-[max(12px,env(safe-area-inset-top))] sm:h-auto sm:max-h-[90vh] sm:max-w-[440px] sm:rounded-2xl sm:pt-0"
                 : "max-h-[82dvh] max-w-[440px] rounded-t-2xl sm:rounded-2xl"
             }`}
             style={{
-              transform: dragY !== 0 ? `translateY(${dragY}px)` : undefined,
+              transform: sheetClosing
+                ? "translateY(100%)"
+                : dragY !== 0
+                  ? `translateY(${dragY}px)`
+                  : undefined,
               transition: isDraggingSheet
                 ? "none"
-                : "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), height 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.28s ease",
+                : "transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), height 0.28s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.28s ease",
             }}
           >
             <div
@@ -640,7 +677,11 @@ export default function ArticleBrowser({
                 }
                 className="mx-auto mb-3 flex h-6 w-20 items-center justify-center sm:hidden"
               >
-                <span className="h-1 w-10 rounded-full bg-line-strong" />
+                <span
+                  className={`h-1 rounded-full transition-[width,background-color] duration-200 ${
+                    isDraggingSheet ? "w-12 bg-ink/45" : "w-10 bg-line-strong"
+                  }`}
+                />
               </button>
 
               <div className="flex items-center justify-between">

@@ -328,6 +328,30 @@ export default function Navbar({
         ref={drawerRef}
         inert={!open || undefined}
         aria-hidden={!open}
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          if (t) e.currentTarget.dataset.swipeY = String(t.clientY);
+        }}
+        onTouchMove={(e) => {
+          const start = Number(e.currentTarget.dataset.swipeY);
+          const t = e.touches[0];
+          if (!Number.isFinite(start) || !t) return;
+          const dy = Math.min(0, t.clientY - start);
+          if (dy < -4) {
+            e.currentTarget.style.transform = `translateY(${dy}px)`;
+          }
+        }}
+        onTouchEnd={(e) => {
+          const start = Number(e.currentTarget.dataset.swipeY);
+          delete e.currentTarget.dataset.swipeY;
+          const t = e.changedTouches[0];
+          const dy = t && Number.isFinite(start) ? t.clientY - start : 0;
+          if (dy < -44) {
+            setOpen(false);
+          } else {
+            gsap.to(e.currentTarget, { y: 0, duration: 0.24, ease: "power2.out", clearProps: "transform" });
+          }
+        }}
         className="invisible pointer-events-none absolute inset-x-4 top-full mx-auto mt-2 max-w-[1380px] rounded-2xl border border-line bg-surface p-2 opacity-0 shadow-[var(--glass-shadow)] sm:inset-x-6 md:hidden"
       >
         <nav aria-label="Navigasi seluler" className="flex flex-col gap-1">
