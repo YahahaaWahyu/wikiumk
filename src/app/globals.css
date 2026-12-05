@@ -363,7 +363,7 @@ html.lenis body {
   padding-block: 4px;
 }
 
-/* Matikan View Transition bawaan dan transisi CSS anak saat ThemeToggle menyapu kanvas */
+/* Matikan View Transition bawaan dan transisi CSS anak saat ThemeToggle melintas antar-tema */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -371,12 +371,12 @@ html.lenis body {
 }
 
 ::view-transition-new(root) {
-  will-change: clip-path;
+  will-change: opacity;
 }
 
-:root.theme-switching *,
-:root.theme-switching *::before,
-:root.theme-switching *::after {
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
   transition: none !important;
 }
 

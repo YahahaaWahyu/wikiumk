@@ -1,15 +1,22 @@
 "use client";
 
-import { useRef, useSyncExternalStore, type MouseEvent } from "react";
+import { useRef, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import { Moon, Sun } from "lucide-react";
 
+const themeListeners = new Set<() => void>();
+
 function subscribeTheme(callback: () => void) {
+  themeListeners.add(callback);
   const observer = new MutationObserver(callback);
   observer.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["class"],
   });
-  return () => observer.disconnect();
+  return () => {
+    themeListeners.delete(callback);
+    observer.disconnect();
+  };
 }
 
 function getThemeSnapshot(): boolean {
@@ -30,6 +37,7 @@ export default function ThemeToggle() {
 
   function applyTheme(next: boolean) {
     document.documentElement.classList.toggle("dark", next);
+    for (const listener of themeListeners) listener();
     try {
       localStorage.setItem("theme", next ? "dark" : "light");
     } catch {
@@ -37,7 +45,7 @@ export default function ThemeToggle() {
     }
   }
 
-  async function toggle(e: MouseEvent<HTMLButtonElement>) {
+  async function toggle() {
     const next = !dark;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -46,15 +54,7 @@ export default function ThemeToggle() {
       return;
     }
 
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
-    const endRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y),
-    );
-
-    document.documentElement.classList.add("theme-switching");
+    document.documentElement.dataset.themeSwitching = "1";
 
     try {
       activeTransitionRef.current?.skipTransition();
@@ -63,13 +63,15 @@ export default function ThemeToggle() {
     }
 
     const transition = document.startViewTransition(() => {
-      applyTheme(next);
+      flushSync(() => {
+        applyTheme(next);
+      });
     });
     activeTransitionRef.current = transition;
     transition.finished.catch(() => {}).finally(() => {
       if (activeTransitionRef.current === transition) {
         activeTransitionRef.current = null;
-        document.documentElement.classList.remove("theme-switching");
+        delete document.documentElement.dataset.themeSwitching;
       }
     });
 
@@ -78,21 +80,18 @@ export default function ThemeToggle() {
     } catch {
       if (activeTransitionRef.current === transition) {
         activeTransitionRef.current = null;
-        document.documentElement.classList.remove("theme-switching");
+        delete document.documentElement.dataset.themeSwitching;
       }
       return;
     }
 
     document.documentElement.animate(
       {
-        clipPath: [
-          `circle(0px at ${x}px ${y}px)`,
-          `circle(${endRadius}px at ${x}px ${y}px)`,
-        ],
+        opacity: [0, 1],
       },
       {
-        duration: 460,
-        easing: "cubic-bezier(0.22, 0.61, 0.36, 1)",
+        duration: 240,
+        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
         pseudoElement: "::view-transition-new(root)",
       },
     );
@@ -108,7 +107,7 @@ export default function ThemeToggle() {
       onClick={toggle}
       aria-label={dark ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
       title={dark ? "Mode terang" : "Mode gelap"}
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface/75 text-ink transition-[background-color,border-color,transform] duration-150 hover:scale-[1.04] hover:border-line-strong hover:bg-fill active:scale-[0.97]"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-surface/75 text-ink transition-[background-color,border-color,transform] duration-150 hover:border-line-strong hover:bg-fill active:scale-[0.97]"
     >
       {dark ? (
         <Sun size={17} strokeWidth={1.6} aria-hidden="true" />
