@@ -642,7 +642,7 @@ export default function ArticleBrowser({
           }}
         >
           <div
-            className={`flex w-full flex-col border border-line bg-surface shadow-2xl will-change-[transform,height] ${
+            className={`flex w-full flex-col border border-line bg-surface shadow-2xl ${
               sheetDetent === "large"
                 ? "rounded-none pt-[max(12px,env(safe-area-inset-top))] sm:h-auto sm:max-h-[90vh] sm:max-w-[440px] sm:rounded-2xl sm:pt-0"
                 : "max-w-[440px] rounded-t-2xl sm:rounded-2xl"
@@ -661,7 +661,7 @@ export default function ArticleBrowser({
                   : "translateY(0)",
               transition: isDraggingSheet
                 ? "none"
-                : "transform 0.32s cubic-bezier(0.32, 0.72, 0, 1), height 0.32s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.32s cubic-bezier(0.32, 0.72, 0, 1)",
+                : "transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), height 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.24s ease",
             }}
           >
             <div

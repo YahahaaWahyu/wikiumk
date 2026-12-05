@@ -185,7 +185,6 @@ html.lenis body {
   height: 100%;
   background: var(--curtain);
   opacity: 0;
-  will-change: opacity;
 }
 
 .curtain__progress {
@@ -241,7 +240,6 @@ html.is-preloading #preloader {
   height: 100%;
   background: var(--curtain);
   opacity: 1;
-  will-change: opacity;
 }
 
 .preloader__inner {
@@ -318,8 +316,8 @@ html.is-preloading #preloader {
 /* Lapisan Liquid Glass Apple HIG untuk kontrol mengambang di atas kanvas */
 .glass-chrome {
   background: var(--glass-chrome);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
   border: 1px solid var(--glass-border);
   box-shadow: 0 8px 28px -8px rgba(17, 19, 24, 0.10);
 }
@@ -330,8 +328,8 @@ html.is-preloading #preloader {
 
 .glass-panel {
   background: var(--glass-bg);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
 }

@@ -1,10 +1,7 @@
 "use client";
 
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ease, isTouch, onPage, onScroll, prefersReducedMotion, setTransition } from "@/engine";
-
-gsap.registerPlugin(ScrollTrigger);
+import { ease, isTouch, onPage, prefersReducedMotion, setTransition } from "@/engine";
 
 function shuffleIndices(count: number) {
   const arr = Array.from({ length: count }, (_, i) => i);
@@ -15,13 +12,21 @@ function shuffleIndices(count: number) {
   return arr;
 }
 
-function computeTransitionGrid(width: number, height: number, targetSize = 80) {
+function computeTransitionGrid(width: number, height: number, targetSize = 128) {
   const safeW = Math.max(1, width);
   const safeH = Math.max(1, height);
   const cols = Math.max(1, Math.round(safeW / targetSize));
   const cell = safeW / cols;
   const rows = Math.max(1, Math.ceil(safeH / cell));
   return { cols, rows, cell };
+}
+
+function batchTiles(tiles: HTMLElement[], order: number[], batchCount = 10) {
+  const batches: HTMLElement[][] = Array.from({ length: Math.min(batchCount, order.length) }, () => []);
+  order.forEach((tileIdx, pos) => {
+    batches[pos % batches.length].push(tiles[tileIdx]);
+  });
+  return batches;
 }
 
 export function setupMotion(): Promise<void> | void {
@@ -108,18 +113,19 @@ export function setupMotion(): Promise<void> | void {
               resolve();
 
               const order = shuffleIndices(total);
-              const step = total > 1 ? 0.22 / (total - 1) : 0;
+              const batches = batchTiles(tiles, order);
+              const step = batches.length > 1 ? 0.16 / (batches.length - 1) : 0;
               const exitTl = gsap.timeline({
                 onComplete: () => {
                   root.classList.remove("is-preloading");
                 },
               });
-              exitTl.to(inner, { y: -16, opacity: 0, duration: 0.24, ease: "power2.in" }, 0);
-              order.forEach((idx, pos) => {
+              exitTl.to(inner, { y: -16, opacity: 0, duration: 0.2, ease: "power2.in" }, 0);
+              batches.forEach((group, pos) => {
                 exitTl.to(
-                  tiles[idx],
+                  group,
                   { opacity: 0, duration: 0.1, ease: "power1.inOut" },
-                  0.06 + pos * step,
+                  0.04 + pos * step,
                 );
               });
             },
@@ -205,11 +211,12 @@ export function setupMotion(): Promise<void> | void {
       panel.replaceChildren(frag);
 
       const coverOrder = shuffleIndices(total);
-      const coverEach = total > 1 ? (COVER_TOTAL - COVER_TILE) / (total - 1) : 0;
+      const batches = batchTiles(tiles, coverOrder);
+      const coverEach = batches.length > 1 ? (COVER_TOTAL - COVER_TILE) / (batches.length - 1) : 0;
       const tl = gsap.timeline().set(c, { autoAlpha: 1 });
-      coverOrder.forEach((tileIdx, pos) => {
+      batches.forEach((group, pos) => {
         tl.fromTo(
-          tiles[tileIdx],
+          group,
           { opacity: 0 },
           { opacity: 1, duration: COVER_TILE, ease: "power1.out" },
           pos * coverEach,
@@ -229,11 +236,12 @@ export function setupMotion(): Promise<void> | void {
       if (!tiles.length) return gsap.timeline().set(c, { autoAlpha: 0 });
 
       const order = shuffleIndices(tiles.length);
-      const staggerEach = tiles.length > 1 ? (REVEAL_TOTAL - REVEAL_TILE) / (tiles.length - 1) : 0;
+      const batches = batchTiles(tiles, order);
+      const staggerEach = batches.length > 1 ? (REVEAL_TOTAL - REVEAL_TILE) / (batches.length - 1) : 0;
       const tl = gsap.timeline();
-      order.forEach((tileIdx, pos) => {
+      batches.forEach((group, pos) => {
         tl.to(
-          tiles[tileIdx],
+          group,
           { opacity: 0, duration: REVEAL_TILE, ease: "power1.inOut" },
           pos * staggerEach,
         );
@@ -412,74 +420,23 @@ export function setupMotion(): Promise<void> | void {
     };
   });
 
-  // Kanvas ilustrasi utama bernapas sangat pelan saat diam dan berhenti ketika di luar layar.
+  // Paralaks ringan berbasis pointer pada desktop tanpa ticker 60fps terus-menerus.
   onPage(() => {
-    if (prefersReducedMotion()) return;
+    if (isTouch() || prefersReducedMotion()) return;
     const stage = document.querySelector<HTMLElement>("[data-idle-canvas]");
     if (!stage) return;
 
-    const aim = { x: 0, y: 0 };
-    const cur = { x: 0, y: 0 };
-    const touch = isTouch();
-    const setX = gsap.quickSetter(stage, "x", "px");
-    const setY = gsap.quickSetter(stage, "y", "px");
-    const setScale = gsap.quickSetter(stage, "scale");
-    let running = false;
-
-    let offScroll: (() => void) | undefined;
+    gsap.set(stage, { scale: 1.02 });
+    const xTo = gsap.quickTo(stage, "x", { duration: 0.55, ease: "power2.out" });
+    const yTo = gsap.quickTo(stage, "y", { duration: 0.55, ease: "power2.out" });
     const onMove = (e: PointerEvent) => {
-      if (!running) return;
-      aim.x = (e.clientX / innerWidth - 0.5) * 14;
-      aim.y = (e.clientY / innerHeight - 0.5) * 10;
+      if (scrollY > innerHeight) return;
+      xTo(((e.clientX / innerWidth - 0.5) * 14));
+      yTo(((e.clientY / innerHeight - 0.5) * 10));
     };
 
-    if (touch) {
-      offScroll = onScroll(({ velocity }) => {
-        if (running) aim.y = gsap.utils.clamp(-8, 8, velocity * 0.15);
-      });
-    } else {
-      addEventListener("pointermove", onMove, { passive: true });
-    }
-
-    const tick = (t: number) => {
-      const r = gsap.ticker.deltaRatio();
-      if (touch) aim.y *= Math.pow(0.92, r);
-      const k = 1 - Math.pow(0.94, r);
-      cur.x += (aim.x - cur.x) * k;
-      cur.y += (aim.y - cur.y) * k;
-      const breath = Math.sin(t * 0.45) * 3;
-      const scale = 1.025 + Math.cos(t * 0.32) * 0.004;
-      setX(Math.round((cur.x + breath) * 100) / 100);
-      setY(Math.round(cur.y * 100) / 100);
-      setScale(Math.round(scale * 10000) / 10000);
-    };
-
-    const start = () => {
-      if (running) return;
-      running = true;
-      gsap.ticker.add(tick);
-    };
-    const stop = () => {
-      if (!running) return;
-      running = false;
-      gsap.ticker.remove(tick);
-    };
-
-    const st = ScrollTrigger.create({
-      trigger: stage,
-      onToggle: (self) => {
-        if (self.isActive) start();
-        else stop();
-      },
-    });
-    if (st.isActive) start();
-
-    return () => {
-      stop();
-      st.kill();
-      if (!touch) removeEventListener("pointermove", onMove);
-      offScroll?.();
-    };
+    addEventListener("pointermove", onMove, { passive: true });
+    return () => removeEventListener("pointermove", onMove);
   });
 
   return preloaderPromise;
