@@ -64,6 +64,8 @@ export default function ArticleBrowser({
   const filterButtonRef = useRef<HTMLButtonElement>(null);
   const sheetBodyRef = useRef<HTMLDivElement>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const wheelLockRef = useRef(0);
+  const suppressBackdropClickRef = useRef(false);
   const dragRef = useRef<{
     startX: number;
     startY: number;
@@ -168,6 +170,7 @@ export default function ArticleBrowser({
   }, [sheetOpen, closeSheet]);
 
   function onGrabberDown(e: React.PointerEvent<HTMLDivElement>) {
+    suppressBackdropClickRef.current = false;
     if ((e.target as Element | null)?.closest('button[aria-label="Tutup panel saringan"]')) return;
     dragRef.current = {
       startX: e.clientX,
@@ -188,6 +191,7 @@ export default function ArticleBrowser({
       const body = sheetBodyRef.current;
       if (sheetDetent === "large" && body && body.scrollTop > 0 && dy > 0) return;
       d.captured = true;
+      suppressBackdropClickRef.current = true;
       e.currentTarget.setPointerCapture(e.pointerId);
       setIsDraggingSheet(true);
     }
@@ -231,6 +235,33 @@ export default function ArticleBrowser({
       }
     }
     setDragY(0);
+  }
+
+  function onSheetWheel(e: React.WheelEvent<HTMLDivElement>) {
+    if (Math.abs(e.deltaY) < 24 || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    const now = performance.now();
+    if (now < wheelLockRef.current) return;
+
+    const body = sheetBodyRef.current;
+    const inBody = body && body.contains(e.target as Node);
+    if (sheetDetent === "large" && inBody && body) {
+      const canScroll = body.scrollHeight > body.clientHeight + 2;
+      if (canScroll && ((e.deltaY > 0 && body.scrollTop + body.clientHeight < body.scrollHeight - 2) || (e.deltaY < 0 && body.scrollTop > 0))) {
+        return;
+      }
+    }
+
+    if (e.deltaY > 24 && sheetDetent === "medium") {
+      wheelLockRef.current = now + 320;
+      setSheetDetent("large");
+    } else if (e.deltaY < -24) {
+      wheelLockRef.current = now + 320;
+      if (sheetDetent === "large") {
+        setSheetDetent("medium");
+      } else {
+        closeSheet();
+      }
+    }
   }
 
   function resetAll() {
@@ -651,7 +682,12 @@ export default function ArticleBrowser({
           role="dialog"
           aria-modal="true"
           aria-labelledby="filter-sheet-title"
-          className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4 lg:hidden"
+          onPointerDown={onGrabberDown}
+          onPointerMove={onGrabberMove}
+          onPointerUp={onGrabberEnd}
+          onPointerCancel={onGrabberEnd}
+          onWheel={onSheetWheel}
+          className="fixed inset-0 z-50 flex touch-none items-end justify-center sm:items-center sm:p-4 lg:hidden"
           style={{
             backgroundColor: sheetEntered
               ? `rgba(0, 0, 0, ${dragY > 0 ? Math.max(0.1, 0.45 - dragY / 560) : 0.45})`
@@ -660,14 +696,14 @@ export default function ArticleBrowser({
             pointerEvents: sheetEntered ? "auto" : "none",
           }}
           onClick={(e) => {
+            if (suppressBackdropClickRef.current) {
+              suppressBackdropClickRef.current = false;
+              return;
+            }
             if (e.target === e.currentTarget) closeSheet();
           }}
         >
           <div
-            onPointerDown={onGrabberDown}
-            onPointerMove={onGrabberMove}
-            onPointerUp={onGrabberEnd}
-            onPointerCancel={onGrabberEnd}
             className={`relative flex h-[100dvh] w-full max-w-[440px] flex-col border border-line bg-surface shadow-2xl will-change-transform sm:h-auto sm:max-h-[90vh] sm:rounded-2xl ${
               sheetDetent === "large"
                 ? "rounded-none pt-[max(12px,env(safe-area-inset-top))]"
