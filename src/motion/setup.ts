@@ -8,6 +8,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export function setupMotion() {
   let point = { x: innerWidth / 2, y: innerHeight / 2 };
+  let activePoint = { ...point };
   addEventListener(
     "pointerdown",
     (e) => {
@@ -21,15 +22,16 @@ export function setupMotion() {
     leave: (c) => {
       const panel = c.querySelector<HTMLElement>(".curtain__panel");
       if (!panel) return gsap.timeline();
+      activePoint = { ...point };
       return gsap
         .timeline()
         .set(c, { autoAlpha: 1 })
         .set(panel, { yPercent: 0 })
         .fromTo(
           panel,
-          { clipPath: `circle(0% at ${point.x}px ${point.y}px)` },
+          { clipPath: `circle(0% at ${activePoint.x}px ${activePoint.y}px)` },
           {
-            clipPath: `circle(155% at ${point.x}px ${point.y}px)`,
+            clipPath: `circle(155% at ${activePoint.x}px ${activePoint.y}px)`,
             duration: 0.42,
             ease: ease.inOut,
           },
@@ -40,11 +42,15 @@ export function setupMotion() {
       if (!panel) return gsap.timeline().set(c, { autoAlpha: 0 });
       return gsap
         .timeline()
-        .to(panel, {
-          clipPath: "circle(0% at 50% 50%)",
-          duration: 0.48,
-          ease: ease.inOut,
-        })
+        .fromTo(
+          panel,
+          { clipPath: `circle(155% at ${activePoint.x}px ${activePoint.y}px)` },
+          {
+            clipPath: `circle(0% at ${activePoint.x}px ${activePoint.y}px)`,
+            duration: 0.48,
+            ease: ease.inOut,
+          },
+        )
         .set(c, { autoAlpha: 0 });
     },
   });
@@ -55,8 +61,13 @@ export function setupMotion() {
     const openBtns = new Set<HTMLElement>();
     const hovered = new WeakSet<HTMLElement>();
     const focused = new WeakSet<HTMLElement>();
+    const lastAt = new WeakMap<HTMLElement, string>();
     const pick = (e: Event) => (e.target as Element | null)?.closest<HTMLElement>("[data-fill]") ?? null;
     const left = (btn: HTMLElement, rel: EventTarget | null) => !(rel instanceof Node && btn.contains(rel));
+    const centerPx = (btn: HTMLElement) => {
+      const r = btn.getBoundingClientRect();
+      return `${r.width / 2}px ${r.height / 2}px`;
+    };
     const from = (btn: HTMLElement, e: PointerEvent) => {
       const r = btn.getBoundingClientRect();
       return `${e.clientX - r.left}px ${e.clientY - r.top}px`;
@@ -67,6 +78,7 @@ export function setupMotion() {
       if (!fill) return;
       if (!openBtns.has(btn)) gsap.set(fill, { clipPath: `circle(0% at ${at})` });
       openBtns.add(btn);
+      lastAt.set(btn, at);
       btn.classList.add("is-filled");
       gsap.to(fill, {
         clipPath: `circle(155% at ${at})`,
@@ -80,8 +92,14 @@ export function setupMotion() {
       const fill = btn.querySelector<HTMLElement>(".btn-fill-bg");
       if (!fill) return;
       btn.classList.remove("is-filled");
+      // Saat fill sudah penuh (tidak sedang tween), pindahkan pusat ke titik keluar sebelum mengecil agar tidak melompat ke tengah.
+      const targetAt = gsap.isTweening(fill) ? (lastAt.get(btn) ?? at) : at;
+      if (!gsap.isTweening(fill)) {
+        gsap.set(fill, { clipPath: `circle(155% at ${targetAt})` });
+      }
+      lastAt.set(btn, targetAt);
       gsap.to(fill, {
-        clipPath: `circle(0% at ${at})`,
+        clipPath: `circle(0% at ${targetAt})`,
         duration: 0.4,
         ease: ease.soft,
         overwrite: true,
@@ -92,10 +110,11 @@ export function setupMotion() {
     };
     const sweepStale = () => {
       for (const btn of openBtns) {
+        if (!btn.classList.contains("is-filled")) continue;
         if ((btn as HTMLButtonElement).disabled || (!btn.matches(":hover") && !btn.matches(":focus-visible"))) {
           hovered.delete(btn);
           focused.delete(btn);
-          close(btn, "50% 50%");
+          close(btn, lastAt.get(btn) ?? centerPx(btn));
         }
       }
     };
@@ -119,14 +138,14 @@ export function setupMotion() {
       const btn = pick(e);
       if (btn && btn.matches(":focus-visible") && left(btn, e.relatedTarget)) {
         focused.add(btn);
-        open(btn, "50% 50%");
+        open(btn, centerPx(btn));
       }
     };
     const onFocusOut = (e: FocusEvent) => {
       const btn = pick(e);
       if (btn && left(btn, e.relatedTarget)) {
         focused.delete(btn);
-        close(btn, "50% 50%");
+        close(btn, lastAt.get(btn) ?? centerPx(btn));
       }
     };
     document.addEventListener("pointerover", onOver);
