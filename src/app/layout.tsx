@@ -60,20 +60,23 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="preloader__bg" />
           <div className="preloader__grid" />
           <div className="preloader__inner">
-            <Image
-              src="/logo/logo-dark.svg"
-              alt=""
-              width={110}
-              height={42}
-              unoptimized
-              priority
-              className="preloader__logo"
-            />
-            <div className="preloader__track">
-              <div className="preloader__bar" />
+            <div className="preloader__top">
+              <Image
+                src="/logo/logo-dark.svg"
+                alt=""
+                width={94}
+                height={36}
+                unoptimized
+                priority
+                className="preloader__logo"
+              />
+              <span className="preloader__tag">Universitas Muria Kudus</span>
             </div>
-            <div className="preloader__meta">
-              <span className="preloader__label">Arsip Kampus UMK</span>
+            <p className="preloader__title">
+              Arsip pengetahuan akademik dan kabar mahasiswa dalam satu jendela.
+            </p>
+            <div className="preloader__bottom">
+              <span className="preloader__label">Portal Mahasiswa · Kudus</span>
               <span className="preloader__count">00</span>
             </div>
           </div>

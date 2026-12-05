@@ -35,7 +35,6 @@ export function setupMotion(): Promise<void> | void {
         const bg = preloader.querySelector<HTMLElement>(".preloader__bg");
         const grid = preloader.querySelector<HTMLElement>(".preloader__grid");
         const inner = preloader.querySelector<HTMLElement>(".preloader__inner");
-        const bar = preloader.querySelector<HTMLElement>(".preloader__bar");
         const countEl = preloader.querySelector<HTMLElement>(".preloader__count");
 
         const finish = () => {
@@ -46,7 +45,7 @@ export function setupMotion(): Promise<void> | void {
           resolve();
         };
 
-        if (!grid || !inner || !bar || !countEl) {
+        if (!grid || !inner || !countEl) {
           finish();
           return;
         }
@@ -66,9 +65,7 @@ export function setupMotion(): Promise<void> | void {
           duration: 0.72,
           ease: "power2.out",
           onUpdate: () => {
-            const n = Math.round(state.val);
-            countEl.textContent = String(n).padStart(2, "0");
-            bar.style.transform = `scaleX(${state.val / 100})`;
+            countEl.textContent = String(Math.round(state.val)).padStart(2, "0");
           },
         });
 
@@ -82,9 +79,7 @@ export function setupMotion(): Promise<void> | void {
             duration: 0.22,
             ease: "power1.out",
             onUpdate: () => {
-              const n = Math.round(state.val);
-              countEl.textContent = String(n).padStart(2, "0");
-              bar.style.transform = `scaleX(${state.val / 100})`;
+              countEl.textContent = String(Math.round(state.val)).padStart(2, "0");
             },
             onComplete: () => {
               if (settled) return;
