@@ -22,6 +22,7 @@ import {
 import ArticleCard from "@/components/ArticleCard";
 import Pagination from "@/components/Pagination";
 import { scrollToTarget } from "@/engine";
+import { resolveSheetDragEnd, resolveSheetWheel, type SheetDetent } from "@/lib/sheet-gesture";
 import {
   categoryDotClass,
   type ArticleSummary,
@@ -57,7 +58,8 @@ export default function ArticleBrowser({
   const [page, setPage] = useState(1);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetEntered, setSheetEntered] = useState(false);
-  const [sheetDetent, setSheetDetent] = useState<"medium" | "large">("medium");
+  const [sheetDetent, setSheetDetent] = useState<SheetDetent>("medium");
+  const [sheetOverflow, setSheetOverflow] = useState(false);
   const [dragY, setDragY] = useState(0);
   const [isDraggingSheet, setIsDraggingSheet] = useState(false);
 
@@ -143,6 +145,7 @@ export default function ArticleBrowser({
     closeTimerRef.current = window.setTimeout(() => {
       closeTimerRef.current = null;
       setSheetOpen(false);
+      filterButtonRef.current?.focus();
     }, 300);
   }, []);
 
@@ -154,24 +157,23 @@ export default function ArticleBrowser({
 
   useEffect(() => {
     if (!sheetOpen) return;
+    const body = sheetBodyRef.current;
+    if (body) setSheetOverflow(body.scrollHeight > body.clientHeight + 2);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        closeSheet();
-        filterButtonRef.current?.focus();
-      }
+      if (e.key === "Escape") closeSheet();
     };
     document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", onKey);
     };
-  }, [sheetOpen, closeSheet]);
+  }, [sheetOpen, sheetDetent, closeSheet]);
 
   function onGrabberDown(e: React.PointerEvent<HTMLDivElement>) {
     suppressBackdropClickRef.current = false;
-    if ((e.target as Element | null)?.closest('button[aria-label="Tutup panel saringan"]')) return;
+    if ((e.target as Element | null)?.closest('button[aria-label="Tutup panel saringan"], [data-sheet-footer]')) return;
     dragRef.current = {
       startX: e.clientX,
       startY: e.clientY,
@@ -212,28 +214,12 @@ export default function ArticleBrowser({
     const dy = e.clientY - d.startY;
     const dt = Math.max(16, performance.now() - d.startTime);
     const vy = dy / dt;
-
-    if (sheetDetent === "medium") {
-      if (dy < -56 || vy < -0.4) {
-        setSheetDetent("large");
-        setDragY(0);
-        return;
-      }
-      if (dy > 80 || vy > 0.45) {
-        closeSheet();
-        return;
-      }
-    } else {
-      if (dy > 200 || (dy > 120 && vy > 1.2)) {
-        closeSheet();
-        return;
-      }
-      if (dy > 56 || vy > 0.35) {
-        setSheetDetent("medium");
-        setDragY(0);
-        return;
-      }
+    const next = resolveSheetDragEnd(sheetDetent, dy, vy);
+    if (next === "close") {
+      closeSheet();
+      return;
     }
+    setSheetDetent(next);
     setDragY(0);
   }
 
@@ -251,17 +237,11 @@ export default function ArticleBrowser({
       }
     }
 
-    if (e.deltaY > 24 && sheetDetent === "medium") {
-      wheelLockRef.current = now + 320;
-      setSheetDetent("large");
-    } else if (e.deltaY < -24) {
-      wheelLockRef.current = now + 320;
-      if (sheetDetent === "large") {
-        setSheetDetent("medium");
-      } else {
-        closeSheet();
-      }
-    }
+    const next = resolveSheetWheel(sheetDetent, e.deltaY);
+    if (!next) return;
+    wheelLockRef.current = now + 320;
+    if (next === "close") closeSheet();
+    else setSheetDetent(next);
   }
 
   function resetAll() {
@@ -271,6 +251,32 @@ export default function ArticleBrowser({
     setSort("terbaru");
     setPage(1);
   }
+
+  const sheetActions = (
+    <>
+      {hasFilters && (
+        <button
+          type="button"
+          onClick={() => {
+            resetAll();
+            closeSheet();
+          }}
+          className="inline-flex h-11 flex-1 items-center justify-center rounded-xl border border-line bg-chrome text-[14px] font-medium text-ink transition-transform duration-150 active:scale-[0.97]"
+        >
+          Reset
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={closeSheet}
+        data-fill
+        className="btn-fill inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-brand text-[14px] font-medium text-white"
+      >
+        <span className="btn-fill-bg" aria-hidden="true" />
+        Terapkan
+      </button>
+    </>
+  );
 
   function goToPage(p: number) {
     setPage(p);
@@ -708,21 +714,24 @@ export default function ArticleBrowser({
             }}
           />
           <div
-            className={`relative flex h-[100dvh] w-full max-w-[440px] touch-none flex-col border border-line bg-surface shadow-2xl will-change-transform sm:h-auto sm:max-h-[90vh] sm:rounded-2xl ${
+            className={`filter-sheet-card relative flex h-[100dvh] w-full max-w-[440px] flex-col border border-line bg-surface shadow-2xl will-change-transform sm:h-auto sm:max-h-[90vh] sm:rounded-2xl ${
+              sheetDetent === "large" && sheetOverflow ? "touch-pan-y" : "touch-none"
+            } ${
               sheetDetent === "large"
-                ? "rounded-none pt-[max(12px,env(safe-area-inset-top))]"
+                ? "rounded-none pt-[max(12px,env(safe-area-inset-top))] sm:pt-0"
                 : "rounded-t-2xl"
             }`}
             style={{
-              transform: !sheetEntered
+              "--sheet-y": !sheetEntered
                 ? "translate3d(0, 100%, 0)"
                 : sheetDetent === "large"
                   ? `translate3d(0, ${Math.max(0, dragY)}px, 0)`
                   : `translate3d(0, max(0px, calc(38dvh + ${dragY}px)), 0)`,
+              opacity: sheetEntered ? 1 : 0,
               transition: isDraggingSheet
                 ? "none"
-                : "transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.2s ease",
-            }}
+                : "transform 0.28s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.22s ease, border-radius 0.2s ease",
+            } as React.CSSProperties}
           >
             <div className="touch-none select-none px-6 pt-3 pb-2">
               <button
@@ -836,32 +845,13 @@ export default function ArticleBrowser({
               </div>
             </div>
 
-            <div className="hidden gap-3 border-t border-line px-6 py-4 sm:flex">
-              {hasFilters && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    resetAll();
-                    closeSheet();
-                  }}
-                  className="inline-flex h-11 flex-1 items-center justify-center rounded-xl border border-line bg-chrome text-[14px] font-medium text-ink transition-transform duration-150 active:scale-[0.97]"
-                >
-                  Reset
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={closeSheet}
-                data-fill
-                className="btn-fill inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-brand text-[14px] font-medium text-white"
-              >
-                <span className="btn-fill-bg" aria-hidden="true" />
-                Terapkan
-              </button>
+            <div data-sheet-footer className="hidden gap-3 border-t border-line px-6 py-4 sm:flex">
+              {sheetActions}
             </div>
           </div>
 
           <div
+            data-sheet-footer
             className="fixed inset-x-0 bottom-0 mx-auto flex w-full max-w-[440px] gap-3 border-t border-line bg-surface px-6 pt-4 pb-[calc(20px+env(safe-area-inset-bottom))] will-change-transform sm:hidden"
             style={{
               transform: !sheetEntered
@@ -872,27 +862,7 @@ export default function ArticleBrowser({
               transition: isDraggingSheet ? "none" : "transform 0.28s cubic-bezier(0.32, 0.72, 0, 1)",
             }}
           >
-            {hasFilters && (
-              <button
-                type="button"
-                onClick={() => {
-                  resetAll();
-                  closeSheet();
-                }}
-                className="inline-flex h-11 flex-1 items-center justify-center rounded-xl border border-line bg-chrome text-[14px] font-medium text-ink transition-transform duration-150 active:scale-[0.97]"
-              >
-                Reset
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={closeSheet}
-              data-fill
-              className="btn-fill inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-brand text-[14px] font-medium text-white"
-            >
-              <span className="btn-fill-bg" aria-hidden="true" />
-              Terapkan
-            </button>
+            {sheetActions}
           </div>
         </div>
       )}
