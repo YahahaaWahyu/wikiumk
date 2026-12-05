@@ -31,7 +31,7 @@ export function setupMotion() {
   const REVEAL_TILE = 0.1;
   let activeTransitionTl: gsap.core.Timeline | null = null;
 
-  // Transisi grid ubin acak ala dxnz-id/porto dengan fallback biru tombol (--brand).
+  // Transisi grid ubin acak ala dxnz-id/porto dengan warna tirai arsitektural (--curtain).
   setTransition({
     leave: (c) => {
       const panel = c.querySelector<HTMLElement>(".curtain__panel");

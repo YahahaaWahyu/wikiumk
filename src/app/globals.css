@@ -177,13 +177,13 @@ html.lenis body {
 }
 
 .curtain__panel:empty {
-  background: var(--brand);
+  background: var(--curtain);
 }
 
 .curtain__tile {
   width: 100%;
   height: 100%;
-  background: var(--brand);
+  background: var(--curtain);
   opacity: 0;
   will-change: opacity;
 }
