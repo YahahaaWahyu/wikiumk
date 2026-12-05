@@ -6,52 +6,88 @@ import { ease, isTouch, onPage, onScroll, prefersReducedMotion, setTransition } 
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function setupMotion() {
-  let point = { x: innerWidth / 2, y: innerHeight / 2 };
-  let activePoint = { ...point };
-  addEventListener(
-    "pointerdown",
-    (e) => {
-      point = { x: e.clientX, y: e.clientY };
-    },
-    { passive: true },
-  );
+function shuffleIndices(count: number) {
+  const arr = Array.from({ length: count }, (_, i) => i);
+  for (let i = count - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
 
-  // Transisi iris dari titik klik menjaga konteks visual antar halaman tanpa terasa lambat.
+function computeTransitionGrid(width: number, height: number, targetSize = 80) {
+  const safeW = Math.max(1, width);
+  const safeH = Math.max(1, height);
+  const cols = Math.max(1, Math.round(safeW / targetSize));
+  const cell = safeW / cols;
+  const rows = Math.max(1, Math.ceil(safeH / cell));
+  return { cols, rows, cell };
+}
+
+export function setupMotion() {
+  const COVER_TOTAL = 0.25;
+  const COVER_TILE = 0.1;
+  const REVEAL_TOTAL = 0.25;
+  const REVEAL_TILE = 0.1;
+  let activeTransitionTl: gsap.core.Timeline | null = null;
+
+  // Transisi grid ubin acak ala dxnz-id/porto dengan fallback biru tombol (--brand).
   setTransition({
     leave: (c) => {
       const panel = c.querySelector<HTMLElement>(".curtain__panel");
       if (!panel) return gsap.timeline();
-      activePoint = { ...point };
-      return gsap
-        .timeline()
-        .set(c, { autoAlpha: 1 })
-        .set(panel, { yPercent: 0 })
-        .fromTo(
-          panel,
-          { clipPath: `circle(0% at ${activePoint.x}px ${activePoint.y}px)` },
-          {
-            clipPath: `circle(155% at ${activePoint.x}px ${activePoint.y}px)`,
-            duration: 0.42,
-            ease: ease.inOut,
-          },
+      activeTransitionTl?.kill();
+
+      const { cols, rows, cell } = computeTransitionGrid(innerWidth, innerHeight);
+      const total = cols * rows;
+      panel.style.gridTemplateColumns = `repeat(${cols}, ${cell}px)`;
+      panel.style.gridTemplateRows = `repeat(${rows}, ${cell}px)`;
+
+      const frag = document.createDocumentFragment();
+      const tiles: HTMLElement[] = [];
+      for (let i = 0; i < total; i++) {
+        const tile = document.createElement("div");
+        tile.className = "curtain__tile";
+        frag.appendChild(tile);
+        tiles.push(tile);
+      }
+      panel.replaceChildren(frag);
+
+      const coverOrder = shuffleIndices(total);
+      const coverEach = total > 1 ? (COVER_TOTAL - COVER_TILE) / (total - 1) : 0;
+      const tl = gsap.timeline().set(c, { autoAlpha: 1 });
+      coverOrder.forEach((tileIdx, pos) => {
+        tl.fromTo(
+          tiles[tileIdx],
+          { opacity: 0 },
+          { opacity: 1, duration: COVER_TILE, ease: "power1.out" },
+          pos * coverEach,
         );
+      });
+      activeTransitionTl = tl;
+      return tl;
     },
     enter: (c) => {
       const panel = c.querySelector<HTMLElement>(".curtain__panel");
       if (!panel) return gsap.timeline().set(c, { autoAlpha: 0 });
-      return gsap
-        .timeline()
-        .fromTo(
-          panel,
-          { clipPath: `circle(155% at ${activePoint.x}px ${activePoint.y}px)` },
-          {
-            clipPath: `circle(0% at ${activePoint.x}px ${activePoint.y}px)`,
-            duration: 0.48,
-            ease: ease.inOut,
-          },
-        )
-        .set(c, { autoAlpha: 0 });
+      activeTransitionTl?.kill();
+
+      const tiles = Array.from(panel.children) as HTMLElement[];
+      if (!tiles.length) return gsap.timeline().set(c, { autoAlpha: 0 });
+
+      const order = shuffleIndices(tiles.length);
+      const staggerEach = tiles.length > 1 ? (REVEAL_TOTAL - REVEAL_TILE) / (tiles.length - 1) : 0;
+      const tl = gsap.timeline();
+      order.forEach((tileIdx, pos) => {
+        tl.to(
+          tiles[tileIdx],
+          { opacity: 0, duration: REVEAL_TILE, ease: "power1.inOut" },
+          pos * staggerEach,
+        );
+      });
+      tl.set(c, { autoAlpha: 0 });
+      activeTransitionTl = tl;
+      return tl;
     },
   });
 
