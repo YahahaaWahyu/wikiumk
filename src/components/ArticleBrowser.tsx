@@ -687,7 +687,7 @@ export default function ArticleBrowser({
           onPointerUp={onGrabberEnd}
           onPointerCancel={onGrabberEnd}
           onWheel={onSheetWheel}
-          className="fixed inset-0 z-50 flex touch-none items-end justify-center sm:items-center sm:p-4 lg:hidden"
+          className="fixed inset-0 z-50 flex overscroll-none items-end justify-center sm:items-center sm:p-4 lg:hidden"
           style={{
             backgroundColor: sheetEntered
               ? `rgba(0, 0, 0, ${dragY > 0 ? Math.max(0.1, 0.45 - dragY / 560) : 0.45})`
@@ -695,19 +695,23 @@ export default function ArticleBrowser({
             transition: isDraggingSheet ? "none" : "background-color 0.28s cubic-bezier(0.32, 0.72, 0, 1)",
             pointerEvents: sheetEntered ? "auto" : "none",
           }}
-          onClick={(e) => {
-            if (suppressBackdropClickRef.current) {
-              suppressBackdropClickRef.current = false;
-              return;
-            }
-            if (e.target === e.currentTarget) closeSheet();
-          }}
         >
           <div
-            className={`relative flex h-[100dvh] w-full max-w-[440px] flex-col border border-line bg-surface shadow-2xl will-change-transform sm:h-auto sm:max-h-[90vh] sm:rounded-2xl ${
+            aria-hidden="true"
+            className="absolute inset-0 touch-none"
+            onClick={() => {
+              if (suppressBackdropClickRef.current) {
+                suppressBackdropClickRef.current = false;
+                return;
+              }
+              closeSheet();
+            }}
+          />
+          <div
+            className={`relative flex h-[100dvh] w-full max-w-[440px] touch-none flex-col border border-line bg-surface shadow-2xl will-change-transform sm:h-auto sm:max-h-[90vh] sm:rounded-2xl ${
               sheetDetent === "large"
                 ? "rounded-none pt-[max(12px,env(safe-area-inset-top))]"
-                : "touch-none rounded-t-2xl"
+                : "rounded-t-2xl"
             }`}
             style={{
               transform: !sheetEntered
