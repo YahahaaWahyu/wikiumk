@@ -349,6 +349,68 @@ export function setupMotion(): Promise<void> | void {
     };
   });
 
+  // Umpan balik tekan-tahan-geser pada kartu dan baris daftar di layar sentuh tanpa mengganggu scroll vertikal.
+  onPage(() => {
+    let activeItem: HTMLElement | null = null;
+    let pointerId: number | null = null;
+    let startX = 0;
+    let startY = 0;
+    let scrolling = false;
+
+    const setPressed = (next: HTMLElement | null) => {
+      if (activeItem === next) return;
+      if (activeItem) delete activeItem.dataset.pressed;
+      activeItem = next;
+      if (activeItem) activeItem.dataset.pressed = "true";
+    };
+
+    const clear = () => {
+      pointerId = null;
+      scrolling = false;
+      setPressed(null);
+    };
+
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") return;
+      const item = (e.target as Element | null)?.closest<HTMLElement>("[data-touch-item]") ?? null;
+      if (!item) return;
+      pointerId = e.pointerId;
+      startX = e.clientX;
+      startY = e.clientY;
+      scrolling = false;
+      setPressed(item);
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (pointerId === null || e.pointerId !== pointerId || scrolling) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+        scrolling = true;
+        setPressed(null);
+        return;
+      }
+      if (Math.hypot(dx, dy) > 8) {
+        const under = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-touch-item]") ?? null;
+        setPressed(under);
+      }
+    };
+
+    document.addEventListener("pointerdown", onDown, { passive: true });
+    document.addEventListener("pointermove", onMove, { passive: true });
+    document.addEventListener("pointerup", clear, { passive: true });
+    document.addEventListener("pointercancel", clear, { passive: true });
+    window.addEventListener("scroll", clear, { passive: true });
+    return () => {
+      clear();
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerup", clear);
+      document.removeEventListener("pointercancel", clear);
+      window.removeEventListener("scroll", clear);
+    };
+  });
+
   // Kanvas ilustrasi utama bernapas sangat pelan saat diam dan berhenti ketika di luar layar.
   onPage(() => {
     if (prefersReducedMotion()) return;

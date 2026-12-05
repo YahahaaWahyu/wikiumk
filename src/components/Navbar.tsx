@@ -301,7 +301,7 @@ export default function Navbar({
               setOpen((o) => !o);
               setError(null);
             }}
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface/80 text-ink transition-[background-color,border-color,transform] duration-150 hover:border-line-strong hover:bg-fill active:scale-[0.97]"
+            className="flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-surface/80 text-ink transition-[background-color,border-color,transform] duration-150 hover:border-line-strong hover:bg-fill active:scale-[0.97]"
           >
             <span className="relative flex h-[18px] w-[18px] items-center justify-center" aria-hidden="true">
               <Menu
@@ -338,6 +338,7 @@ export default function Navbar({
                 key={l.href}
                 href={l.href}
                 data-nav-item
+                data-touch-item="row"
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-[44px] items-center justify-between rounded-lg px-4 text-[15px] transition-colors duration-150 ${
                   active ? "bg-fill font-medium text-ink" : "text-muted hover:bg-chrome hover:text-ink"
@@ -375,7 +376,7 @@ export default function Navbar({
                 type="button"
                 onClick={handleSignOut}
                 disabled={busy}
-                className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-line bg-surface px-4 text-[13px] font-medium text-ink hover:bg-fill disabled:opacity-40"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-line bg-surface px-4 text-[13px] font-medium text-ink hover:bg-fill disabled:opacity-40"
               >
                 Keluar
               </button>

@@ -20,6 +20,7 @@ export default function ArticleCard({
     return (
       <Link
         href={`/artikel/${article.slug}`}
+        data-touch-item="row"
         className="group flex flex-col gap-2 border-b border-line px-4 py-4 transition-colors duration-150 last:border-b-0 hover:bg-chrome/60 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
       >
         <div className="min-w-0 flex-1">
@@ -53,6 +54,7 @@ export default function ArticleCard({
     return (
       <Link
         href={`/artikel/${article.slug}`}
+        data-touch-item="card"
         className="surface-card group flex flex-col justify-between rounded-2xl p-6 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-sm lg:flex-row lg:gap-8"
       >
         <div className="flex flex-col justify-between lg:w-3/5">
@@ -95,6 +97,7 @@ export default function ArticleCard({
   return (
     <Link
       href={`/artikel/${article.slug}`}
+      data-touch-item="card"
       className="surface-card group flex h-full flex-col rounded-2xl p-6 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-sm"
     >
       <div className="flex items-center justify-between gap-3">

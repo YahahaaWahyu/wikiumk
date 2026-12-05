@@ -167,7 +167,7 @@ export default async function Admin({
                     <div className="mt-4 flex items-center gap-2 border-t border-line pt-3">
                       <Link
                         href={`/admin/artikel/${article.slug}/ubah`}
-                        className="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-chrome px-3 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-fill"
+                        className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-line bg-chrome px-3 text-[13px] font-medium text-ink transition-[background-color,transform] duration-150 hover:bg-fill active:scale-[0.97]"
                       >
                         <Pencil size={14} strokeWidth={1.6} aria-hidden="true" />
                         <span>Ubah</span>

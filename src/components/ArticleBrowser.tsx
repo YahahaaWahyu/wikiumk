@@ -56,8 +56,12 @@ export default function ArticleBrowser({
   const [view, setView] = useState<ViewMode>("grid");
   const [page, setPage] = useState(1);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetDetent, setSheetDetent] = useState<"medium" | "large">("medium");
+  const [dragY, setDragY] = useState(0);
+  const [isDraggingSheet, setIsDraggingSheet] = useState(false);
 
   const filterButtonRef = useRef<HTMLButtonElement>(null);
+  const dragRef = useRef<{ startY: number; startTime: number; pointerId: number } | null>(null);
   const term = query.trim().toLowerCase();
 
   function matches(a: CardArticle, skipCategory = false) {
@@ -105,17 +109,78 @@ export default function ArticleBrowser({
   const hasFilters = Boolean(category || waktu || term || sort !== "terbaru");
   const activeFilterCount = (waktu ? 1 : 0) + (sort !== "terbaru" ? 1 : 0);
 
+  function openSheet() {
+    setSheetDetent("medium");
+    setDragY(0);
+    setIsDraggingSheet(false);
+    setSheetOpen(true);
+  }
+
+  function closeSheet() {
+    setDragY(0);
+    setIsDraggingSheet(false);
+    setSheetOpen(false);
+  }
+
   useEffect(() => {
     if (!sheetOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setSheetOpen(false);
+        closeSheet();
         filterButtonRef.current?.focus();
       }
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onKey);
+    };
   }, [sheetOpen]);
+
+  function onGrabberDown(e: React.PointerEvent<HTMLDivElement>) {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = { startY: e.clientY, startTime: performance.now(), pointerId: e.pointerId };
+    setIsDraggingSheet(true);
+  }
+
+  function onGrabberMove(e: React.PointerEvent<HTMLDivElement>) {
+    const d = dragRef.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    const dy = e.clientY - d.startY;
+    if (sheetDetent === "large" && dy < 0) {
+      setDragY(Math.max(-24, dy * 0.2));
+      return;
+    }
+    setDragY(dy < 0 ? Math.max(-140, dy * 0.55) : dy);
+  }
+
+  function onGrabberEnd(e: React.PointerEvent<HTMLDivElement>) {
+    const d = dragRef.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    dragRef.current = null;
+    setIsDraggingSheet(false);
+
+    const dy = e.clientY - d.startY;
+    const dt = Math.max(16, performance.now() - d.startTime);
+    const vy = dy / dt;
+
+    if (sheetDetent === "medium") {
+      if (dy < -56 || vy < -0.4) {
+        setSheetDetent("large");
+      } else if (dy > 80 || vy > 0.45) {
+        closeSheet();
+      }
+    } else {
+      if (dy > 200 || (dy > 120 && vy > 1.2)) {
+        closeSheet();
+      } else if (dy > 56 || vy > 0.35) {
+        setSheetDetent("medium");
+      }
+    }
+    setDragY(0);
+  }
 
   function resetAll() {
     setQuery("");
@@ -210,7 +275,7 @@ export default function ArticleBrowser({
                   setPage(1);
                 }}
                 aria-label="Hapus pencarian"
-                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-muted transition-colors duration-150 hover:bg-fill hover:text-ink"
+                className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl text-muted transition-colors duration-150 hover:bg-fill hover:text-ink"
               >
                 <X size={15} strokeWidth={1.6} aria-hidden="true" />
               </button>
@@ -220,9 +285,9 @@ export default function ArticleBrowser({
           <button
             ref={filterButtonRef}
             type="button"
-            onClick={() => setSheetOpen(true)}
+            onClick={openSheet}
             aria-expanded={sheetOpen}
-            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink transition-colors duration-150 hover:bg-fill"
+            className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-line-strong bg-surface px-4 text-[14px] font-medium text-ink transition-[background-color,transform] duration-150 hover:bg-fill active:scale-[0.97]"
           >
             <SlidersHorizontal size={16} strokeWidth={1.6} aria-hidden="true" />
             <span>Saring</span>
@@ -249,7 +314,7 @@ export default function ArticleBrowser({
                   setPage(1);
                 }}
                 aria-pressed={active}
-                className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl border px-4 text-[13px] transition-colors duration-150 ${
+                className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border px-4 text-[13px] transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] ${
                   active
                     ? "border-brand bg-brand font-medium text-white"
                     : "border-line bg-surface text-ink hover:bg-fill"
@@ -529,119 +594,158 @@ export default function ArticleBrowser({
         </section>
       </div>
 
-      {/* Sheet filter seluler bergaya Apple HIG */}
+      {/* Sheet filter seluler bergaya Apple HIG dengan detent medium/full-screen dan gestur geser */}
       {sheetOpen && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="filter-sheet-title"
           className="modal-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/45 sm:items-center sm:p-4 lg:hidden"
+          style={
+            dragY > 0
+              ? { backgroundColor: `rgba(0, 0, 0, ${Math.max(0.12, 0.45 - dragY / 560)})` }
+              : undefined
+          }
           onClick={(e) => {
-            if (e.target === e.currentTarget) setSheetOpen(false);
+            if (e.target === e.currentTarget) closeSheet();
           }}
         >
-          <div className="modal-sheet w-full max-w-[440px] rounded-t-2xl border border-line bg-surface p-6 shadow-2xl sm:rounded-2xl">
-            <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line-strong sm:hidden" />
-            <div className="flex items-center justify-between">
-              <h2 id="filter-sheet-title" className="text-[17px] font-semibold text-ink">
-                Urutkan & Waktu
-              </h2>
+          <div
+            className={`modal-sheet flex w-full flex-col border border-line bg-surface shadow-2xl ${
+              sheetDetent === "large"
+                ? "h-[100dvh] max-h-[100dvh] rounded-none pt-[max(12px,env(safe-area-inset-top))] sm:h-auto sm:max-h-[90vh] sm:max-w-[440px] sm:rounded-2xl sm:pt-0"
+                : "max-h-[82dvh] max-w-[440px] rounded-t-2xl sm:rounded-2xl"
+            }`}
+            style={{
+              transform: dragY !== 0 ? `translateY(${dragY}px)` : undefined,
+              transition: isDraggingSheet
+                ? "none"
+                : "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), height 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.28s ease",
+            }}
+          >
+            <div
+              onPointerDown={onGrabberDown}
+              onPointerMove={onGrabberMove}
+              onPointerUp={onGrabberEnd}
+              onPointerCancel={onGrabberEnd}
+              className="touch-none select-none px-6 pt-3 pb-2"
+            >
               <button
                 type="button"
-                onClick={() => setSheetOpen(false)}
-                aria-label="Tutup panel saringan"
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-chrome text-ink transition-colors duration-150 hover:bg-fill"
+                onClick={() => setSheetDetent((d) => (d === "medium" ? "large" : "medium"))}
+                aria-label={
+                  sheetDetent === "large"
+                    ? "Perkecil panel saringan ke ukuran sedang"
+                    : "Perluas panel saringan ke layar penuh"
+                }
+                className="mx-auto mb-3 flex h-6 w-20 items-center justify-center sm:hidden"
               >
-                <X size={17} strokeWidth={1.6} aria-hidden="true" />
+                <span className="h-1 w-10 rounded-full bg-line-strong" />
               </button>
-            </div>
 
-            <div className="mt-5">
-              <p className="text-[12px] font-medium text-muted">Urutkan</p>
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                {SORT_ITEMS.map(({ value, label, Ikon }) => {
-                  const active = sort === value;
-                  return (
-                    <button
-                      key={value}
-                      type="button"
-                      onClick={() => {
-                        setSort(value);
-                        setPage(1);
-                      }}
-                      aria-pressed={active}
-                      className={`flex min-h-[44px] items-center gap-2 rounded-xl border px-3 text-[13px] font-medium transition-colors duration-150 ${
-                        active
-                          ? "border-brand bg-brand text-white"
-                          : "border-line bg-chrome/60 text-ink hover:border-line-strong hover:bg-fill"
-                      }`}
-                    >
-                      <Ikon size={15} strokeWidth={1.6} aria-hidden="true" />
-                      <span>{label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="mt-5">
-              <p className="text-[12px] font-medium text-muted">Tahun Terbit</p>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <div className="flex items-center justify-between">
+                <h2 id="filter-sheet-title" className="text-[17px] font-semibold text-ink">
+                  Urutkan & Waktu
+                </h2>
                 <button
                   type="button"
-                  onClick={() => {
-                    setWaktu("");
-                    setPage(1);
-                  }}
-                  aria-pressed={waktu === ""}
-                  className={`min-h-[40px] rounded-xl border px-4 text-[13px] font-medium transition-colors duration-150 ${
-                    waktu === ""
-                      ? "border-brand bg-brand text-white"
-                      : "border-line bg-chrome/60 text-ink hover:border-line-strong hover:bg-fill"
-                  }`}
+                  onClick={closeSheet}
+                  aria-label="Tutup panel saringan"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl bg-chrome text-ink transition-[background-color,transform] duration-150 hover:bg-fill active:scale-[0.96]"
                 >
-                  Semua waktu
+                  <X size={18} strokeWidth={1.6} aria-hidden="true" />
                 </button>
-                {tahunList.map((t) => {
-                  const active = waktu === t;
-                  return (
-                    <button
-                      key={t}
-                      type="button"
-                      onClick={() => {
-                        setWaktu(t);
-                        setPage(1);
-                      }}
-                      aria-pressed={active}
-                      className={`min-h-[40px] rounded-xl border px-4 font-mono text-[13px] tabular-nums transition-colors duration-150 ${
-                        active
-                          ? "border-brand bg-brand text-white"
-                          : "border-line bg-chrome/60 text-ink hover:border-line-strong hover:bg-fill"
-                      }`}
-                    >
-                      {t}
-                    </button>
-                  );
-                })}
               </div>
             </div>
 
-            <div className="mt-6 flex gap-3">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-3">
+              <div>
+                <p className="text-[12px] font-medium text-muted">Urutkan</p>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {SORT_ITEMS.map(({ value, label, Ikon }) => {
+                    const active = sort === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => {
+                          setSort(value);
+                          setPage(1);
+                        }}
+                        aria-pressed={active}
+                        className={`flex min-h-[44px] items-center gap-2 rounded-xl border px-3 text-[13px] font-medium transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] ${
+                          active
+                            ? "border-brand bg-brand text-white"
+                            : "border-line bg-chrome/60 text-ink hover:border-line-strong hover:bg-fill"
+                        }`}
+                      >
+                        <Ikon size={15} strokeWidth={1.6} aria-hidden="true" />
+                        <span>{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="mt-5">
+                <p className="text-[12px] font-medium text-muted">Tahun Terbit</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWaktu("");
+                      setPage(1);
+                    }}
+                    aria-pressed={waktu === ""}
+                    className={`min-h-[44px] rounded-xl border px-4 text-[13px] font-medium transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] ${
+                      waktu === ""
+                        ? "border-brand bg-brand text-white"
+                        : "border-line bg-chrome/60 text-ink hover:border-line-strong hover:bg-fill"
+                    }`}
+                  >
+                    Semua waktu
+                  </button>
+                  {tahunList.map((t) => {
+                    const active = waktu === t;
+                    return (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => {
+                          setWaktu(t);
+                          setPage(1);
+                        }}
+                        aria-pressed={active}
+                        className={`min-h-[44px] rounded-xl border px-4 font-mono text-[13px] tabular-nums transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] ${
+                          active
+                            ? "border-brand bg-brand text-white"
+                            : "border-line bg-chrome/60 text-ink hover:border-line-strong hover:bg-fill"
+                        }`}
+                      >
+                        {t}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-3 border-t border-line px-6 pt-4 pb-[calc(20px+env(safe-area-inset-bottom))]">
               {hasFilters && (
                 <button
                   type="button"
                   onClick={() => {
                     resetAll();
-                    setSheetOpen(false);
+                    closeSheet();
                   }}
-                  className="inline-flex h-11 flex-1 items-center justify-center rounded-xl border border-line bg-chrome text-[14px] font-medium text-ink"
+                  className="inline-flex h-11 flex-1 items-center justify-center rounded-xl border border-line bg-chrome text-[14px] font-medium text-ink transition-transform duration-150 active:scale-[0.97]"
                 >
                   Reset
                 </button>
               )}
               <button
                 type="button"
-                onClick={() => setSheetOpen(false)}
+                onClick={closeSheet}
                 data-fill
                 className="btn-fill inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-brand text-[14px] font-medium text-white"
               >

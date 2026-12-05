@@ -504,7 +504,8 @@ export default function HomeCanvas({
                     <Link
                       key={scope.slug}
                       href={`/beranda?category=${scope.slug}`}
-                      className="group flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                      data-touch-item="row"
+                      className="group flex items-center justify-between gap-4 rounded-lg px-2 py-3 first:pt-1 last:pb-1"
                     >
                       <div className="min-w-0">
                         <p className="flex items-center gap-2 text-[15px] font-medium text-ink transition-colors duration-150 group-hover:text-brand-ink">
@@ -532,6 +533,7 @@ export default function HomeCanvas({
             <Link
               key={article.slug}
               href={`/artikel/${article.slug}`}
+              data-touch-item="card"
               data-reveal="up"
               data-delay={String(0.05 * (idx + 1))}
               className="surface-card group flex flex-col justify-between rounded-2xl p-6 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-sm lg:col-span-4"
@@ -580,7 +582,7 @@ export default function HomeCanvas({
             </div>
             <Link
               href="/beranda"
-              className="group inline-flex min-h-[40px] w-fit items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[13px] font-medium text-ink transition-[background-color,border-color,box-shadow] duration-150 hover:border-line-strong hover:bg-fill hover:shadow-xs"
+              className="group inline-flex min-h-[44px] w-fit items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[13px] font-medium text-ink transition-[background-color,border-color,box-shadow,transform] duration-150 hover:border-line-strong hover:bg-fill hover:shadow-xs active:scale-[0.97]"
             >
               <span>Buka direktori penuh</span>
               <ArrowRight
@@ -600,6 +602,7 @@ export default function HomeCanvas({
                   <Link
                     key={article.slug}
                     href={`/artikel/${article.slug}`}
+                    data-touch-item="row"
                     onMouseEnter={() => setHoveredSlug(article.slug)}
                     onFocus={() => setHoveredSlug(article.slug)}
                     className={`group flex min-h-[64px] flex-col justify-between gap-2 px-3 py-4 transition-colors duration-150 sm:flex-row sm:items-center sm:gap-6 ${

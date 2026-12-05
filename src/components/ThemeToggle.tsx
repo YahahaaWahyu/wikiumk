@@ -107,7 +107,7 @@ export default function ThemeToggle() {
       onClick={toggle}
       aria-label={dark ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
       title={dark ? "Mode terang" : "Mode gelap"}
-      className="group flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface/75 text-ink transition-[background-color,border-color,transform] duration-150 hover:border-line-strong hover:bg-fill active:scale-[0.97]"
+      className="group flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line bg-surface/75 text-ink transition-[background-color,border-color,transform] duration-150 hover:border-line-strong hover:bg-fill active:scale-[0.97] md:h-9 md:w-9"
     >
       {dark ? (
         <Sun
