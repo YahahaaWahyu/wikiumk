@@ -54,6 +54,8 @@ export default function ThemeToggle() {
       Math.max(y, window.innerHeight - y),
     );
 
+    document.documentElement.classList.add("theme-switching");
+
     try {
       activeTransitionRef.current?.skipTransition();
     } catch {
@@ -67,12 +69,17 @@ export default function ThemeToggle() {
     transition.finished.catch(() => {}).finally(() => {
       if (activeTransitionRef.current === transition) {
         activeTransitionRef.current = null;
+        document.documentElement.classList.remove("theme-switching");
       }
     });
 
     try {
       await transition.ready;
     } catch {
+      if (activeTransitionRef.current === transition) {
+        activeTransitionRef.current = null;
+        document.documentElement.classList.remove("theme-switching");
+      }
       return;
     }
 
@@ -84,8 +91,8 @@ export default function ThemeToggle() {
         ],
       },
       {
-        duration: 420,
-        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+        duration: 460,
+        easing: "cubic-bezier(0.22, 0.61, 0.36, 1)",
         pseudoElement: "::view-transition-new(root)",
       },
     );

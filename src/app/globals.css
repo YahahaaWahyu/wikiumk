@@ -363,11 +363,21 @@ html.lenis body {
   padding-block: 4px;
 }
 
-/* Matikan View Transition bawaan ketika ThemeToggle menjalankan efek radial */
+/* Matikan View Transition bawaan dan transisi CSS anak saat ThemeToggle menyapu kanvas */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  will-change: clip-path;
+}
+
+:root.theme-switching *,
+:root.theme-switching *::before,
+:root.theme-switching *::after {
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
