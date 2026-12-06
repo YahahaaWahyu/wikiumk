@@ -10,6 +10,8 @@ export function Engine({ setup }: { setup?: () => void | Promise<void> }) {
   const mode = useRef<"idle" | "push" | "pop">("idle");
   const first = useRef(true);
   const safetyTimer = useRef<number | null>(null);
+  const safetyFired = useRef(false);
+  const lastPath = useRef<string | null>(null);
 
   useEffect(() => {
     let raf = 0;
@@ -64,6 +66,7 @@ export function Engine({ setup }: { setup?: () => void | Promise<void> }) {
       e.preventDefault();
       if (mode.current !== "idle") return;
       mode.current = "push";
+      safetyFired.current = false;
       const href = url.pathname + url.search + url.hash;
       router.prefetch(href);
       await leave();
@@ -74,13 +77,21 @@ export function Engine({ setup }: { setup?: () => void | Promise<void> }) {
       safetyTimer.current = window.setTimeout(() => {
         if (mode.current === "push") {
           mode.current = "idle";
+          safetyFired.current = true;
           enter({ transition: true, scrollTop: false });
         }
       }, 1800);
     };
 
     const onPop = () => {
+      // Mundur antar entri hash tidak mengubah pathname, jadi efek pemanggilan
+      // tidak jalan. Tanpa guard ini mode tersangkut di "pop" sampai selamanya.
+      if (location.pathname === lastPath.current) {
+        mode.current = "idle";
+        return;
+      }
       mode.current = "pop";
+      safetyFired.current = false;
       cleanup();
     };
 
@@ -94,6 +105,9 @@ export function Engine({ setup }: { setup?: () => void | Promise<void> }) {
   }, [router]);
 
   useEffect(() => {
+    // Dipakai location.pathname supaya formatnya persis sama dengan yang dibaca
+    // onPop, apa pun normalisasi yang dilakukan router.
+    lastPath.current = location.pathname;
     if (first.current) {
       first.current = false;
       return;
@@ -103,8 +117,12 @@ export function Engine({ setup }: { setup?: () => void | Promise<void> }) {
       safetyTimer.current = null;
     }
     const pop = mode.current === "pop";
+    // Safety sudah mengangkat tirai lebih dulu, jadi isi baru cukup dipasang
+    // tanpa memutar animasi tirai untuk kedua kalinya.
+    const reused = safetyFired.current;
+    safetyFired.current = false;
     mode.current = "idle";
-    enter({ transition: !pop, scrollTop: !pop });
+    enter({ transition: !pop && !reused, scrollTop: !pop });
   }, [pathname]);
 
   return null;

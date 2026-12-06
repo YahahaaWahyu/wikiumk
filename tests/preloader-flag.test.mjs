@@ -11,9 +11,12 @@ const match = source.match(/const initFlags = `([\s\S]*?)`;/);
 assert.ok(match, "initFlags tidak ditemukan di src/app/layout.tsx");
 const initFlags = match[1];
 
+// Jumlah titikan sampai pengaman menyerah, harus sama dengan batas di layout.tsx.
+const SAFETY_TICKS = 15;
+
 function flagsOf({ reduceMotion }) {
   const classes = new Set();
-  const timeouts = [];
+  const intervals = [];
   const documentElement = {
     classList: {
       add: (...names) => names.forEach((name) => classes.add(name)),
@@ -28,15 +31,18 @@ function flagsOf({ reduceMotion }) {
   run(
     {
       matchMedia,
-      setTimeout: (fn, ms) => {
-        timeouts.push({ fn, ms });
-        return timeouts.length;
+      setInterval: (fn, ms) => {
+        intervals.push({ fn, ms, cleared: false });
+        return intervals.length;
+      },
+      clearInterval: (id) => {
+        if (intervals[id - 1]) intervals[id - 1].cleared = true;
       },
     },
     { documentElement },
     { getItem: () => null },
   );
-  return { classes, timeouts };
+  return { classes, intervals };
 }
 
 test("preloader menyala pada setiap pemuatan dokumen penuh", () => {
@@ -46,16 +52,30 @@ test("preloader menyala pada setiap pemuatan dokumen penuh", () => {
 });
 
 test("reduce motion tetap mematikan preloader", () => {
-  const { classes } = flagsOf({ reduceMotion: true });
+  const { classes, intervals } = flagsOf({ reduceMotion: true });
   assert.ok(!classes.has("is-preloading"));
   assert.ok(!classes.has("motion"));
+  assert.equal(intervals.length, 0, "reduce motion tidak boleh menjadwalkan pengaman");
 });
 
 test("bundle gagal tetap melepas is-preloading lewat timer sendiri", () => {
-  const { classes, timeouts } = flagsOf({ reduceMotion: false });
+  const { classes, intervals } = flagsOf({ reduceMotion: false });
   assert.ok(classes.has("is-preloading"));
-  const safety = timeouts.find((t) => t.ms === 3000);
-  assert.ok(safety, "inline script tidak menjadwalkan timer pengaman 3000 milidetik");
-  safety.fn();
+  const tick = intervals[0];
+  assert.ok(tick, "inline script tidak menitik pengaman sama sekali");
+  assert.equal(tick.ms, 1000, "pengaman harus menitik tiap detik");
+  for (let i = 0; i < SAFETY_TICKS; i++) tick.fn();
   assert.ok(!classes.has("is-preloading"));
+  assert.ok(!classes.has("motion"), "motion harus ikut dilepas supaya HTML statis terpakai");
+  assert.ok(tick.cleared, "pengaman harus berhenti setelah menyerah");
+});
+
+test("penutup tidak dicabut selama aplikasi belum sempat boot", () => {
+  const { classes, intervals } = flagsOf({ reduceMotion: false });
+  const tick = intervals[0];
+  classes.add("is-booted");
+  for (let i = 0; i < SAFETY_TICKS * 3; i++) tick.fn();
+  assert.ok(classes.has("is-preloading"), "boot yang lambat tidak boleh kehilangan penutup");
+  assert.ok(classes.has("motion"));
+  assert.ok(tick.cleared, "pengaman berhenti begitu aplikasi menandai diri boot");
 });

@@ -23,7 +23,11 @@ export const metadata: Metadata = {
   },
 };
 
-const initFlags = `(function(){try{var d=document.documentElement;d.classList.add('js');var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(!rm){d.classList.add('motion','is-preloading');}window.setTimeout(function(){d.classList.remove('is-preloading');},3000);var t=localStorage.getItem('theme');var m=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(t===null&&m))d.classList.add('dark');}catch(e){}})();`;
+// Pengaman untuk bundle yang gagal dimuat. Polanya menitik setiap detik lalu
+// berhenti begitu aplikasi menandai diri sudah boot, supaya timer tidak pernah
+// mencabut penutup sebelum animasi siap seperti yang terjadi di jaringan lambat.
+// shortcut: batasnya 15 detik, naikkan bila boot terukur lebih lambat dari itu.
+const initFlags = `(function(){try{var d=document.documentElement;d.classList.add('js');var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(!rm){d.classList.add('motion','is-preloading');var n=0,w=window.setInterval(function(){if(d.classList.contains('is-booted')){window.clearInterval(w);}else if(++n>=15){d.classList.remove('is-preloading','motion');window.clearInterval(w);}},1000);}var t=localStorage.getItem('theme');var m=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(t===null&&m))d.classList.add('dark');}catch(e){}})();`;
 
 const jsonLd = {
   "@context": "https://schema.org",
