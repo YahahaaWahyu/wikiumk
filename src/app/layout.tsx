@@ -57,28 +57,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="curtain__progress" />
         </div>
         <div id="preloader" aria-hidden="true">
-          <div className="preloader__bg" />
-          <div className="preloader__grid" />
-          <div className="preloader__inner">
-            <div className="preloader__top">
-              <Image
-                src="/logo/logo-dark.svg"
-                alt=""
-                width={94}
-                height={36}
-                unoptimized
-                priority
-                className="preloader__logo"
-              />
-              <span className="preloader__tag">Universitas Muria Kudus</span>
-            </div>
-            <p className="preloader__title">
-              Arsip pengetahuan akademik dan kabar mahasiswa dalam satu jendela.
-            </p>
-            <div className="preloader__bottom">
-              <span className="preloader__label">Portal Mahasiswa · Kudus</span>
-              <span className="preloader__count">00</span>
-            </div>
+          <div className="preloader__panel preloader__panel--accent" />
+          <div className="preloader__panel preloader__panel--main" />
+          <div className="preloader__mark">
+            <Image
+              src="/logo/logo-dark.svg"
+              alt=""
+              width={94}
+              height={36}
+              unoptimized
+              priority
+              className="preloader__logo"
+            />
           </div>
         </div>
         {children}

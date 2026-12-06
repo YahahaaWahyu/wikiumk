@@ -204,7 +204,7 @@ html.lenis body {
   color: #ffffff;
 }
 
-/* Preloader tiap pemuatan dokumen penuh yang menyatu dengan transisi grid ubin */
+/* Onboarding layar datar dengan wordmark yang terbuka lalu seluruh isi mengangkat */
 #preloader {
   position: fixed;
   inset: 0;
@@ -220,97 +220,30 @@ html.is-preloading #preloader {
   display: flex;
 }
 
-.preloader__bg {
+.preloader__panel {
   position: absolute;
   inset: 0;
+}
+
+.preloader__panel--accent {
+  background: var(--brand);
+}
+
+.preloader__panel--main {
   background: var(--curtain);
 }
 
-.preloader__grid {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  align-content: start;
-  justify-content: start;
-  pointer-events: none;
-}
-
-.preloader__tile {
-  width: 100%;
-  height: 100%;
-  background: var(--curtain);
-  opacity: 1;
-}
-
-.preloader__inner {
+.preloader__mark {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  width: 100%;
-  height: 100%;
-  padding: clamp(24px, 4vw, 56px);
-}
-
-.preloader__top {
-  display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .preloader__logo {
-  height: 32px;
+  height: clamp(64px, 12vw, 160px);
   width: auto;
-  opacity: 0.96;
-}
-
-.preloader__tag {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.68);
-}
-
-.preloader__title {
-  max-width: 18ch;
-  font-family: var(--font-serif);
-  font-size: clamp(2rem, 4.4vw, 4rem);
-  font-weight: 400;
-  line-height: 1.06;
-  letter-spacing: -0.03em;
-  color: rgba(255, 255, 255, 0.94);
-}
-
-.preloader__bottom {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  padding-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-.preloader__label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.56);
-}
-
-.preloader__count {
-  font-family: var(--font-serif);
-  font-size: clamp(5rem, 15vw, 12rem);
-  font-weight: 400;
-  line-height: 0.82;
-  letter-spacing: -0.05em;
-  font-variant-numeric: tabular-nums;
-  color: #ffffff;
 }
 
 /* Lapisan Liquid Glass Apple HIG untuk kontrol mengambang di atas kanvas */

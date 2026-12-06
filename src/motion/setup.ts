@@ -37,22 +37,20 @@ export function setupMotion(): Promise<void> | void {
     const preloader = document.getElementById("preloader");
     if (preloader && !prefersReducedMotion()) {
       preloaderPromise = new Promise<void>((resolve) => {
-        const bg = preloader.querySelector<HTMLElement>(".preloader__bg");
-        const grid = preloader.querySelector<HTMLElement>(".preloader__grid");
-        const inner = preloader.querySelector<HTMLElement>(".preloader__inner");
-        const countEl = preloader.querySelector<HTMLElement>(".preloader__count");
+        const panels = Array.from(preloader.querySelectorAll<HTMLElement>(".preloader__panel"));
+        const mark = preloader.querySelector<HTMLElement>(".preloader__mark");
+        const logo = preloader.querySelector<HTMLElement>(".preloader__logo");
 
         const finish = () => {
           root.classList.remove("is-preloading");
           resolve();
         };
 
-        if (!grid || !inner || !countEl) {
+        if (!mark || !logo || !panels.length) {
           finish();
           return;
         }
 
-        const state = { val: 0 };
         let settled = false;
         const safety = window.setTimeout(() => {
           if (!settled) {
@@ -61,68 +59,37 @@ export function setupMotion(): Promise<void> | void {
           }
         }, 3500);
 
-        const tl = gsap.timeline();
-        tl.to(state, {
-          val: 92,
-          duration: 0.72,
-          ease: "power2.out",
-          onUpdate: () => {
-            countEl.textContent = String(Math.round(state.val)).padStart(2, "0");
-          },
-        });
+        const reveal = gsap.timeline();
+        reveal.fromTo(
+          logo,
+          { clipPath: "inset(100% 0% 0% 0%)", yPercent: 60 },
+          { clipPath: "inset(0% 0% 0% 0%)", yPercent: 0, duration: 0.5, ease: "expo.out" },
+        );
 
         Promise.all([
-          tl.then(),
+          reveal.then(),
           document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve(),
         ]).then(() => {
           if (settled) return;
-          gsap.to(state, {
-            val: 100,
-            duration: 0.22,
-            ease: "power1.out",
-            onUpdate: () => {
-              countEl.textContent = String(Math.round(state.val)).padStart(2, "0");
-            },
-            onComplete: () => {
-              if (settled) return;
-              settled = true;
-              window.clearTimeout(safety);
-
-              const { cols, rows, cell } = computeTransitionGrid(innerWidth, innerHeight);
-              const total = cols * rows;
-              grid.style.gridTemplateColumns = `repeat(${cols}, ${cell}px)`;
-              grid.style.gridTemplateRows = `repeat(${rows}, ${cell}px)`;
-              const frag = document.createDocumentFragment();
-              const tiles: HTMLElement[] = [];
-              for (let i = 0; i < total; i++) {
-                const tile = document.createElement("div");
-                tile.className = "preloader__tile";
-                frag.appendChild(tile);
-                tiles.push(tile);
-              }
-              grid.replaceChildren(frag);
-              if (bg) bg.style.opacity = "0";
-
-              // Sinkronkan terbukanya grid ubin dengan intro hero tepat saat tirai mulai tersingkap.
-              resolve();
-
-              const order = shuffleIndices(total);
-              const batches = batchTiles(tiles, order);
-              const step = batches.length > 1 ? 0.16 / (batches.length - 1) : 0;
-              const exitTl = gsap.timeline({
-                onComplete: () => {
-                  root.classList.remove("is-preloading");
+          gsap.delayedCall(0.25, () => {
+            if (settled) return;
+            settled = true;
+            window.clearTimeout(safety);
+            // Intro hero mulai bersamaan dengan pengangkatan setelah jeda tenang.
+            resolve();
+            gsap
+              .timeline({ onComplete: finish })
+              .to(
+                [...panels, mark],
+                {
+                  clipPath: "inset(0% 0% 75% 0%)",
+                  yPercent: -25,
+                  duration: 0.7,
+                  ease: "expo.inOut",
+                  stagger: { from: "end", each: 0.075 },
                 },
-              });
-              exitTl.to(inner, { y: -16, opacity: 0, duration: 0.2, ease: "power2.in" }, 0);
-              batches.forEach((group, pos) => {
-                exitTl.to(
-                  group,
-                  { opacity: 0, duration: 0.1, ease: "power1.inOut" },
-                  0.04 + pos * step,
-                );
-              });
-            },
+                0,
+              );
           });
         });
       });
