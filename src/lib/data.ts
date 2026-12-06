@@ -1,7 +1,3 @@
-// Bentuk objek mengikuti public/openapi.yaml v0.4.0. Berkas ini hanya berisi
-// tipe dan utilitas bersama, data artikel dibaca dari database lewat
-// src/lib/articles.ts supaya tidak ada salinan kedua.
-
 export interface CategoryRef {
   slug: string;
   name: string;
@@ -37,17 +33,20 @@ export interface Pagination {
   totalPages: number;
 }
 
-// K-4, jumlah artikel per halaman tetap 10 sehingga kontrol halaman tidak dibuat.
 export const PER_PAGE = 10;
 
-export function categoryChipClass(slug: string) {
-  if (slug === "akademik") return "bg-brand text-white";
-  if (slug === "organisasi") return "bg-[#48cb8f] text-zinc-900";
-  return "bg-chrome text-muted";
+export function categoryDotClass(slug: string) {
+  if (slug === "akademik") return "bg-brand-ink";
+  if (slug === "organisasi") return "bg-warm";
+  return "bg-muted";
 }
 
-// Satu format tanggal untuk seluruh situs, 12 Jan 2026. Dihitung dari UTC
-// supaya tanggal tengah malam tidak bergeser ke hari sebelumnya.
+export function categoryChipClass(slug: string) {
+  if (slug === "akademik") return "border border-line bg-chrome text-ink";
+  if (slug === "organisasi") return "border border-line bg-chrome text-ink";
+  return "border border-line bg-chrome text-muted";
+}
+
 export function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString("id-ID", {
     day: "2-digit",

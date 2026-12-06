@@ -19,7 +19,10 @@ export const mdxOptions: SerializeOptions = {
       [
         rehypePrettyCode,
         {
-          theme: "github-light",
+          theme: {
+            light: "github-light",
+            dark: "github-dark",
+          },
           keepBackground: false,
           // Fallback bahasa agar fence tanpa bahasa ikut diproses menjadi
           // <figure>; tanpa ini plugin melewatkannya (if (!lang) return) dan

@@ -1,12 +1,24 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import ArticleForm from "@/components/ArticleForm";
+import Footer from "@/components/Footer";
+import Navbar from "@/components/Navbar";
 import { findArticle, getCategories } from "@/lib/articles";
 
-// Params dibaca langsung di komponen, jadi route ini dirender blocking.
-// Baris ini mematikan validasi prerender, bukan memblokir navigasi.
 export const instant = false;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const article = await findArticle(slug);
+  return {
+    title: article ? `Ubah ${article.title}` : "Ubah Artikel",
+    description: "Sunting konten dan ringkasan artikel Wiki UMK.",
+  };
+}
 
 export default async function EditArticle({
   params,
@@ -14,14 +26,17 @@ export default async function EditArticle({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [article, categories] = await Promise.all([findArticle(slug), getCategories()]);
+  const [article, categories] = await Promise.all([
+    findArticle(slug),
+    getCategories(),
+  ]);
   if (!article) notFound();
 
   return (
     <>
       <Navbar variant="admin" />
-      <main className="px-4 pt-12 pb-10 lg:px-[120px]">
-        <div className="max-w-[800px]">
+      <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
+        <div className="mx-auto w-full max-w-[1160px] px-4 pt-8 pb-20 sm:px-6 lg:px-10">
           <ArticleForm mode="edit" article={article} categories={categories} />
         </div>
       </main>

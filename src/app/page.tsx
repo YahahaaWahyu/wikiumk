@@ -1,21 +1,32 @@
-import HeroMarquee from "@/components/HeroMarquee";
-import ThemeToggle from "@/components/ThemeToggle";
-import { listAllArticles } from "@/lib/articles";
+import Footer from "@/components/Footer";
+import HomeCanvas from "@/components/HomeCanvas";
+import Navbar from "@/components/Navbar";
+import { getCategories, listAllArticles } from "@/lib/articles";
 
-// Kartu marquee menampilkan hitungan baca terbaru, jadi dibaca dari database
-// per-request. Baris ini mematikan validasi instant-navigation.
+// Data dibaca per permintaan agar jumlah baca dan daftar artikel selalu segar.
 export const instant = false;
 
 export default async function Home() {
-  const articles = await listAllArticles();
+  const [articles, categories] = await Promise.all([
+    listAllArticles(),
+    getCategories(),
+  ]);
+
+  // Hanya artikel unggulan yang butuh isi lengkap untuk kutipan dan estimasi
+  // waktu baca. shortcut: sisanya dikosongkan, naikkan lagi kalau ada bagian baru
+  // yang menampilkan isi artikel selain kartu unggulan.
+  const featured = [...articles].sort((a, b) => b.readCount - a.readCount)[0];
+  const previews = featured
+    ? articles.map((a) => (a.slug === featured.slug ? a : { ...a, content: "" }))
+    : articles;
 
   return (
-    <main className="relative">
-      {/* Toggle floating di pojok kanan atas, sama posisinya dengan navbar halaman lain */}
-      <div className="absolute right-6 top-5 z-20 lg:right-[120px]">
-        <ThemeToggle variant="hero" />
-      </div>
-      <HeroMarquee articles={articles} />
-    </main>
+    <>
+      <Navbar floating />
+      <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
+        <HomeCanvas articles={previews} categories={categories} />
+      </main>
+      <Footer />
+    </>
   );
 }

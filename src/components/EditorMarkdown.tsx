@@ -1,5 +1,7 @@
+"use client";
+
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { flushSync, createPortal } from "react-dom";
+import { flushSync } from "react-dom";
 import { MDXRemote, type MDXRemoteSerializeResult } from "next-mdx-remote";
 import { serializePreview } from "@/lib/serialize-preview";
 import { mdxComponents } from "@/components/mdx";
@@ -51,14 +53,10 @@ import {
 import "katex/dist/katex.min.css";
 
 const toolbarButton =
-  "flex h-7 min-w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-paper px-1.5 text-[13px] hover:bg-chrome";
-// Baris tombol utama; discroll ke kanan bila tidak muat di layar sempit,
-// scrollbar disembunyikan supaya toolbar tetap satu baris.
+  "flex h-8 min-w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-surface px-2 text-[13px] text-ink transition-colors hover:bg-fill";
 const toolbarRow =
   "flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
-// Judul kelompok di menu "..." memakai sentence case seperti referensi.
-const judulBagian =
-  "px-2 pb-1 pt-2 text-[12px] font-medium text-muted";
+const judulBagian = "px-2 pb-1 pt-2 text-[12px] font-medium text-muted";
 const daftarEmoji = ["😀", "🎉", "✅", "❌", "⭐", "💡", "📌", "⚠️", "🔗", "📚", "🎓", "💬"];
 const daftarWarna = [
   { label: "Merah", hex: "#d32f2f" },
@@ -68,11 +66,10 @@ const daftarWarna = [
   { label: "Abu", hex: "#616161" },
 ];
 const headingIkon = [Heading1, Heading2, Heading3, Heading4, Heading5, Heading6];
+
 type AlatMenu = {
   label: string;
   Ikon: LucideIcon;
-  // Rencana edit murni (tanpa ref) agar aman dibangun saat render;
-  // `jalankan` dipanggil hanya saat baris diklik.
   plan: (t: string, f: number, s: number) => EditPlan | EditPlan[];
 };
 
@@ -108,7 +105,6 @@ function specHeading(level: string): BlockSpec {
   };
 }
 
-/** Sisipkan blok yang butuh baris kosong di sekelilingnya. */
 function blokInsert(text: string, selEnd: number, body: string) {
   const pad = text.length === 0 ? "" : "\n\n";
   const tail = selEnd === text.length ? "" : "\n";
@@ -134,7 +130,6 @@ function ToolButton({
       type="button"
       title={label}
       aria-label={label}
-      // Cegah blur supaya seleksi textarea tidak hilang saat tombol diklik.
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
       className={toolbarButton}
@@ -144,7 +139,6 @@ function ToolButton({
   );
 }
 
-/** Baris menu — ikon + label; penutupan menu diurus pemanggil. */
 function MenuRow({
   label,
   Ikon,
@@ -159,13 +153,12 @@ function MenuRow({
       type="button"
       title={label}
       aria-label={label}
-      // Cegah blur supaya seleksi textarea tidak hilang saat baris diklik.
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
-      className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] hover:bg-chrome"
+      className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] text-ink hover:bg-chrome"
     >
-      <Ikon size={18} strokeWidth={1.5} className="shrink-0 text-muted" aria-hidden />
-      {label}
+      <Ikon size={16} strokeWidth={1.6} className="shrink-0 text-muted" aria-hidden="true" />
+      <span>{label}</span>
     </button>
   );
 }
@@ -185,20 +178,12 @@ export default function EditorMarkdown({
   const [preview, setPreview] = useState<PreviewState>({ status: "loading" });
   const [menuAlat, setMenuAlat] = useState(false);
   const [menuHeading, setMenuHeading] = useState(false);
-  const [posHeading, setPosHeading] = useState<{
-    left: number;
-    top: number;
-    naik: boolean;
-  }>({ left: 0, top: 0, naik: false });
+  const [headingUp, setHeadingUp] = useState(false);
   const [cari, setCari] = useState("");
   const taRef = useRef<HTMLTextAreaElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
   const kosong = !value.trim();
 
-  // Pratinjau dikompilasi hanya saat tabnya terbuka, jadi mengetik di tab Tulis
-  // tidak memanggil server. Deounce 500ms menjaga compile tetap jalan setelah
-  // pengguna berhenti mengetik. setState hanya di dalam callback async, aturan
-  // react-hooks melarang panggilan sinkron di badan effect.
   useEffect(() => {
     if (tab !== "pratinjau" || kosong) return;
     let cancelled = false;
@@ -223,7 +208,6 @@ export default function EditorMarkdown({
     };
   }, [tab, value, kosong]);
 
-  // Tutup menu "..." dan dropdown heading saat klik di luar atau Escape.
   useEffect(() => {
     if (!menuAlat && !menuHeading) return;
     const onDown = (e: MouseEvent) => {
@@ -244,11 +228,6 @@ export default function EditorMarkdown({
     };
   }, [menuAlat, menuHeading]);
 
-  /**
-   * Jalankan rencana edit: pindah ke tab Tulis dulu bila sedang di Pratinjau
-   * (flushSync agar textarea langsung terpasang), lalu terapkan lewat
-   * execCommand agar riwayat undo bawaan textarea tetap hidup.
-   */
   const jalankan = (fn: (t: string, f: number, s: number) => EditPlan | EditPlan[]) => {
     if (tab !== "tulis") flushSync(() => setTab("tulis"));
     const ta = taRef.current;
@@ -259,8 +238,6 @@ export default function EditorMarkdown({
       ta.setSelectionRange(plan.from, plan.to);
       const ok = document.execCommand("insertText", false, plan.insert);
       if (!ok) {
-        // Cadangan bila execCommand ditolak: set nilai + event input agar
-        // onChange React tetap terpanggil (riwayat undo tidak terjaga).
         const set = Object.getOwnPropertyDescriptor(
           HTMLTextAreaElement.prototype,
           "value",
@@ -278,7 +255,6 @@ export default function EditorMarkdown({
   const bungkus = (before: string, after: string, placeholderText: string) =>
     jalankan((t, f, s) => wrapPlan(t, f, s, before, after, placeholderText));
 
-  // Isi menu "...": baris berkelompok seperti menu "More tools" referensi.
   const menuBagian: { judul: string; items: AlatMenu[] }[] = [
     {
       judul: "Sisipan",
@@ -449,116 +425,104 @@ export default function EditorMarkdown({
     warnaTampil.length === 0;
 
   return (
-    <div className="w-full max-w-[800px] overflow-hidden rounded-lg border border-line">
-      <div className="flex h-8 items-stretch bg-chrome text-[13px]">
-        <button
-          type="button"
-          onClick={() => setTab("tulis")}
-          aria-pressed={tab === "tulis"}
-          className={
-            tab === "tulis"
-              ? "flex items-center rounded-t-md bg-paper px-5"
-              : "flex items-center px-5 text-muted"
-          }
-        >
-          Tulis
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab("pratinjau")}
-          aria-pressed={tab === "pratinjau"}
-          className={
-            tab === "pratinjau"
-              ? "flex items-center rounded-t-md bg-paper px-5"
-              : "flex items-center px-5 text-muted"
-          }
-        >
-          Pratinjau
-        </button>
+    <div className="surface-card rounded-2xl border border-line-strong">
+      <div className="flex items-center justify-between gap-3 rounded-t-2xl border-b border-line bg-chrome/60 px-3 py-2">
+        <div className="inline-flex rounded-lg bg-chrome p-1">
+          <button
+            type="button"
+            onClick={() => setTab("tulis")}
+            aria-pressed={tab === "tulis"}
+            className={`rounded px-4 py-1 text-[13px] font-medium transition-colors duration-150 ${
+              tab === "tulis" ? "bg-surface text-ink shadow-xs" : "text-muted hover:text-ink"
+            }`}
+          >
+            Tulis
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("pratinjau")}
+            aria-pressed={tab === "pratinjau"}
+            className={`rounded px-4 py-1 text-[13px] font-medium transition-colors duration-150 ${
+              tab === "pratinjau" ? "bg-surface text-ink shadow-xs" : "text-muted hover:text-ink"
+            }`}
+          >
+            Pratinjau
+          </button>
+        </div>
+
+        <span className="hidden font-mono text-[12px] text-muted sm:inline">
+          Markdown didukung
+        </span>
       </div>
 
-      <div className="border-b border-line px-2 py-1.5 text-[13px]">
-        <div className="flex items-center gap-1">
-          {/* Tombol utama; di layar sempit baris ini discroll ke kanan. */}
-          <div className={`min-w-0 flex-1 ${toolbarRow}`}>
-            <div data-heading ref={headingRef} className="relative">
-              <ToolButton
-                label="Tingkat judul"
-                onClick={() => {
-                  if (!menuHeading && headingRef.current) {
-                    const r = headingRef.current.getBoundingClientRect();
-                    // Portal ke body agar tidak terpotong baris toolbar yang
-                    // overflow-x; buka ke atas bila ruang di bawah kurang.
-                    const naik = window.innerHeight - r.bottom < 200;
-                    setPosHeading({
-                      left: r.left + window.scrollX,
-                      top: (naik ? r.top - 4 : r.bottom + 4) + window.scrollY,
-                      naik,
-                    });
-                  }
-                  setMenuHeading((v) => !v);
-                }}
+      <div className="border-b border-line bg-surface px-3 py-2 text-[13px]">
+        <div className="flex items-center gap-1.5">
+          <div data-heading ref={headingRef} className="relative shrink-0">
+            <ToolButton
+              label="Tingkat judul"
+              onClick={() => {
+                if (!menuHeading && headingRef.current) {
+                  const r = headingRef.current.getBoundingClientRect();
+                  setHeadingUp(window.innerHeight - r.bottom < 220);
+                }
+                setMenuHeading((v) => !v);
+              }}
+            >
+              <span className="flex items-center gap-1">
+                <Heading size={16} strokeWidth={1.6} aria-hidden="true" />
+                <ChevronDown size={14} strokeWidth={1.6} aria-hidden="true" />
+              </span>
+            </ToolButton>
+            {menuHeading && (
+              <div
+                className={`dropdown-pop surface-card absolute left-0 z-30 w-[160px] max-w-[calc(100vw-24px)] rounded-xl p-1 shadow-xl ${
+                  headingUp ? "bottom-full mb-2 origin-bottom-left" : "top-full mt-2 origin-top-left"
+                }`}
               >
-                <span className="flex items-center gap-0.5">
-                  <Heading size={18} strokeWidth={1.5} aria-hidden />
-                  <ChevronDown size={18} strokeWidth={1.5} aria-hidden />
-                </span>
-              </ToolButton>
-            </div>
-            {menuHeading &&
-              createPortal(
-                <div
-                  data-heading
-                  style={{
-                    left: posHeading.left,
-                    top: posHeading.top,
-                    transform: posHeading.naik ? "translateY(-100%)" : undefined,
-                  }}
-                  className="absolute z-50 w-[150px] max-w-[calc(100vw-24px)] rounded-lg border border-line bg-paper p-1 shadow-lg"
-                >
-                  {[1, 2, 3, 4, 5, 6].map((n) => (
-                    <MenuRow
-                      key={n}
-                      label={`Heading ${n}`}
-                      Ikon={headingIkon[n - 1]}
-                      onClick={() => {
-                        jalankan((t, f, s) =>
-                          toggleBlockPlan(t, f, s, specHeading("#".repeat(n))),
-                        );
-                        setMenuHeading(false);
-                      }}
-                    />
-                  ))}
-                </div>,
-                document.body,
-              )}
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <MenuRow
+                    key={n}
+                    label={`Heading ${n}`}
+                    Ikon={headingIkon[n - 1]}
+                    onClick={() => {
+                      jalankan((t, f, s) =>
+                        toggleBlockPlan(t, f, s, specHeading("#".repeat(n))),
+                      );
+                      setMenuHeading(false);
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
 
+          <div className={`min-w-0 flex-1 ${toolbarRow}`}>
             <ToolButton label="Tebal" onClick={() => bungkus("**", "**", "teks")}>
-              <Bold size={18} strokeWidth={1.5} aria-hidden />
+              <Bold size={16} strokeWidth={1.6} aria-hidden="true" />
             </ToolButton>
             <ToolButton label="Miring" onClick={() => bungkus("*", "*", "teks")}>
-              <Italic size={18} strokeWidth={1.5} aria-hidden />
+              <Italic size={16} strokeWidth={1.6} aria-hidden="true" />
             </ToolButton>
             <ToolButton label="Bawah" onClick={() => bungkus("<u>", "</u>", "teks")}>
-              <Underline size={18} strokeWidth={1.5} aria-hidden />
+              <Underline size={16} strokeWidth={1.6} aria-hidden="true" />
             </ToolButton>
             <ToolButton label="Coret" onClick={() => bungkus("~~", "~~", "teks")}>
-              <Strikethrough size={18} strokeWidth={1.5} aria-hidden />
+              <Strikethrough size={16} strokeWidth={1.6} aria-hidden="true" />
             </ToolButton>
           </div>
 
           <div data-alat-lain className="relative shrink-0">
             <ToolButton label="Alat lainnya" onClick={() => setMenuAlat((v) => !v)}>
-              <Ellipsis size={18} strokeWidth={1.5} aria-hidden />
+              <Ellipsis size={16} strokeWidth={1.6} aria-hidden="true" />
             </ToolButton>
             {menuAlat && (
-              <div className="absolute right-0 top-full z-20 mt-1 flex max-h-[240px] w-[256px] max-w-[calc(100vw-48px)] flex-col overflow-y-auto rounded-lg border border-line bg-paper p-1 shadow-lg">
-                <div className="sticky top-0 z-10 bg-paper pb-1">
+              <div className="dropdown-pop surface-card origin-top-right absolute right-0 top-full z-20 mt-2 flex max-h-[260px] w-[264px] max-w-[calc(100vw-48px)] flex-col overflow-y-auto rounded-xl p-1 shadow-xl">
+                <div className="sticky top-0 z-10 bg-surface pb-2">
                   <Search
-                    size={18}
-                    strokeWidth={1.5}
-                    className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-muted"
-                    aria-hidden
+                    size={15}
+                    strokeWidth={1.6}
+                    className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted"
+                    aria-hidden="true"
                   />
                   <input
                     type="text"
@@ -566,7 +530,7 @@ export default function EditorMarkdown({
                     onChange={(e) => setCari(e.target.value)}
                     placeholder="Cari alat..."
                     aria-label="Cari alat"
-                    className="h-7 w-full rounded-lg border border-line bg-paper pl-7 pr-2 text-[13px] placeholder:text-muted focus:outline-none"
+                    className="h-8 w-full rounded-lg border border-line bg-chrome/50 pl-8 pr-2 text-[13px] text-ink placeholder:text-muted focus:outline-none"
                   />
                 </div>
                 {menuBagian.map(({ judul, items }) => {
@@ -592,7 +556,7 @@ export default function EditorMarkdown({
 
                 {emojiTampil.length > 0 && (
                   <div className="mt-1">
-                    <div className={judulBagian}>Emoji</div>
+                    <div className={judulBagian}>Emoji konten</div>
                     <div className="flex flex-wrap gap-1 px-2">
                       {emojiTampil.map((e) => (
                         <ToolButton
@@ -609,8 +573,8 @@ export default function EditorMarkdown({
 
                 {warnaTampil.length > 0 && (
                   <div className="mt-1">
-                    <div className={judulBagian}>Warna</div>
-                    <div className="flex flex-wrap gap-1 px-2">
+                    <div className={judulBagian}>Warna teks</div>
+                    <div className="flex flex-wrap gap-1.5 px-2 pb-1">
                       {warnaTampil.map((w) => (
                         <button
                           key={w.hex}
@@ -645,31 +609,27 @@ export default function EditorMarkdown({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="block h-[214px] w-full resize-none px-3 py-3 text-[13px] leading-5 placeholder:text-muted focus:outline-none"
+          className="block min-h-[320px] w-full resize-y rounded-b-2xl bg-surface px-4 py-4 font-mono text-[14px] leading-[1.65] text-ink placeholder:text-muted focus:outline-none"
         />
       ) : (
-        <div className="h-[214px] overflow-y-auto px-3 py-3">
+        <div className="min-h-[320px] max-h-[520px] overflow-y-auto rounded-b-2xl bg-surface px-4 py-4">
           {kosong ? (
-            <p className="text-[13px] leading-5 text-muted">
+            <p className="text-[14px] text-muted">
               Belum ada isi untuk dipratinjau.
             </p>
           ) : preview.status === "loading" ? (
-            <p className="text-[13px] leading-5 text-muted">Memuat pratinjau…</p>
+            <p className="text-[14px] text-muted">Memuat pratinjau...</p>
           ) : preview.status === "error" ? (
-            <p className="text-[13px] leading-5 text-muted">
-              Pratinjau gagal dimuat: {preview.message}
+            <p className="text-[14px] text-red-600 dark:text-red-400">
+              Pratinjau gagal dimuat ({preview.message})
             </p>
           ) : preview.status === "ok" ? (
-            <div className="text-[15px] leading-[26px] break-words">
+            <div className="text-[16px] leading-[1.7] break-words">
               <MDXRemote {...preview.result} components={mdxComponents} />
             </div>
           ) : null}
         </div>
       )}
-
-      <div className="flex h-8 items-center bg-chrome px-3 text-[13px] text-muted">
-        Markdown didukung
-      </div>
     </div>
   );
 }

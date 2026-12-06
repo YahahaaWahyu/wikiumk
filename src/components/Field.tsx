@@ -1,5 +1,5 @@
 export const inputClass =
-  "h-10 w-full rounded-lg border border-line bg-paper px-3 text-[13px] placeholder:text-muted";
+  "h-11 w-full rounded-xl border border-line-strong bg-surface px-4 text-[15px] text-ink placeholder:text-muted transition-colors duration-150 focus:border-brand focus:outline-none";
 
 export default function Field({
   htmlFor,
@@ -15,7 +15,7 @@ export default function Field({
   return (
     <div>
       <div className="flex items-baseline justify-between gap-4">
-        <label htmlFor={htmlFor} className="text-[13px] font-medium">
+        <label htmlFor={htmlFor} className="text-[14px] font-medium text-ink">
           {label}
         </label>
         {counter}

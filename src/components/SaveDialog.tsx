@@ -1,12 +1,10 @@
 "use client";
 
-// Konfirmasi simpan — struktur dan kelas sama dengan DeleteDialog
-// (origin/uiux-sprint1) supaya kedua konfirmasi tampil seragam.
+import { useEffect } from "react";
+
 interface SaveDialogProps {
   articleTitle: string;
   isEdit: boolean;
-  // Saat true permintaan sudah berjalan, tombol konfirmasi dikunci supaya
-  // klik ganda tidak mengirim dua kali.
   busy: boolean;
   onCancel: () => void;
   onConfirm: () => void;
@@ -19,33 +17,42 @@ export default function SaveDialog({
   onCancel,
   onConfirm,
 }: SaveDialogProps) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !busy) onCancel();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [busy, onCancel]);
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="save-dialog-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 px-4"
+      className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !busy) onCancel();
+      }}
     >
-      <div className="w-full max-w-[400px] rounded-2xl border border-line bg-paper p-6 shadow-lg">
-        <h2
-          id="save-dialog-title"
-          className="text-[15px] font-semibold leading-[18px]"
-        >
-          {isEdit ? "Simpan perubahan artikel ini?" : "Simpan artikel ini?"}
+      <div className="modal-sheet surface-card w-full max-w-[420px] rounded-2xl p-6 shadow-2xl">
+        <h2 id="save-dialog-title" className="text-[18px] font-semibold text-ink">
+          {isEdit ? "Simpan perubahan artikel?" : "Terbitkan artikel baru?"}
         </h2>
-        <p className="mt-2 text-[13px] leading-4 text-muted">
+        <p className="mt-2 text-[14px] leading-relaxed text-muted">
           {isEdit ? "Perubahan pada artikel " : "Artikel "}
           <span className="font-medium text-ink">
-            “{articleTitle.trim() || "Tanpa judul"}”
+            &ldquo;{articleTitle.trim() || "Tanpa judul"}&rdquo;
           </span>{" "}
-          akan disimpan.
+          akan disimpan ke basis data Wiki UMK.
         </p>
 
         <div className="mt-6 flex justify-end gap-3">
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex h-9 items-center justify-center rounded-lg border border-line bg-chrome px-5 text-[13px] text-ink hover:bg-fill transition-colors"
+            disabled={busy}
+            className="inline-flex h-10 items-center justify-center rounded-xl border border-line bg-chrome px-4 text-[14px] font-medium text-ink transition-colors duration-150 hover:bg-fill disabled:opacity-40"
           >
             Batal
           </button>
@@ -53,9 +60,11 @@ export default function SaveDialog({
             type="button"
             onClick={onConfirm}
             disabled={busy}
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-dark px-5 text-[13px] text-paper hover:opacity-90 transition-opacity disabled:opacity-40"
+            data-fill
+            className="btn-fill inline-flex h-10 items-center justify-center rounded-xl bg-brand px-5 text-[14px] font-medium text-white disabled:opacity-50"
           >
-            {isEdit ? "Simpan perubahan" : "Simpan"}
+            <span className="btn-fill-bg" aria-hidden="true" />
+            {busy ? "Menyimpan..." : isEdit ? "Simpan perubahan" : "Simpan"}
           </button>
         </div>
       </div>

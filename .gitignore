@@ -24,6 +24,9 @@
 .DS_Store
 *.pem
 
+# wireframe capture output
+/.capture/
+
 # debug
 npm-debug.log*
 yarn-debug.log*
