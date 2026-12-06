@@ -204,7 +204,7 @@ html.lenis body {
   color: #ffffff;
 }
 
-/* Preloader kunjungan pertama yang menyatu dengan transisi grid ubin */
+/* Preloader tiap pemuatan dokumen penuh yang menyatu dengan transisi grid ubin */
 #preloader {
   position: fixed;
   inset: 0;

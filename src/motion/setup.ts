@@ -43,9 +43,6 @@ export function setupMotion(): Promise<void> | void {
         const countEl = preloader.querySelector<HTMLElement>(".preloader__count");
 
         const finish = () => {
-          try {
-            sessionStorage.setItem("wikiumk:loaded", "1");
-          } catch {}
           root.classList.remove("is-preloading");
           resolve();
         };
@@ -90,9 +87,6 @@ export function setupMotion(): Promise<void> | void {
               if (settled) return;
               settled = true;
               window.clearTimeout(safety);
-              try {
-                sessionStorage.setItem("wikiumk:loaded", "1");
-              } catch {}
 
               const { cols, rows, cell } = computeTransitionGrid(innerWidth, innerHeight);
               const total = cols * rows;
