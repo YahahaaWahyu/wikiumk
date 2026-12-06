@@ -18,9 +18,8 @@ info:
     Sukses memakai bentuknya masing-masing; kegagalan membalas
     `{ "code": "...", "message": "..." }` dengan status HTTP sesuai.
 
-    **Isi artikel** disimpan sebagai markdown. Server menyanitasi isi sebelum
-    menyimpan dan sebelum mengirim, jadi klien tidak menerima HTML mentah
-    dari pengguna.
+    **Isi artikel** disimpan sebagai markdown apa adanya, tanpa langkah
+    pembersihan di server, sehingga klien menerima markdown mentah.
 
     **Cakupan Sprint 1:** health, auth, kategori, baca artikel, jumlah dibaca,
     dan pengelolaan artikel oleh admin. Endpoint forum, komentar, dan
@@ -793,9 +792,8 @@ components:
             content:
               type: string
               description: |
-                Isi artikel dalam markdown. Server menyanitasi isi sebelum
-                menyimpan dan sebelum mengirim, sehingga tag HTML dari
-                pengguna tidak tersimpan sebagai HTML mentah.
+                Isi artikel dalam markdown, disimpan apa adanya tanpa langkah
+                pembersihan di server.
               example: "Pendaftaran dibuka sampai 31 Januari 2026."
             readCount:
               type: integer
@@ -829,7 +827,7 @@ components:
         content:
           type: string
           minLength: 1
-          description: Markdown. Server menyanitasi isi sebelum menyimpan.
+          description: Markdown, disimpan apa adanya tanpa langkah pembersihan di server.
           example: "Pendaftaran dibuka sampai 31 Januari 2026."
 
     ArticleResponse:

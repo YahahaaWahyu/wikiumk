@@ -1,6 +1,6 @@
 # Flowchart Alur Wiki UMK
 
-Berkas ini merangkum alur API Wiki UMK berdasarkan [public/openapi.yaml](../public/openapi.yaml) versi 0.4.0. Empat bagian alur di bawah masing-masing memuat dua sampai empat kalimat pengantar, satu diagram flowchart, lalu daftar endpoint terkait beserta operationId. Bagian catatan cakupan dan berkas terkait menyusul tanpa diagram. Pemetaan cerita Jira ke use case dibahas di [use-case.md](use-case.md).
+Berkas ini merangkum alur API Wiki UMK berdasarkan [public/openapi.yaml](../public/openapi.yaml) versi 0.4.0. Semua path di bawah relatif terhadap `http://localhost:3000/api` sesuai blok `servers`, jadi `GET /articles` berarti `http://localhost:3000/api/articles`. Empat bagian alur di bawah masing-masing memuat dua sampai empat kalimat pengantar, satu diagram flowchart, lalu daftar endpoint terkait beserta operationId. Bagian catatan cakupan dan berkas terkait menyusul tanpa diagram. Pemetaan cerita Jira ke use case dibahas di [use-case.md](use-case.md).
 
 ## Alur pendaftaran dan login
 
@@ -65,7 +65,7 @@ Berikut daftar endpoint terkait.
 
 ## Alur membaca artikel
 
-Detail artikel diambil berdasarkan slug dan tidak menaikkan jumlah baca supaya responsnya bisa di-cache. Halaman detail kemudian mengirim satu kali baca lewat recordArticleRead untuk menaikkan readCount. Isi artikel berupa markdown yang sudah disanitasi sebelum disimpan dan sebelum dikirim. Slug yang tidak ada membalas 404.
+Detail artikel diambil berdasarkan slug dan tidak menaikkan jumlah baca supaya responsnya bisa di-cache. Halaman detail kemudian mengirim satu kali baca lewat recordArticleRead untuk menaikkan readCount. Isi artikel disimpan sebagai markdown apa adanya, tanpa langkah pembersihan di server. Slug yang tidak ada membalas 404.
 
 ```mermaid
 flowchart TD
@@ -73,7 +73,7 @@ flowchart TD
     mulai --> ambil["Ambil artikel lewat getArticleBySlug"]
     ambil --> ada{"Artikel ditemukan?"}
     ada -->|Tidak| hilang["Balas 404 artikel tidak ditemukan"]
-    ada -->|Ya| tampil["Tampilkan isi markdown yang sudah disanitasi"]
+    ada -->|Ya| tampil["Tampilkan isi markdown"]
     tampil --> catat["Kirim satu kali baca lewat recordArticleRead"]
     catat --> hitung["Terima readCount terbaru"]
     catat -->|404| hilang

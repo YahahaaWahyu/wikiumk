@@ -183,7 +183,7 @@ Seluruh 37 cerita pada papan Jira tercatat di tabel ini. Kolom use case menunjuk
 | SCRUM-39 | Hosting atau environment demo siap | Tidak ada use case | To Do | Pekerjaan tim menyiapkan pemasangan, bukan perilaku pengguna |
 | SCRUM-40 | Pola dasar tampilan siap | Tidak ada use case | Done | Pekerjaan tim menyusun layout dan navigasi, bukan perilaku pengguna |
 | SCRUM-41 | Logo Wiki UMK siap | Tidak ada use case | Done | Pekerjaan tim menyiapkan identitas visual, bukan perilaku pengguna |
-| SCRUM-42 | Gambar pratinjau saat link dibagikan | Tidak ada use case | In Progress | Pekerjaan tim menyiapkan meta gambar, bukan perilaku pengguna |
+| SCRUM-42 | Gambar pratinjau saat link dibagikan | Tidak ada use case | In Review | Pekerjaan tim menyiapkan meta gambar, bukan perilaku pengguna |
 | SCRUM-43 | Fondasi aksesibilitas halaman publik dan admin | Menjelajahi halaman publik dan admin secara inklusif | To Do | Tanpa penanda rencana karena pengerjaannya di sisi antarmuka, masuk pada diagram aksesibilitas |
 | SCRUM-44 | Panel baca yang bisa diatur pengguna | Mengatur panel baca | To Do | Tanpa penanda rencana karena pengerjaannya di sisi antarmuka, masuk pada diagram aksesibilitas |
 
