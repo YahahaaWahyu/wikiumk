@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { Motion } from "@/components/Motion";
 import { site } from "@/data/site";
 import { azeretMono, switzer, zodiak } from "./fonts";
@@ -61,15 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <div className="preloader__panel preloader__panel--accent" />
           <div className="preloader__panel preloader__panel--main" />
           <div className="preloader__mark">
-            <Image
-              src="/logo/logo-dark.svg"
-              alt=""
-              width={94}
-              height={36}
-              unoptimized
-              priority
-              className="preloader__logo"
-            />
+            <span className="preloader__count">00</span>
           </div>
         </div>
         {children}

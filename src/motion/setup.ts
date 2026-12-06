@@ -1,7 +1,11 @@
 "use client";
 
 import { gsap } from "gsap";
-import { ease, isTouch, onPage, prefersReducedMotion, setTransition } from "@/engine";
+import { ease, isTouch, INTRO_LEAD, onPage, prefersReducedMotion, setTransition } from "@/engine";
+
+const LIFT_DURATION = 0.7;
+const LIFT_STAGGER = 0.075;
+const LIFT_TOTAL = LIFT_DURATION + LIFT_STAGGER;
 
 function shuffleIndices(count: number) {
   const arr = Array.from({ length: count }, (_, i) => i);
@@ -31,6 +35,7 @@ function batchTiles(tiles: HTMLElement[], order: number[], batchCount = 10) {
 
 export function setupMotion(): Promise<void> | void {
   const root = document.documentElement;
+  const PROGRESS_DELAY = 1000;
   let preloaderPromise: Promise<void> | undefined;
 
   if (root.classList.contains("is-preloading")) {
@@ -39,14 +44,14 @@ export function setupMotion(): Promise<void> | void {
       preloaderPromise = new Promise<void>((resolve) => {
         const panels = Array.from(preloader.querySelectorAll<HTMLElement>(".preloader__panel"));
         const mark = preloader.querySelector<HTMLElement>(".preloader__mark");
-        const logo = preloader.querySelector<HTMLElement>(".preloader__logo");
+        const countEl = preloader.querySelector<HTMLElement>(".preloader__count");
 
         const finish = () => {
           root.classList.remove("is-preloading");
           resolve();
         };
 
-        if (!mark || !logo || !panels.length) {
+        if (!mark || !countEl || !panels.length) {
           finish();
           return;
         }
@@ -59,24 +64,43 @@ export function setupMotion(): Promise<void> | void {
           }
         }, 3500);
 
-        const reveal = gsap.timeline();
-        reveal.fromTo(
-          logo,
-          { clipPath: "inset(100% 0% 0% 0%)", yPercent: 60 },
-          { clipPath: "inset(0% 0% 0% 0%)", yPercent: 0, duration: 0.5, ease: "expo.out" },
-        );
-
-        Promise.all([
-          reveal.then(),
-          document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve(),
-        ]).then(() => {
+        const state = { val: 0 };
+        // Angka cuma fallback saat pemuatan lewat ambang, sama seperti penghitung tirai.
+        let countTask: Promise<void> | null = null;
+        const fallbackTimer = window.setTimeout(() => {
           if (settled) return;
+          countTask = new Promise<void>((done) => {
+            countEl.style.display = "flex";
+            // Cukup di mask tanpa digeser supaya teks tetap di dalam transisi.
+            gsap.fromTo(
+              countEl,
+              { clipPath: "inset(100% 0% 0% 0%)" },
+              { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "expo.out" },
+            );
+            gsap.to(state, {
+              val: 100,
+              duration: 0.72,
+              ease: "power2.out",
+              onUpdate: () => {
+                countEl.textContent = String(Math.round(state.val)).padStart(2, "0");
+              },
+              onComplete: done,
+            });
+          });
+        }, PROGRESS_DELAY);
+
+        const fontsReady = document.fonts
+          ? document.fonts.ready.catch(() => {})
+          : Promise.resolve();
+        fontsReady.then(() => countTask ?? Promise.resolve()).then(() => {
+          if (settled) return;
+          window.clearTimeout(fallbackTimer);
           gsap.delayedCall(0.25, () => {
             if (settled) return;
             settled = true;
             window.clearTimeout(safety);
-            // Intro hero mulai bersamaan dengan pengangkatan setelah jeda tenang.
-            resolve();
+            // Intro mulai sedikit sebelum pengangkatan habis supaya terasa menyambung.
+            gsap.delayedCall(LIFT_TOTAL - INTRO_LEAD, () => resolve());
             gsap
               .timeline({ onComplete: finish })
               .to(
@@ -84,9 +108,9 @@ export function setupMotion(): Promise<void> | void {
                 {
                   clipPath: "inset(0% 0% 75% 0%)",
                   yPercent: -25,
-                  duration: 0.7,
+                  duration: LIFT_DURATION,
                   ease: "expo.inOut",
-                  stagger: { from: "end", each: 0.075 },
+                  stagger: { from: "end", each: LIFT_STAGGER },
                 },
                 0,
               );
@@ -98,7 +122,6 @@ export function setupMotion(): Promise<void> | void {
     }
   }
 
-  const PROGRESS_DELAY = 1000;
   const RAMP_DURATION = 1500;
   let activeTransitionTl: gsap.core.Timeline | null = null;
   let progressTimer: ReturnType<typeof setTimeout> | null = null;

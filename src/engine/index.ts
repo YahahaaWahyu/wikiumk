@@ -10,6 +10,11 @@ export { onScroll, scrollState, scrollToTarget, stopScroll, startScroll } from "
 export { setTransition } from "./transition";
 export { ease, isTouch, isMobile, prefersReducedMotion } from "./env";
 
+// Animasi elemen mulai sedikit sebelum layar penutup habis supaya terasa menyambung.
+export const INTRO_LEAD = 0.25;
+// Tirai masuk 0.6 detik ditambah jarak antar panel 0.075 detik, lihat setup.ts.
+const COVER_ENTER_TOTAL = 0.675;
+
 export type PageFn = (page: { intro: gsap.core.Timeline; path: string }) => void | (() => void);
 const pageFns = new Set<PageFn>();
 const cleanups: (() => void)[] = [];
@@ -79,7 +84,16 @@ export async function enter({ transition = true, scrollTop = true } = {}) {
   cleanup();
   if (scrollTop) resetScroll();
   initPage();
-  intro?.play();
-  if (transition) await playEnter();
+  if (transition) {
+    const lead = window.setTimeout(
+      () => intro?.play(),
+      (COVER_ENTER_TOTAL - INTRO_LEAD) * 1000,
+    );
+    await playEnter();
+    window.clearTimeout(lead);
+    intro?.play();
+  } else {
+    intro?.play();
+  }
   startScroll();
 }

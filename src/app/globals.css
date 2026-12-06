@@ -234,9 +234,15 @@ html.is-preloading #preloader {
   align-items: center;
 }
 
-.preloader__logo {
-  height: clamp(64px, 12vw, 160px);
-  width: auto;
+.preloader__count {
+  display: none;
+  font-family: var(--font-serif);
+  font-size: clamp(5rem, 18vw, 13rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
 }
 
 /* Lapisan Liquid Glass Apple HIG untuk kontrol mengambang di atas kanvas */

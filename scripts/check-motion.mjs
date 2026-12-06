@@ -20,7 +20,13 @@ const PROBE = `(() => {
     dark: html.classList.contains("dark"),
     preloaderDisplay: pre ? getComputedStyle(pre).display : null,
     panelCount: document.querySelectorAll(".preloader__panel").length,
-    legacyCount: document.querySelectorAll(".preloader__count").length,
+    count: document.querySelectorAll("#preloader .preloader__count").length,
+    countText: document.querySelector("#preloader .preloader__count")?.textContent ?? null,
+    countDisplay: (() => {
+      const n = document.querySelector("#preloader .preloader__count");
+      return n ? getComputedStyle(n).display : null;
+    })(),
+    logo: document.querySelectorAll("#preloader img").length,
     legacyGrid: document.querySelectorAll(".preloader__grid").length,
     mainBg: main ? getComputedStyle(main).backgroundColor : null,
     curtain: getComputedStyle(html).getPropertyValue("--curtain").trim(),
@@ -39,6 +45,24 @@ const CASES = [
 ];
 
 mkdirSync(OUT, { recursive: true });
+
+// Opasitas elemen intro yang benar-benar dianimasikan, null bila tidak ada.
+// Elemen ini harus masih bergerak sampai layar penutup selesai bergerak.
+const introOpacity = (page) =>
+  page.evaluate(() => {
+    const el = document.querySelector("#main [data-reveal][data-intro]");
+    return el ? parseFloat(getComputedStyle(el).opacity) : null;
+  });
+
+const waitIntroDone = (page) =>
+  page.waitForFunction(
+    () => {
+      const el = document.querySelector("#main [data-reveal][data-intro]");
+      return !el || parseFloat(getComputedStyle(el).opacity) >= 0.99;
+    },
+    undefined,
+    { timeout: 4000 },
+  );
 
 // Satu rangkaian = pergi ke /docs lalu kembali ke beranda. Diulang tiga kali
 // beruntun supaya autoAlpha yang tertinggal akibat klik cepat ikut ketangkap.
@@ -65,6 +89,15 @@ async function checkCurtain(page) {
       if (elapsed > 3000) out.push(`putaran ${round} ${href} butuh ${elapsed}ms`);
       const progress = await page.$eval(".curtain__progress", (n) => getComputedStyle(n).display);
       if (progress !== "none") out.push(`putaran ${round} ${href} progress ${progress}`);
+      const early = await introOpacity(page);
+      if (early !== null) {
+        if (early >= 0.99) {
+          out.push(
+            `putaran ${round} ${href} animasi intro sudah selesai saat tirai baru terangkat`,
+          );
+        }
+        await waitIntroDone(page);
+      }
     }
   }
   return out;
@@ -98,7 +131,11 @@ for (const c of CASES) {
 
     expect(s.curtain.toLowerCase() === c.curtain, `--curtain ${s.curtain} bukan ${c.curtain}`);
     expect(s.panelCount === 2, `jumlah .preloader__panel ${s.panelCount} bukan 2`);
-    expect(s.legacyCount === 0, ".preloader__count masih ada di DOM");
+    expect(s.count === 1, `jumlah .preloader__count ${s.count} bukan 1`);
+    expect(/^\d{2}$/.test(String(s.countText)), `penghitung membuka ${s.countText} bukan dua angka`);
+    // Angka itu fallback, jadi selama pemuatan normal dia harus masih tersembunyi.
+    expect(s.countDisplay === "none", `penghitung tampil ${s.countDisplay} sebelum dibutuhkan`);
+    expect(s.logo === 0, "logo masih ada di #preloader");
     expect(s.legacyGrid === 0, ".preloader__grid masih ada di DOM");
     if (s.mainBg) {
       expect(s.mainBg === rgb(s.curtain), `panel utama ${s.mainBg} tidak sama dengan --curtain`);
@@ -119,6 +156,21 @@ for (const c of CASES) {
         () => getComputedStyle(document.getElementById("preloader")).display,
       );
       expect(after === "none", `#preloader masih ${after} setelah selesai`);
+      // 00 bila pemuatan cepat sehingga fallback tak pernah muncul, 100 bila sempat jalan.
+      const final = await page.$eval("#preloader .preloader__count", (n) => n.textContent);
+      expect(
+        final === "00" || final === "100",
+        `penghitung berhenti di ${final} bukan 00 atau 100`,
+      );
+      // Onboarding baru saja selesai, animasi elemen belum boleh sudah berjalan.
+      const early = await introOpacity(page);
+      if (early !== null) {
+        expect(
+          early < 0.99,
+          `animasi intro sudah selesai saat onboarding baru berakhir`,
+        );
+        await waitIntroDone(page);
+      }
     }
 
     await page.screenshot({ path: `${OUT}/${c.name}-after.png` });
