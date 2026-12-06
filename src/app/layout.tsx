@@ -53,7 +53,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Lewati ke konten utama
         </a>
         <div id="curtain" aria-hidden="true">
-          <div className="curtain__panel" />
+          <div className="curtain__panel curtain__panel--accent" />
+          <div className="curtain__panel curtain__panel--main" />
           <div className="curtain__progress" />
         </div>
         <div id="preloader" aria-hidden="true">

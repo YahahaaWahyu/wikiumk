@@ -170,21 +170,14 @@ html.lenis body {
 .curtain__panel {
   position: absolute;
   inset: 0;
-  display: grid;
-  align-content: start;
-  justify-content: start;
-  background: transparent;
 }
 
-.curtain__panel:empty {
-  background: var(--curtain);
+.curtain__panel--accent {
+  background: var(--brand);
 }
 
-.curtain__tile {
-  width: 100%;
-  height: 100%;
+.curtain__panel--main {
   background: var(--curtain);
-  opacity: 0;
 }
 
 .curtain__progress {

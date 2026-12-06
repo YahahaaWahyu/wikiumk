@@ -98,10 +98,6 @@ export function setupMotion(): Promise<void> | void {
     }
   }
 
-  const COVER_TOTAL = 0.25;
-  const COVER_TILE = 0.1;
-  const REVEAL_TOTAL = 0.25;
-  const REVEAL_TILE = 0.1;
   const PROGRESS_DELAY = 1000;
   const RAMP_DURATION = 1500;
   let activeTransitionTl: gsap.core.Timeline | null = null;
@@ -147,67 +143,45 @@ export function setupMotion(): Promise<void> | void {
     }, PROGRESS_DELAY);
   };
 
-  // Transisi grid ubin acak ala dxnz-id/porto dengan warna tirai arsitektural (--curtain) dan penghitung angka bila pemuatan tertunda.
+  // Transisi wipe dua panel, aksen di belakang panel utama sehingga warna merek
+  // tersingkap sejenak selama panel utama mengangkat.
   setTransition({
     leave: (c) => {
-      const panel = c.querySelector<HTMLElement>(".curtain__panel");
-      if (!panel) return gsap.timeline();
+      const panels = Array.from(c.querySelectorAll<HTMLElement>(".curtain__panel"));
+      if (!panels.length) return gsap.timeline().set(c, { autoAlpha: 1 });
       activeTransitionTl?.kill();
       stopProgress(c);
       const gen = progressGen;
 
-      const { cols, rows, cell } = computeTransitionGrid(innerWidth, innerHeight);
-      const total = cols * rows;
-      panel.style.gridTemplateColumns = `repeat(${cols}, ${cell}px)`;
-      panel.style.gridTemplateRows = `repeat(${rows}, ${cell}px)`;
-
-      const frag = document.createDocumentFragment();
-      const tiles: HTMLElement[] = [];
-      for (let i = 0; i < total; i++) {
-        const tile = document.createElement("div");
-        tile.className = "curtain__tile";
-        frag.appendChild(tile);
-        tiles.push(tile);
-      }
-      panel.replaceChildren(frag);
-
-      const coverOrder = shuffleIndices(total);
-      const batches = batchTiles(tiles, coverOrder);
-      const coverEach = batches.length > 1 ? (COVER_TOTAL - COVER_TILE) / (batches.length - 1) : 0;
-      const tl = gsap.timeline().set(c, { autoAlpha: 1 });
-      batches.forEach((group, pos) => {
-        tl.fromTo(
-          group,
-          { opacity: 0 },
-          { opacity: 1, duration: COVER_TILE, ease: "power1.out" },
-          pos * coverEach,
-        );
-      });
-      tl.eventCallback("onComplete", () => startProgress(c, gen));
+      const tl = gsap.timeline({ onComplete: () => startProgress(c, gen) });
+      tl.set(c, { autoAlpha: 1 }).fromTo(
+        panels,
+        { yPercent: 25, clipPath: "inset(75% 0% 0% 0%)" },
+        {
+          yPercent: 0,
+          clipPath: "inset(0% 0% 0% 0%)",
+          duration: 0.6,
+          ease: "expo.inOut",
+          stagger: 0.075,
+        },
+      );
       activeTransitionTl = tl;
       return tl;
     },
     enter: (c) => {
-      const panel = c.querySelector<HTMLElement>(".curtain__panel");
       stopProgress(c);
-      if (!panel) return gsap.timeline().set(c, { autoAlpha: 0 });
+      const panels = Array.from(c.querySelectorAll<HTMLElement>(".curtain__panel"));
+      if (!panels.length) return gsap.timeline().set(c, { autoAlpha: 0 });
       activeTransitionTl?.kill();
 
-      const tiles = Array.from(panel.children) as HTMLElement[];
-      if (!tiles.length) return gsap.timeline().set(c, { autoAlpha: 0 });
-
-      const order = shuffleIndices(tiles.length);
-      const batches = batchTiles(tiles, order);
-      const staggerEach = batches.length > 1 ? (REVEAL_TOTAL - REVEAL_TILE) / (batches.length - 1) : 0;
       const tl = gsap.timeline();
-      batches.forEach((group, pos) => {
-        tl.to(
-          group,
-          { opacity: 0, duration: REVEAL_TILE, ease: "power1.inOut" },
-          pos * staggerEach,
-        );
-      });
-      tl.set(c, { autoAlpha: 0 });
+      tl.to(panels, {
+        yPercent: -25,
+        clipPath: "inset(0% 0% 75% 0%)",
+        duration: 0.6,
+        ease: "expo.inOut",
+        stagger: { from: "end", each: 0.075 },
+      }).set(c, { autoAlpha: 0 });
       activeTransitionTl = tl;
       return tl;
     },

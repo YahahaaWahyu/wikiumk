@@ -33,15 +33,46 @@ const rgb = (hex) => {
 };
 
 const CASES = [
-  { name: "terang", colorScheme: "light", reducedMotion: "no-preference", curtain: "#0f172a" },
+  { name: "terang", colorScheme: "light", reducedMotion: "no-preference", curtain: "#0f172a", nav: true },
   { name: "gelap", colorScheme: "dark", reducedMotion: "no-preference", curtain: "#28344a" },
   { name: "reduce", colorScheme: "light", reducedMotion: "reduce", curtain: "#0f172a" },
 ];
 
 mkdirSync(OUT, { recursive: true });
 
+// Satu rangkaian = pergi ke /docs lalu kembali ke beranda. Diulang tiga kali
+// beruntun supaya autoAlpha yang tertinggal akibat klik cepat ikut ketangkap.
+async function checkCurtain(page) {
+  const out = [];
+  const panels = await page.$$eval("#curtain .curtain__panel", (els) => els.length);
+  if (panels !== 2) out.push(`jumlah .curtain__panel ${panels} bukan 2`);
+
+  for (let round = 1; round <= 3; round++) {
+    for (const [href, path] of [
+      ["/docs", "/docs"],
+      ["/", "/"],
+    ]) {
+      const started = Date.now();
+      await page.locator(`a[href="${href}"]`).first().click();
+      await page.waitForFunction(
+        (p) =>
+          location.pathname === p &&
+          getComputedStyle(document.getElementById("curtain")).visibility === "hidden",
+        path,
+        { timeout: 3000 },
+      );
+      const elapsed = Date.now() - started;
+      if (elapsed > 3000) out.push(`putaran ${round} ${href} butuh ${elapsed}ms`);
+      const progress = await page.$eval(".curtain__progress", (n) => getComputedStyle(n).display);
+      if (progress !== "none") out.push(`putaran ${round} ${href} progress ${progress}`);
+    }
+  }
+  return out;
+}
+
 const browser = await chromium.launch({ executablePath: CHROMIUM, headless: true });
 let failed = 0;
+let casesFailed = 0;
 
 const fail = (name, msg) => {
   failed++;
@@ -55,6 +86,7 @@ for (const c of CASES) {
     viewport: { width: 1440, height: 900 },
   });
   const page = await ctx.newPage();
+  const start = failed;
   try {
     await page.goto(BASE + "/", { waitUntil: "domcontentloaded", timeout: 60000 });
     const s = await page.evaluate(PROBE);
@@ -90,13 +122,15 @@ for (const c of CASES) {
     }
 
     await page.screenshot({ path: `${OUT}/${c.name}-after.png` });
-    console.log(`${failed ? "" : "ok      "}${c.name}  ${JSON.stringify(s)}`);
+    if (c.nav) for (const msg of await checkCurtain(page)) fail(c.name, msg);
+    console.log(`${failed > start ? "GAGAL   " : "ok      "}${c.name}  ${JSON.stringify(s)}`);
   } catch (err) {
     fail(c.name, err.message);
   }
+  if (failed > start) casesFailed++;
   await ctx.close();
 }
 
 await browser.close();
-console.log(`\nRingkasan: ${failed} dari ${CASES.length} bermasalah. Screenshot: ${OUT}`);
+console.log(`\nRingkasan: ${casesFailed} dari ${CASES.length} bermasalah. Screenshot: ${OUT}`);
 process.exit(failed > 0 ? 1 : 0);

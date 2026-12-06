@@ -12,14 +12,14 @@ let current: Transition = {
       .timeline()
       .set(c, { autoAlpha: 1 })
       .fromTo(
-        c.querySelector(".curtain__panel"),
+        c.querySelectorAll(".curtain__panel"),
         { yPercent: 100 },
         { yPercent: 0, duration: 0.42, ease: ease.inOut },
       ),
   enter: (c) =>
     gsap
       .timeline()
-      .to(c.querySelector(".curtain__panel"), {
+      .to(c.querySelectorAll(".curtain__panel"), {
         yPercent: -100,
         duration: 0.5,
         ease: ease.inOut,
