@@ -7,32 +7,6 @@ const LIFT_DURATION = 0.7;
 const LIFT_STAGGER = 0.075;
 const LIFT_TOTAL = LIFT_DURATION + LIFT_STAGGER;
 
-function shuffleIndices(count: number) {
-  const arr = Array.from({ length: count }, (_, i) => i);
-  for (let i = count - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
-function computeTransitionGrid(width: number, height: number, targetSize = 128) {
-  const safeW = Math.max(1, width);
-  const safeH = Math.max(1, height);
-  const cols = Math.max(1, Math.round(safeW / targetSize));
-  const cell = safeW / cols;
-  const rows = Math.max(1, Math.ceil(safeH / cell));
-  return { cols, rows, cell };
-}
-
-function batchTiles(tiles: HTMLElement[], order: number[], batchCount = 10) {
-  const batches: HTMLElement[][] = Array.from({ length: Math.min(batchCount, order.length) }, () => []);
-  order.forEach((tileIdx, pos) => {
-    batches[pos % batches.length].push(tiles[tileIdx]);
-  });
-  return batches;
-}
-
 export function setupMotion(): Promise<void> | void {
   const root = document.documentElement;
   const PROGRESS_DELAY = 1000;
