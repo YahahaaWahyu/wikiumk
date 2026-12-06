@@ -43,7 +43,7 @@ Every surface, border, and ink value comes from a single slate-tinted neutral ra
 | Brand (`--brand`) | `#0f49bd` | `#255be3` | Primary buttons, focus accents, active links |
 | Brand Ink (`--brand-ink`) | `#0f49bd` | `#6ea0ff` | Text links and subtle inline accent indicators |
 | Accent Warm (`--warm`) | `#b87d00` | `#ebb134` | Organization category dot and warm highlights |
-| Curtain (`--curtain`) | `#0f172a` | `#090b10` | Continuous page transition wipe |
+| Curtain (`--curtain`) | `#0f172a` | `#28344a` | Continuous page transition wipe |
 
 ### Typography
 
@@ -61,7 +61,7 @@ Desktop layouts follow a 12-column fluid rhythm capped at `1440px` (`--gutter` s
 
 ### Motion Language
 
-One shared ease vocabulary (`expo.out` for reveals and GSAP ticker smoothness, `cubic-bezier(0.22, 1, 0.36, 1)` for CSS UI transitions). No blocking splash loader on load so first content paints immediately. Primary targets respond with deliberate physical elevation, underline draws, or side-origin fills; utility footer links change opacity or color cleanly. Under `prefers-reduced-motion`, smooth scroll, curtain wipes, split masks, and ambient canvas motion turn off while every text block stays fully visible.
+One shared ease vocabulary (`expo.out` for reveals and GSAP ticker smoothness, `cubic-bezier(0.22, 1, 0.36, 1)` for CSS UI transitions). Onboarding may take over as a full-screen layer but has to finish within 2 seconds and stop blocking interaction once it is done. Primary targets respond with deliberate physical elevation, underline draws, or side-origin fills; utility footer links change opacity or color cleanly. Under `prefers-reduced-motion`, smooth scroll, curtain wipes, split masks, and ambient canvas motion turn off while every text block stays fully visible.
 
 ### Genericness Check
 
