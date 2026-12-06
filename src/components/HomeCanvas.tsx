@@ -127,7 +127,8 @@ export default function HomeCanvas({
               src={twilight.src}
               alt={twilight.alt}
               fill
-              loading="eager"
+              loading="lazy"
+              fetchPriority="low"
               sizes="100vw"
               className={`object-cover object-[72%_center] transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:object-right ${
                 canvasOverride === "auto"

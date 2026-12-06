@@ -12,11 +12,19 @@ export default async function Home() {
     getCategories(),
   ]);
 
+  // Hanya artikel unggulan yang butuh isi lengkap untuk kutipan dan estimasi
+  // waktu baca. shortcut: sisanya dikosongkan, naikkan lagi kalau ada bagian baru
+  // yang menampilkan isi artikel selain kartu unggulan.
+  const featured = [...articles].sort((a, b) => b.readCount - a.readCount)[0];
+  const previews = featured
+    ? articles.map((a) => (a.slug === featured.slug ? a : { ...a, content: "" }))
+    : articles;
+
   return (
     <>
       <Navbar floating />
       <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
-        <HomeCanvas articles={articles} categories={categories} />
+        <HomeCanvas articles={previews} categories={categories} />
       </main>
       <Footer />
     </>
