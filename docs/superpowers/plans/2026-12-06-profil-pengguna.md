@@ -16,10 +16,12 @@ Wireframe profil sudah digambar di `docs/wireframe/wikiumk-wireframe.figcraft`, 
 
 | Bingkai | Id | Ukuran | Posisi halaman |
 |---|---|---|---|
-| `/profil (desktop)` | 4682 | 1440 x 1977 | x 12320, y 0 |
-| `/profil (ponsel)` | 4780 | 390 x 2484 | x 3920, y 7700 |
+| `/profil (desktop)` | 4682 | 1440 x 1975 | x 12320, y 0 |
+| `/profil (ponsel)` | 4780 | 390 x 2508 | x 3920, y 7700 |
 
 Isi tiap bingkai mengikuti empat bagian di spesifikasi, ringkasan, ubah nama, kata sandi, dan sesi. Navbar dan footer memakai instance komponen yang sudah ada, yaitu `Navbar/desktop`, `Footer/desktop`, `Navbar/ponsel`, dan `Footer/ponsel`, jadi perbaikan komponen ikut menyebar ke bingkai profil.
+
+Audit unslop dan Apple HIG sudah diterapkan pada 2026-12-07. Jarak antar kartu diseragamkan 40 px di desktop dan 24 px di ponsel, subjudul digeser 12 px di bawah judul, petunjuk jumlah karakter dipindah ke bawah isian ponsel, teks bantuan sesi ditempatkan tepat di bawah kotak centang, kolom aksi tabel disejajarkan ke tepi kanan baris, tombol `Akhiri` ponsel dinaikkan ke tinggi 44, dan empat kalimat copy dikoreksi. Ukuran baru bingkai ada di tabel atas.
 
 Ekspor PNG:
 

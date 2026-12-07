@@ -169,8 +169,8 @@ Bingkai yang digambar:
 
 | Bingkai | Ukuran |
 |---|---|
-| `/profil (desktop)` | 1440 x 1977 |
-| `/profil (ponsel)` | 390 x 2484 |
+| `/profil (desktop)` | 1440 x 1975 |
+| `/profil (ponsel)` | 390 x 2508 |
 
 Belum digambar: kerangka saat `authClient.useSession()` masih `pending`, galat 400 untuk nama kosong, galat 400 untuk sandi salah, dan tautan `Profil` di komponen Navbar.
 
