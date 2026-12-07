@@ -2,9 +2,9 @@
 
 Daftar halaman dan state yang perlu digambar desainer sebelum FE mulai. Sumbernya `public/openapi.yaml` versi 0.4.0 dan isi Sprint 1 (SCRUM-7 sampai 14, 31, 37 sampai 42). Halaman yang API-nya belum ada tidak masuk dokumen ini.
 
-Total: 8 halaman, 1 dialog, 12 komponen bersama.
+Total: 9 halaman, 1 dialog, 12 komponen bersama.
 
-Status 6 Desember 2026: `docs/wireframe/wikiumk-wireframe.figcraft` berisi 37 bingkai di 3 halaman. Semua bingkai hitam-putih low fidelity, sudut siku (radius 0), diukur dari halaman hidup lewat pengukuran elemen. Bingkai yang sudah ada didaftar di [Isi berkas wireframe](#isi-berkas-wireframe). State yang disebut di bawah tetapi tidak ada di daftar itu belum digambar.
+Status 6 Desember 2026: `docs/wireframe/wikiumk-wireframe.figcraft` berisi 39 bingkai di 3 halaman. Semua bingkai hitam-putih low fidelity, sudut siku (radius 0), diukur dari halaman hidup lewat pengukuran elemen. Bingkai yang sudah ada didaftar di [Isi berkas wireframe](#isi-berkas-wireframe). State yang disebut di bawah tetapi tidak ada di daftar itu belum digambar.
 
 ## Peta endpoint ke halaman
 
@@ -21,6 +21,9 @@ Status 6 Desember 2026: `docs/wireframe/wikiumk-wireframe.figcraft` berisi 37 bi
 | `PUT /articles/{slug}` | `/admin/artikel/[slug]/ubah` |
 | `DELETE /articles/{slug}` | `/admin`, dialog konfirmasi hapus |
 | `POST /articles/{slug}/read` | `/artikel/[slug]` |
+| `POST /api/profile` | `/profil`, bagian ubah nama |
+| `POST /api/auth/change-password` | `/profil`, bagian kata sandi |
+| `GET /api/auth/list-sessions` | `/profil`, bagian sesi |
 | `GET /health` | tidak dipakai UI |
 
 ## Halaman publik
@@ -147,6 +150,30 @@ Satu komponen, dipakai di `/admin` dan di detail artikel bila K-2 diubah.
 
 Isi: kalimat "Hapus artikel ini?", judul artikel, tombol "Batal" dan "Hapus". State: menunggu, sedang menghapus, gagal dengan tombol "Coba lagi".
 
+### 10. Profil `/profil`
+
+Halaman ini belum ada di kode, jadi bingkainya disusun dari `docs/superpowers/specs/2026-12-06-profil-pengguna.md` dan bukan dari halaman hidup.
+
+Endpoint: `POST /api/profile`, `POST /api/auth/change-password`, `GET /api/auth/list-sessions`.
+
+Isi:
+
+| Bagian | Data yang tampil |
+|---|---|
+| Ringkasan | avatar bawaan, `name`, `email`, peran, tanggal mendaftar, status email |
+| Ubah nama | input nama, pesan galat per field, tombol simpan |
+| Kata sandi | sandi sekarang, sandi baru, ulangi sandi baru, centang putus sesi lain |
+| Sesi | perangkat, alamat IP, waktu masuk, penanda sesi berjalan, tombol akhiri per baris, tombol akhiri semua kecuali ini |
+
+Bingkai yang digambar:
+
+| Bingkai | Ukuran |
+|---|---|
+| `/profil (desktop)` | 1440 x 1975 |
+| `/profil (ponsel)` | 390 x 2508 |
+
+Belum digambar: kerangka saat `authClient.useSession()` masih `pending`, galat 400 untuk nama kosong, galat 400 untuk sandi salah, dan tautan `Profil` di komponen Navbar.
+
 ## Komponen bersama
 
 Cukup satu wireframe per komponen, dipakai di semua halaman.
@@ -172,11 +199,11 @@ Navbar perlu satu state lagi: `GET /auth/me` sedang dimuat. Jangan tampilkan tom
 
 ## Isi berkas wireframe
 
-Per 6 Desember 2026, `docs/wireframe/wikiumk-wireframe.figcraft` berisi 37 bingkai di 3 halaman.
+Per 6 Desember 2026, `docs/wireframe/wikiumk-wireframe.figcraft` berisi 39 bingkai di 3 halaman.
 
 | Halaman | Jumlah | Bingkai |
 |---|---|---|
-| `01 Publik` | 20 | Desktop 8, yaitu `/ (desktop)`, `/beranda (desktop)`, `/artikel/[slug] (desktop)`, `login`, `register`, `docs`, `tentang`, `notfound`. Tablet 2, yaitu `/ (tablet)` dan `/beranda (tablet)`. Ponsel 8, yaitu `/ (ponsel)`, `/beranda (ponsel)`, `artikel`, `loginm`, `registerm`, `docs (ponsel)`, `tentang (ponsel)`, `notfoundm`. Popup 2, yaitu `popup-menu-ponsel` dan `popup-saring-ponsel` |
+| `01 Publik` | 22 | Desktop 9, yaitu `/ (desktop)`, `/beranda (desktop)`, `/artikel/[slug] (desktop)`, `login`, `register`, `docs`, `tentang`, `notfound`, `/profil (desktop)`. Tablet 2, yaitu `/ (tablet)` dan `/beranda (tablet)`. Ponsel 9, yaitu `/ (ponsel)`, `/beranda (ponsel)`, `artikel`, `loginm`, `registerm`, `docs (ponsel)`, `tentang (ponsel)`, `notfoundm`, `/profil (ponsel)`. Popup 2, yaitu `popup-menu-ponsel` dan `popup-saring-ponsel` |
 | `02 Admin` | 5 | `/admin (desktop)`, `/admin/artikel/baru (desktop)`, `/admin/artikel/[slug]/ubah (desktop)`, `/admin (dialog hapus)`, `/admin/artikel/baru (dialog terbit)` |
 | `03 Komponen` | 12 | `Navbar/desktop`, `Navbar/ponsel`, `Navbar/admin`, `Footer/desktop`, `Footer/tablet`, `Footer/ponsel`, `Kartu artikel`, `Kartu skeleton`, `Chip kategori`, `Tombol`, `Field`, `Dialog konfirmasi` |
 
@@ -189,6 +216,7 @@ Ekspor PNG dari berkas yang sama, dipakai sebagai lampiran di dokumen rencana.
 | `docs/wireframe/01-publik.png` | Seluruh bingkai `01 Publik`, disusun per perangkat |
 | `docs/wireframe/02-admin.png` | Lima bingkai `02 Admin` |
 | `docs/wireframe/03-komponen.png` | Dua belas komponen bersama |
+| `docs/wireframe/profil.png` | Dua bingkai `/profil`, desktop dan ponsel |
 
 State yang tercantum di bagian halaman tetapi tidak muncul di tabel ini belum digambar. Daftar itu tetap jadi daftar kerja.
 
