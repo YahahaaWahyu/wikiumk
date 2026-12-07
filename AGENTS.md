@@ -46,3 +46,19 @@ Never cut: validation at trust boundaries, error handling that prevents data los
 
 Jangan pakai em dash (—) atau titik dua (:) dalam penulisan, baik bahasa Indonesia maupun Inggris. Susun sebagai kalimat utuh yang mengalir. Berlaku untuk balasan, komentar, commit body, dan dokumen.
 
+## Skill untuk menulis prompt
+
+Agen boleh dan sebaiknya memakai skill secara otomatis tanpa diminta. Baca judul dan deskripsi tiap skill di tabel bawah lalu pilih sendiri yang dibutuhkan untuk tugas yang sedang berjalan, muat lewat perintah skill, lalu jalankan isinya. Skill juga boleh dikombinasikan, misalnya `@ponytail` bersama `@subagent-driven-development` untuk mengeksekusi plan dengan perubahan seperlunya, atau `@unslop` bersama `@apple-hig` untuk memperbaiki tampilan sekaligus memastikannya patuh pada pedoman desain. `@unslop` dan `@awwwards` juga saling melengkapi saat membangun halaman baru, yaitu `@awwwards` memegang arah kreatif dan kualitas animasi sementara `@unslop` memastikan tampilan tidak jatuh ke pola generik yang biasa dihasilkan mesin. Kombinasi seperti ini menghasilkan hasil yang lebih memuaskan daripada satu skill sendirian karena satu menahan cakupan dan satu lagi menaikkan mutu.
+
+Skill sudah terpasang di repo ini pada folder `.agents/skills` dan disalin ke `.claude/skills` serta `.windsurf/skills`. Muat skill satu per satu sesuai kebutuhan dan berhenti memuatnya setelah selesai. Jangan memuat semua skill sekaligus di awal percakapan karena hanya memakan konteks. Saat menulis prompt untuk orang lain, sebut skill yang dipakai dengan tanda @, misalnya `@ponytail`.
+
+| Skill | Dipakai saat | Berkas |
+|---|---|---|
+| `@ponytail` | menulis dan mengubah kode supaya seperlunya | [SKILL.md](.agents/skills/ponytail/SKILL.md) |
+| `@subagent-driven-development` | menjalankan plan panjang lewat subagent per task | [SKILL.md](.agents/skills/subagent-driven-development/SKILL.md) |
+| `@awwwards` | membangun atau menilai halaman web | [SKILL.md](.agents/skills/awwwards/SKILL.md) |
+| `@unslop` | memperbaiki tampilan yang terasa hasil generate | [SKILL.md](.agents/skills/unslop/SKILL.md) |
+| `@apple-hig` | mengambil keputusan desain antarmuka dan mengauditnya | [SKILL.md](.agents/skills/apple-hig/SKILL.md) |
+
+Kalau tugas tidak menyentuh salah satu bidang di atas, lewati skill itu. Satu tugas biasanya hanya butuh satu sampai dua skill.
+
