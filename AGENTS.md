@@ -46,3 +46,17 @@ Never cut: validation at trust boundaries, error handling that prevents data los
 
 Jangan pakai em dash (—) atau titik dua (:) dalam penulisan, baik bahasa Indonesia maupun Inggris. Susun sebagai kalimat utuh yang mengalir. Berlaku untuk balasan, komentar, commit body, dan dokumen.
 
+## Skill untuk menulis prompt
+
+Saat menulis prompt, sebut skill yang dipakai dengan tanda @, misalnya `@ponytail`. Skill sudah terpasang di repo ini pada folder `.agents/skills` dan disalin ke `.claude/skills` serta `.windsurf/skills`. Muat skill satu per satu sesuai kebutuhan tugas yang sedang berjalan dan berhenti memuatnya setelah selesai. Jangan memuat semua skill sekaligus di awal percakapan karena hanya memakan konteks.
+
+| Skill | Dipakai saat | Berkas |
+|---|---|---|
+| `@ponytail` | menulis dan mengubah kode supaya seperlunya | [SKILL.md](.agents/skills/ponytail/SKILL.md) |
+| `@subagent-driven-development` | menjalankan plan panjang lewat subagent per task | [SKILL.md](.agents/skills/subagent-driven-development/SKILL.md) |
+| `@awwwards` | membangun atau menilai halaman web | [SKILL.md](.agents/skills/awwwards/SKILL.md) |
+| `@unslop` | memperbaiki tampilan yang terasa hasil generate | [SKILL.md](.agents/skills/unslop/SKILL.md) |
+| `@apple-hig` | mengambil keputusan desain antarmuka dan mengauditnya | [SKILL.md](.agents/skills/apple-hig/SKILL.md) |
+
+Kalau tugas tidak menyentuh salah satu bidang di atas, lewati skill itu. Satu tugas biasanya hanya butuh satu sampai dua skill.
+
