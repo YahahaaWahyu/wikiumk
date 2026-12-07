@@ -48,7 +48,9 @@ Jangan pakai em dash (—) atau titik dua (:) dalam penulisan, baik bahasa Indon
 
 ## Skill untuk menulis prompt
 
-Saat menulis prompt, sebut skill yang dipakai dengan tanda @, misalnya `@ponytail`. Skill sudah terpasang di repo ini pada folder `.agents/skills` dan disalin ke `.claude/skills` serta `.windsurf/skills`. Muat skill satu per satu sesuai kebutuhan tugas yang sedang berjalan dan berhenti memuatnya setelah selesai. Jangan memuat semua skill sekaligus di awal percakapan karena hanya memakan konteks.
+Agens boleh dan sebaiknya memakai skill secara otomatis tanpa diminta. Baca judul dan deskripsi tiap skill di tabel bawah lalu pilih sendiri yang dibutuhkan untuk tugas yang sedang berjalan, muat lewat perintah skill, lalu jalankan isinya. Skill juga boleh dikombinasikan, misalnya `@ponytail` bersama `@subagent-driven-development` untuk mengeksekusi plan dengan perubahan seperlunya, atau `@unslop` bersama `@apple-hig` untuk memperbaiki tampilan sekaligus memastikannya patuh pada pedoman desain. Kombinasi seperti ini menghasilkan hasil yang lebih memuaskan daripada satu skill sendirian karena satu menahan cakupan dan satu lagi menaikkan mutu.
+
+Skill sudah terpasang di repo ini pada folder `.agents/skills` dan disalin ke `.claude/skills` serta `.windsurf/skills`. Muat skill satu per satu sesuai kebutuhan dan berhenti memuatnya setelah selesai. Jangan memuat semua skill sekaligus di awal percakapan karena hanya memakan konteks. Saat menulis prompt untuk orang lain, sebut skill yang dipakai dengan tanda @, misalnya `@ponytail`.
 
 | Skill | Dipakai saat | Berkas |
 |---|---|---|
