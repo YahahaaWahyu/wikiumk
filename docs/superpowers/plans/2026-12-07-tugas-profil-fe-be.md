@@ -21,6 +21,14 @@ Bagian ini menyebut keadaan situs setelah seluruh tujuh task selesai. Pakai bagi
 - `docs/autentikasi.md`, `docs/use-case.md`, `docs/flowchart.md`, dan `docs/wireframe-halaman.md` memuat isi profil.
 - `npm run lint`, `npm test`, dan gate test dengan 10 pemeriksaan lulus semua.
 
+Desain halaman profil ikut gaya bahasa desain yang sudah ada. Acuan lengkapnya ada di `DESIGN.md`.
+
+- Warna datang dari token yang sudah dipakai halaman lain, yaitu `--paper`, `--surface`, `--ink`, `--muted`, `--line`, dan `--brand`.
+- Jarak mengikuti kisi 4 piksel seperti halaman lain.
+- Huruf memakai Zodiak, Switzer, dan Azeret Mono yang sudah terpasang. Tidak ada huruf baru.
+- Kontrol utama seperti tombol dan isian mempunyai tinggi minimal 44 piksel.
+- Halaman terbaca dalam mode terang dan mode gelap.
+
 ## Baca dulu sebelum buka kode
 
 Dua berkas berikut adalah acuan utama. Baca keduanya sebelum menulis kode. Tidak ada yang berdiri sendiri di luar keduanya.
