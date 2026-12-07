@@ -1,19 +1,24 @@
 # Tugas Fitur Profil, Pembagian Tim FE dan BE
 
-Dokumen ini memotong rencana implementasi yang sudah ada menjadi dua jalur kerja, satu untuk tim frontend dan satu untuk tim backend, supaya tidak ada yang mengerjakan task orang lain atau berhenti di tengah karena tidak tahu bergantung pada siapa.
+Dokumen ini membagi rencana implementasi menjadi dua jalur kerja. Jalur pertama untuk tim frontend. Jalur kedua untuk tim backend. Pembagian ini mencegah dua orang mengerjakan task yang sama. Pembagian ini juga mencegah pekerjaan berhenti karena tidak tahu bergantung pada siapa.
 
-Rencana lengkap ada di [rencana implementasi profil](2026-12-06-profil-pengguna.md) dan rancangannya ada di [spesifikasi profil](../specs/2026-12-06-profil-pengguna-design.md).
+Rencana lengkap ada di [rencana implementasi profil](2026-12-06-profil-pengguna.md). Rancangannya ada di [spesifikasi profil](../specs/2026-12-06-profil-pengguna-design.md).
 
 ## Baca dulu sebelum buka kode
 
-Dua berkas ini acuan, tidak ada yang berdiri sendiri di luar keduanya.
+Dua berkas berikut adalah acuan utama. Baca keduanya sebelum menulis kode. Tidak ada yang berdiri sendiri di luar keduanya.
 
-- `docs/superpowers/specs/2026-12-06-profil-pengguna-design.md` berisi apa yang masuk, apa yang keluar, kontrak endpoint, diagram alur, dan risiko
-- `docs/superpowers/plans/2026-12-06-profil-pengguna.md` berisi tujuh task langkah demi langkah, berkas yang dibuat, perintah uji, dan pesan commit
+- `docs/superpowers/specs/2026-12-06-profil-pengguna-design.md` memuat cakupan fitur, kontrak endpoint, diagram alur, dan risiko.
+- `docs/superpowers/plans/2026-12-06-profil-pengguna.md` memuat tujuh task langkah demi langkah. Isinya juga daftar berkas yang dibuat, perintah uji, dan pesan commit.
 
-Aturan main repo ada di `CONTRIBUTING.md` dan `AGENTS.md`. Empat yang paling sering menjebak, jangan jalankan `pnpm` sebab menaikkan `packageManager` dan menulis ulang `pnpm-lock.yaml`, pakai `npm run lint` dan `npm test`, commit memakai daftar path eksplisit bukan `git add -A`, dan tulisan dalam repo memakai bahasa Indonesia tanpa em dash maupun titik dua.
+Aturan repo ada di `CONTRIBUTING.md` dan `AGENTS.md`. Empat aturan berikut paling sering dilanggar.
 
-Acuan visual untuk tim FE ada di `docs/wireframe/profil.png`, berisi dua bingkai jadi yaitu desktop 1440 x 1975 dan ponsel 390 x 2508. Kalau PNG kurang detail, `docs/wireframe/wikiumk-wireframe.figcraft` memuat ukuran dan posisi tiap elemen, dan `docs/wireframe-halaman.md` memuat inventarisnya.
+- Jangan jalankan `pnpm`. Perintah itu menaikkan `packageManager` dan menulis ulang `pnpm-lock.yaml`.
+- Pakai `npm run lint` dan `npm test` untuk menjalankan pemeriksaan.
+- Commit memakai daftar path eksplisit. Jangan pakai `git add -A`.
+- Tulisan dalam repo memakai bahasa Indonesia. Jangan pakai em dash maupun titik dua.
+
+Acuan visual untuk tim FE ada di `docs/wireframe/profil.png`. Berkas itu memuat dua bingkai jadi, yaitu desktop 1440 x 1975 piksel dan ponsel 390 x 2508 piksel. Kalau PNG kurang detail, buka `docs/wireframe/wikiumk-wireframe.figcraft`. Berkas itu memuat ukuran dan posisi tiap elemen. Inventarisnya ada di `docs/wireframe-halaman.md`.
 
 ## Peta ketergantungan
 
@@ -42,50 +47,69 @@ flowchart LR
 | FE | 6 Kata sandi | bagian Kata sandi | pemeriksaan 9 dan 10 |
 | FE | 7 bagian dokumen | `docs/use-case.md`, `docs/flowchart.md`, `docs/wireframe-halaman.md` | `npm test` tetap lulus |
 
-Urutan kerja tim BE, Task 1 lalu Task 3 lalu bagian kontrak di Task 7.
+Urutan kerja tim BE berjalan berurutan. Kerjakan Task 1, lalu Task 3, lalu bagian kontrak di Task 7.
 
-Urutan kerja tim FE, Task 2 lalu Task 4 lalu Task 5 lalu Task 6 lalu bagian dokumen di Task 7.
+Urutan kerja tim FE berjalan berurutan. Kerjakan Task 2, lalu Task 4, lalu Task 5. Kerjakan Task 6, lalu bagian dokumen di Task 7.
 
 ## Titik temu antar tim
 
-`scripts/profile-gate.test.mjs` dipakai berdua dan bertambah tiap task. Tim BE menulis pemeriksaan 1 sampai 3 pada Task 3, tim FE menulis pemeriksaan 4 sampai 10 pada Task 4 sampai 6. Jangan menyentuh milik tim lain, sebab dua orang yang mengubah satu berkas yang sama dari cabang berbeda pasti kena konflik.
+`scripts/profile-gate.test.mjs` dipakai kedua tim. Berkas ini bertambah setiap kali satu task selesai. Tim BE menulis pemeriksaan 1 sampai 3 pada Task 3. Tim FE menulis pemeriksaan 4 sampai 10 pada Task 4 sampai 6. Jangan menyentuh bagian milik tim lain. Dua orang yang mengubah satu berkas yang sama dari cabang berbeda pasti kena konflik.
 
-Kontrak yang dipegang tim FE terhadap tim BE, `POST /api/profile` menerima `{ name }` dengan header `Origin`, membalas amplop `{ success, data }` pada sukses dan `{ code, message }` pada galat, serta mengirim ulang cookie sesi sehingga nama baru langsung tampil di Navbar. Kalau `src/app/api/profile/route.ts` belum ada saat tim FE mulai Task 4, kerjakan Task 2 dulu dan minta Task 3 diselesaikan lebih dulu.
+Tim FE memakai kontrak ini dari tim BE.
 
-Cabang disarankan berurutan, tim BE merge lebih dulu supaya endpoint sudah ada saat tim FE menguji halaman.
+- `POST /api/profile` menerima `{ name }` dengan header `Origin`.
+- Respons sukses memakai amplop `{ success, data }`.
+- Respons galat memakai amplop `{ code, message }`.
+- Respons mengirim ulang cookie sesi. Nama baru langsung tampil di Navbar.
+- Kalau `src/app/api/profile/route.ts` belum ada saat tim FE mulai Task 4, kerjakan Task 2 dulu. Minta tim BE menyelesaikan Task 3 lebih dulu.
 
-Endpoint Better Auth tidak memakai amplop aplikasi, sesuai catatan di `public/openapi.yaml`, jadi jangan membungkus ulang `list-sessions`, `revoke-session`, maupun `revoke-other-sessions` saat membaca responsnya.
+Cabang sebaiknya digabung berurutan. Tim BE merge lebih dulu. Endpoint sudah ada saat tim FE menguji halaman.
+
+Endpoint Better Auth tidak memakai amplop aplikasi. Hal ini tercatat di `public/openapi.yaml`. Jadi jangan membungkus ulang `list-sessions`, `revoke-session`, maupun `revoke-other-sessions` saat membaca responsnya.
 
 ## Definition of Done
 
-**Tim BE selesai kalau** `npm test` lulus semua, pemeriksaan 1 sampai 3 gate test lulus, `{"name": 123}` dibalas 400 bukan 500, `public/openapi.yaml` valid pada versi `0.5.0`, dan `docs/autentikasi.md` memuat bagian profil.
+Tim BE selesai kalau semua butir berikut terpenuhi.
 
-**Tim FE selesai kalau** `npm run lint` dan `npm test` lulus, gate test sampai pemeriksaan 10 lulus, halaman dicek di lebar 375 dan 1280 piksel, `authClient.useSession()` yang masih `pending` menampilkan kerangka bukan kedipan tombol `Masuk`, seluruh tombol sesi bisa dijalankan papan ketik dengan `aria-label`, dan `User.image` tetap `null`.
+- `npm test` lulus semua.
+- Pemeriksaan 1 sampai 3 gate test lulus.
+- Server membalas `{"name": 123}` dengan kode 400, bukan 500.
+- `public/openapi.yaml` valid pada versi `0.5.0`.
+- `docs/autentikasi.md` memuat bagian profil.
 
-**Dikerjakan berdua** bagian dokumentasi di Task 7, sebab `docs/DOCUMENTING.md` mewajibkan pembaruan dokumen pada pull request yang sama dengan perubahan kode.
+Tim FE selesai kalau semua butir berikut terpenuhi.
 
-Uji gerbang membutuhkan server yang sudah berjalan dan akun seed `student@dev.com` dengan sandi `student123`.
+- `npm run lint` dan `npm test` lulus.
+- Gate test lulus sampai pemeriksaan 10.
+- Halaman dicek pada lebar 375 dan 1280 piksel.
+- `authClient.useSession()` yang masih `pending` menampilkan kerangka. Tombol `Masuk` tidak berkedip.
+- Seluruh tombol sesi bisa dijalankan papan ketik dan mempunyai `aria-label`.
+- `User.image` tetap `null`.
+
+Bagian dokumentasi di Task 7 dikerjakan bersama. `docs/DOCUMENTING.md` mewajibkan pembaruan dokumen pada pull request yang sama dengan perubahan kode.
+
+Gate test membutuhkan server yang sudah berjalan. Gate test juga membutuhkan akun seed `student@dev.com` dengan sandi `student123`.
 
 ## Jangan lakukan
 
-- Jangan jalankan `pnpm`, cukup `npm run lint`, `npm test`, atau `node --test`
-- Jangan ubah `scripts/auth-gate.test.mjs`, hasilnya wajib tetap sama
-- Jangan menyetel `User.image`, biarkan `null` untuk semua pengguna
-- Jangan buat endpoint selain `/api/profile`, sandi dan sesi sudah disediakan Better Auth
-- Jangan tambah migrasi database, kolom `User.name` dan `User.image` sudah ada di `prisma/schema.prisma`
-- Jangan mengubah berkas milik tim lain saat bekerja di berkas bersama
-- Jangan mengubah `src/lib/profile-input.ts` agar memuat Prisma, auth, maupun `next/server`, supaya ujinya tetap bisa jalan tanpa ketiganya
+- Jangan jalankan `pnpm`. Cukup `npm run lint`, `npm test`, atau `node --test`.
+- Jangan ubah `scripts/auth-gate.test.mjs`. Hasilnya wajib tetap sama.
+- Jangan menyetel `User.image`. Biarkan `null` untuk semua pengguna.
+- Jangan buat endpoint selain `/api/profile`. Sandi dan sesi sudah disediakan Better Auth.
+- Jangan tambah migrasi database. Kolom `User.name` dan `User.image` sudah ada di `prisma/schema.prisma`.
+- Jangan mengubah berkas milik tim lain saat bekerja di berkas bersama.
+- Jangan memuat Prisma, auth, maupun `next/server` di `src/lib/profile-input.ts`. Uji berkas itu harus tetap jalan tanpa ketiganya.
 
 ## Titik paling sering salah
 
-Lima catatan dari bagian Review Focus di rencana implementasi. Ini yang paling mudah lolos dari perhatian.
+Lima catatan berikut diambil dari bagian Review Focus di rencana implementasi. Lima hal ini paling mudah lolos dari perhatian.
 
-1. Nama bertipe apa pun diteruskan ke Prisma sehingga berakhir sebagai galat 500 kalau `parseProfileInput({ name: 123 })` tidak diuji. Dites di Task 1.
-2. Pengunjung tanpa cookie harus dialihkan ke `/login`, bukan melihat halaman profil kosong. Dites di Task 4.
-3. Baris sesi yang sedang berjalan tidak boleh mempunyai tombol akhiri, kalau ada pengguna justru keluar dari akunnya sendiri. Diperiksa manual di Task 5.
-4. Nama baru harus tampil di Navbar tanpa memuat ulang halaman, artinya `set-cookie` ikut dikirim pada respons 200. Dites di Task 3 pemeriksaan 3 dan Task 4.
-5. Tautan profil harus muncul di lebar mobile juga, bukan hanya desktop. Diperiksa manual di Task 4 pada 375 dan 1280 piksel.
+1. Nama bertipe apa pun diteruskan ke Prisma. Akibatnya server membalas galat 500 kalau `parseProfileInput({ name: 123 })` tidak diuji. Uji hal ini di Task 1.
+2. Pengunjung tanpa cookie harus dialihkan ke `/login`. Pengunjung itu tidak boleh melihat halaman profil kosong. Uji hal ini di Task 4.
+3. Baris sesi yang sedang berjalan tidak boleh mempunyai tombol akhiri. Kalau ada, pengguna justru keluar dari akunnya sendiri. Periksa hal ini secara manual di Task 5.
+4. Nama baru harus tampil di Navbar tanpa memuat ulang halaman. Artinya `set-cookie` ikut dikirim pada respons 200. Uji hal ini di Task 3 pemeriksaan 3 dan di Task 4.
+5. Tautan profil harus muncul pada lebar mobile. Tautan itu tidak boleh hanya muncul di desktop. Periksa hal ini secara manual di Task 4 pada 375 dan 1280 piksel.
 
 ## Setelah selesai
 
-Kembali ke `docs/superpowers/plans/2026-12-06-profil-pengguna.md` dan centang seluruh checkbox task yang sudah lulus. Daftar yang belum digambar di wireframe, yaitu kerangka sesi `pending`, galat 400 nama kosong, galat 400 sandi salah, dan tautan `Profil` di komponen Navbar, tetap tercatat di `docs/wireframe-halaman.md` dan bukan bagian dari Definition of Done.
+Kembali ke `docs/superpowers/plans/2026-12-06-profil-pengguna.md`. Centang seluruh checkbox task yang sudah lulus. Daftar yang belum digambar di wireframe tetap tercatat di `docs/wireframe-halaman.md`. Daftar itu memuat kerangka sesi `pending`, galat 400 nama kosong, galat 400 sandi salah, dan tautan `Profil` di komponen Navbar. Daftar itu bukan bagian dari Definition of Done.
