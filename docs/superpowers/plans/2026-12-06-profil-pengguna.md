@@ -10,6 +10,26 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-06-profil-pengguna-design.md`
 
+## Hasil Wireframe
+
+Wireframe profil sudah digambar di `docs/wireframe/wikiumk-wireframe.figcraft`, halaman `01 Publik`, dengan gaya hitam-putih low fidelity dan radius 0 mengikuti bingkai lain.
+
+| Bingkai | Id | Ukuran | Posisi halaman |
+|---|---|---|---|
+| `/profil (desktop)` | 4682 | 1440 x 1977 | x 12320, y 0 |
+| `/profil (ponsel)` | 4780 | 390 x 2484 | x 3920, y 7700 |
+
+Isi tiap bingkai mengikuti empat bagian di spesifikasi, ringkasan, ubah nama, kata sandi, dan sesi. Navbar dan footer memakai instance komponen yang sudah ada, yaitu `Navbar/desktop`, `Footer/desktop`, `Navbar/ponsel`, dan `Footer/ponsel`, jadi perbaikan komponen ikut menyebar ke bingkai profil.
+
+Ekspor PNG:
+
+| Berkas | Isi |
+|---|---|
+| `docs/wireframe/profil.png` | Dua bingkai profil, desktop dan ponsel |
+| `docs/wireframe/01-publik.png` | Seluruh 22 bingkai `01 Publik`, sudah termasuk profil |
+
+Yang belum digambar, kerangka saat sesi masih `pending`, galat 400 nama kosong, galat 400 sandi salah, dan tautan `Profil` di komponen Navbar. Daftar itu juga tercatat di bagian profil pada `docs/wireframe-halaman.md`.
+
 ## Global Constraints
 
 - Bahasa Indonesia untuk UI, dokumen, komentar, dan commit body. Inggris untuk nama berkas, identifier, dan token.
