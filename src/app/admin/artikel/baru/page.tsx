@@ -1,11 +1,14 @@
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import type { Metadata } from "next";
 import ArticleForm from "@/components/ArticleForm";
+import Footer from "@/components/Footer";
+import Navbar from "@/components/Navbar";
 import { getCategories } from "@/lib/articles";
 
-export const metadata = { title: "Buat artikel baru | Wiki UMK" };
+export const metadata: Metadata = {
+  title: "Buat Artikel Baru",
+  description: "Tulis dan terbitkan artikel baru di Wiki UMK.",
+};
 
-// Route ini membaca kategori dari database per-request, bukan shell statis.
 export const instant = false;
 
 export default async function NewArticle() {
@@ -14,8 +17,8 @@ export default async function NewArticle() {
   return (
     <>
       <Navbar variant="admin" />
-      <main className="px-4 pt-12 pb-10 lg:px-[120px]">
-        <div className="max-w-[800px]">
+      <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
+        <div className="mx-auto w-full max-w-[1160px] px-4 pt-8 pb-20 sm:px-6 lg:px-10">
           <ArticleForm mode="new" categories={categories} />
         </div>
       </main>

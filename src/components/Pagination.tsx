@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export default function Pagination({
   page,
@@ -11,7 +12,6 @@ export default function Pagination({
   totalPages: number;
   buildHref?: (page: number) => string;
   onPage?: (page: number) => void;
-  // Dipakai saat satu halaman memuat dua paginasi supaya landmarknya tak kembar.
   label?: string;
 }) {
   if (totalPages <= 1) return null;
@@ -19,14 +19,14 @@ export default function Pagination({
   const numbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
-    <nav aria-label={label} className="flex items-center justify-center gap-2">
+    <nav aria-label={label} className="flex flex-wrap items-center justify-center gap-2">
       <PageLink
         enabled={page > 1}
         href={page > 1 && buildHref ? buildHref(shiftPage(page, -1)) : undefined}
         onClick={page > 1 && onPage ? () => onPage(shiftPage(page, -1)) : undefined}
         label="Halaman sebelumnya"
       >
-        ‹
+        <ChevronLeft size={16} strokeWidth={1.6} aria-hidden="true" />
       </PageLink>
 
       {numbers.map((n) => (
@@ -48,7 +48,7 @@ export default function Pagination({
         onClick={page < totalPages && onPage ? () => onPage(shiftPage(page, 1)) : undefined}
         label="Halaman berikutnya"
       >
-        ›
+        <ChevronRight size={16} strokeWidth={1.6} aria-hidden="true" />
       </PageLink>
     </nav>
   );
@@ -74,26 +74,24 @@ function PageLink({
   children: React.ReactNode;
 }) {
   const classes = [
-    "flex h-8 w-8 items-center justify-center rounded-lg border text-[13px]",
+    "flex h-9 min-w-9 items-center justify-center rounded-xl border px-2 font-mono text-[13px] tabular-nums transition-[background-color,border-color,box-shadow] duration-150",
     current
-      ? "border-dark bg-dark text-paper"
+      ? "border-brand bg-brand font-medium text-white hover:bg-brand-hover"
       : enabled
-        ? "border-line bg-paper text-ink"
-        : "border-line bg-paper text-muted",
+        ? "border-line bg-surface text-ink hover:border-line-strong hover:bg-fill hover:shadow-xs"
+        : "border-line bg-chrome/60 text-muted",
   ].join(" ");
 
   if (!enabled || (!href && !onClick)) {
-    // Tombol sungguhan yang disabled, supaya pembaca layar menyebut statusnya
-    // dan panahnya tak hilang seperti lingkaran kosong.
     return (
-      <button
-        type="button"
-        disabled
+      <span
+        role="link"
         aria-label={label}
-        className={`${classes} cursor-not-allowed opacity-60`}
+        aria-disabled="true"
+        className={`${classes} cursor-not-allowed opacity-45`}
       >
         {children}
-      </button>
+      </span>
     );
   }
 
@@ -112,7 +110,12 @@ function PageLink({
   }
 
   return (
-    <Link href={href!} aria-label={label} aria-current={current ? "page" : undefined} className={classes}>
+    <Link
+      href={href!}
+      aria-label={label}
+      aria-current={current ? "page" : undefined}
+      className={classes}
+    >
       {children}
     </Link>
   );

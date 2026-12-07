@@ -1,149 +1,529 @@
 @import "tailwindcss";
 
-/* Aktifkan dark mode berbasis class .dark di <html> (Tailwind v4) */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Token warna situs. Biru brand dipakai header, footer, dan chip kategori
-   supaya identitas visual tetap sama di seluruh halaman dan mode gelap. */
 @theme inline {
-  --font-sans: var(--font-geist-sans, system-ui), sans-serif;
-  --font-mono: var(--font-geist-mono, ui-monospace), monospace;
+  --font-sans: var(--font-switzer, system-ui), system-ui, sans-serif;
+  --font-serif: var(--font-zodiak, Georgia), Georgia, serif;
+  --font-mono: var(--font-azeret-mono, ui-monospace), ui-monospace, monospace;
 
-  /* Light mode defaults */
   --color-paper: var(--paper);
-  --color-line:  var(--line);
-  --color-ink:   var(--ink);
-  --color-muted: var(--muted);
+  --color-surface: var(--surface);
   --color-chrome: var(--chrome);
-  --color-fill:  var(--fill);
-  --color-dark:  var(--dark);
-  --color-brand: #003a91;
+  --color-fill: var(--fill);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-dark: var(--dark);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-hover: var(--brand-hover);
+  --color-warm: var(--warm);
 }
 
-/* Light mode base values — agak gelap dikit supaya kartu liquid glass menonjol */
 :root {
-  --paper:  #f6f5f2;
-  --line:   #c4c9d2;
-  --ink:    #1f2328;
-  --muted:  #5a616d;
-  --chrome: #dde1e8;
-  --fill:   #d2d7e0;
-  --dark:   #27272a;
-  --beam-color: #18181b;
+  --paper: #f7f7f5;
+  --surface: #ffffff;
+  --chrome: #efefe9;
+  --fill: #e5e6e0;
+  --ink: #111318;
+  --muted: #565b66;
+  --line: rgba(17, 19, 24, 0.10);
+  --line-strong: rgba(17, 19, 24, 0.18);
+  --dark: #111318;
+  --brand: #0f49bd;
+  --brand-ink: #0f49bd;
+  --brand-hover: #072b75;
+  --warm: #b87d00;
+  --curtain: #0f172a;
+  --glass-bg: rgba(255, 255, 255, 0.90);
+  --glass-chrome: rgba(255, 255, 255, 0.96);
+  --glass-border: rgba(17, 19, 24, 0.10);
+  --glass-shadow: 0 24px 56px -14px rgba(17, 19, 24, 0.14), 0 4px 14px -4px rgba(17, 19, 24, 0.06);
 
+  --gutter: clamp(1rem, 0.6rem + 2vw, 3rem);
   color-scheme: light;
-  scrollbar-gutter: stable;
 }
 
-/* Dark mode — aktif saat <html class="dark"> */
 :root.dark {
-  --paper:  #09090b;
-  --line:   #27272a;
-  --ink:    #f4f4f5;
-  --muted:  #a1a1aa;
-  --chrome: #141417;
-  --fill:   #1e1e23;
-  --dark:   #e4e4e7;
-  --beam-color: #ffffff;
+  --paper: #0c0e13;
+  --surface: #141821;
+  --chrome: #1b202b;
+  --fill: #242a38;
+  --ink: #f2f4f8;
+  --muted: #9ca4b4;
+  --line: rgba(242, 244, 248, 0.11);
+  --line-strong: rgba(242, 244, 248, 0.20);
+  --dark: #f2f4f8;
+  --brand: #255be3;
+  --brand-ink: #72a3ff;
+  --brand-hover: #143ca3;
+  --warm: #ebb134;
+  --curtain: #28344a;
+  --glass-bg: rgba(20, 24, 33, 0.90);
+  --glass-chrome: rgba(17, 20, 28, 0.95);
+  --glass-border: rgba(242, 244, 248, 0.12);
+  --glass-shadow: 0 28px 60px -14px rgba(0, 0, 0, 0.62), 0 4px 16px -4px rgba(0, 0, 0, 0.40);
 
   color-scheme: dark;
 }
 
-body {
-  background-color: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-}
-
 html {
-  color-scheme: light;
+  background-color: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
 }
 
-/* Gulir halus hanya untuk yang mengizinkan animasi, jadi pengguna dengan
-   prefers-reduced-motion langsung melompat ke tujuan. */
-@media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
+body {
+  min-height: 100dvh;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--brand);
+  color: #ffffff;
+}
+
+/* Navigasi keyboard yang jelas di atas mode terang maupun gelap */
+:focus-visible {
+  outline: 2px solid var(--brand-ink);
+  outline-offset: 2px;
+}
+
+#main:focus {
+  outline: none;
+}
+
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: 82px;
+  z-index: 120;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 12px 28px -8px rgba(17, 19, 24, 0.28);
+  transform: translateY(-200px);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* Lenis smooth scroll */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* Efek pengungkapan GSAP hanya menyembunyikan elemen bila motion aktif */
+.motion [data-split],
+.motion [data-reveal] {
+  visibility: hidden;
+}
+
+.split-line {
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
+}
+
+[data-split] > *,
+[data-split] > * > * {
+  text-indent: 0;
+}
+
+[data-split] > :first-child,
+[data-split] > :first-child > :first-child {
+  text-indent: inherit;
+}
+
+/* Tirai transisi antar rute */
+#curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  pointer-events: none;
+  visibility: hidden;
+  overflow: hidden;
+}
+
+.curtain__panel {
+  position: absolute;
+  inset: 0;
+}
+
+.curtain__panel--accent {
+  background: var(--brand);
+}
+
+.curtain__panel--main {
+  background: var(--curtain);
+}
+
+.curtain__progress {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-family: var(--font-serif);
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+/* Onboarding layar datar dengan wordmark yang terbuka lalu seluruh isi mengangkat */
+#preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: all;
+}
+
+html.is-preloading #preloader {
+  display: flex;
+}
+
+.preloader__panel {
+  position: absolute;
+  inset: 0;
+}
+
+.preloader__panel--accent {
+  background: var(--brand);
+}
+
+.preloader__panel--main {
+  background: var(--curtain);
+}
+
+.preloader__mark {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.preloader__count {
+  display: none;
+  font-family: var(--font-serif);
+  font-size: clamp(5rem, 18vw, 13rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+/* Lapisan Liquid Glass Apple HIG untuk kontrol mengambang di atas kanvas */
+.glass-chrome {
+  background: var(--glass-chrome);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 8px 28px -8px rgba(17, 19, 24, 0.10);
+}
+
+:root.dark .glass-chrome {
+  box-shadow: 0 10px 32px -8px rgba(0, 0, 0, 0.48);
+}
+
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Permukaan konten padat untuk kartu, editor, dan panel baca */
+.surface-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(17, 19, 24, 0.04);
+}
+
+:root.dark .surface-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-chrome,
+  .glass-panel {
+    background: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 
-/* Permukaan padat, garis tipis, tanpa efek kaca */
-.surface {
-  background: #ffffff;
-  border: 1px solid var(--line);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+/* Interaksi mikro yang konsisten dengan bahasa gerak melayang dan tenang */
+.nav-draw {
+  background: linear-gradient(currentColor 0 0) left bottom / 0% 1.5px no-repeat;
+  transition: background-size 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
 }
 
-:root.dark .surface {
-  background: var(--chrome);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+@media (hover: hover) {
+  .nav-draw:hover {
+    background-size: 100% 1.5px;
+  }
 }
 
-/* Matikan cross-fade bawaan View Transition supaya efek liquid circle mulus */
+.nav-draw:focus-visible,
+.nav-draw[aria-current="page"] {
+  background-size: 100% 1.5px;
+}
+
+.link-inline {
+  text-decoration: none;
+  background: linear-gradient(var(--brand-ink) 0 0) left bottom / 100% 1px no-repeat;
+  transition: background-size 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .link-inline:hover {
+    background-size: 100% 0.25em;
+  }
+}
+
+.link-inline:focus-visible {
+  background-size: 100% 0.25em;
+}
+
+a,
+button,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+[data-touch-item] {
+  touch-action: pan-y;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+[data-touch-item][data-pressed="true"] {
+  transform: scale(0.978);
+  border-color: var(--line-strong);
+  box-shadow: 0 2px 10px -4px rgba(17, 19, 24, 0.12);
+}
+
+[data-touch-item="row"][data-pressed="true"] {
+  transform: scale(0.992);
+  background-color: var(--chrome);
+  box-shadow: none;
+}
+
+@media (hover: none) {
+  [data-touch-item]:active {
+    transform: scale(0.985);
+    border-color: var(--line-strong);
+  }
+
+  [data-touch-item="row"]:active {
+    transform: scale(0.992);
+    background-color: var(--chrome);
+  }
+}
+
+.btn-fill {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: color 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-fill:active {
+  transform: scale(0.98);
+}
+
+.btn-fill-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--brand-hover);
+  clip-path: circle(0% at 50% 50%);
+}
+
+@media (hover: none) {
+  .btn-fill:active .btn-fill-bg {
+    clip-path: circle(155% at 50% 50%);
+  }
+}
+
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+}
+
+.accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.accordion-panel > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@keyframes modal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes panel-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes dropdown-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.modal-backdrop {
+  animation: modal-fade 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal-sheet {
+  animation: sheet-up 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal-sheet[data-dragging="true"],
+.modal-sheet[data-closing="true"] {
+  animation: none;
+}
+
+@media (max-width: 639px) {
+  .filter-sheet-card {
+    transform: var(--sheet-y, translate3d(0, 100%, 0));
+  }
+}
+
+.panel-rise {
+  animation: panel-rise 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dropdown-pop {
+  animation: dropdown-pop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Penyesuaian tema kode Shiki antara mode terang dan gelap */
+[data-rehype-pretty-code-figure] code span {
+  color: var(--shiki-light);
+}
+
+:root.dark [data-rehype-pretty-code-figure] code span {
+  color: var(--shiki-dark);
+}
+
+/* KaTeX rumus panjang menggulir di dalam bloknya tanpa menggeser halaman */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 4px;
+}
+
+/* Matikan View Transition bawaan dan transisi CSS anak saat ThemeToggle melintas antar-tema */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
 
-/* KaTeX display nowrap tanpa overflow bawaan — tanpa aturan ini rumus panjang
-   memaksa seluruh halaman bergeser di layar sempit. */
-.katex-display {
-  overflow-x: auto;
-  overflow-y: hidden;
+::view-transition-new(root) {
+  will-change: opacity;
 }
 
-/* Satu cincin fokus untuk seluruh halaman supaya navigasi keyboard terlihat. */
-:focus-visible {
-  outline: 2px solid var(--color-dark);
-  outline-offset: 2px;
-}
-
-/* Cincin putih untuk kontrol di atas header dan footer biru, karena warna
-   default nyaris menyatu dengan latar brand. Mode gelap memakai chrome. */
-:root:not(.dark) .bg-brand :focus-visible {
-  outline-color: #ffffff;
-}
-
-@keyframes marquee-up {
-  0%   { transform: translateY(0%); }
-  100% { transform: translateY(-50%); }
-}
-
-@keyframes marquee-down {
-  0%   { transform: translateY(-50%); }
-  100% { transform: translateY(0%); }
-}
-
-@keyframes border-spin {
-  0%   { transform: translate(-50%, -50%) rotate(0deg); }
-  100% { transform: translate(-50%, -50%) rotate(360deg); }
-}
-
-@keyframes page-enter {
-  0% {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.page-transition {
-  animation: page-enter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-transition {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 
-  /* Marquee dan beam kartu hero berhenti total, bukan sekadar melambat.
-     !important karena animasinya ditulis sebagai inline style. */
-  [data-marquee],
-  [data-beam] {
-    animation: none !important;
+  .btn-fill:focus-visible .btn-fill-bg {
+    clip-path: none;
+  }
+
+  .accordion-panel {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (hover: hover) {
+  .btn-fill:hover .btn-fill-bg {
+    clip-path: none;
   }
 }

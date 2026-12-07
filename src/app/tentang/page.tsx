@@ -1,106 +1,179 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRight, BookMarked, Compass, FileCode2 } from "lucide-react";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
+import { site } from "@/data/site";
 import { getCategories, listAllArticles } from "@/lib/articles";
+import { categoryDotClass } from "@/lib/data";
 
-// Dibaca dari database per-request supaya angka arsip selalu sama dengan
-// yang dikelola admin. Baris ini mematikan validasi instant-navigation.
+export const metadata: Metadata = {
+  title: "Tentang Wiki UMK",
+  description:
+    "Mengenal Wiki UMK sebagai pusat arsip pengetahuan akademik dan informasi kegiatan mahasiswa Universitas Muria Kudus.",
+};
+
+// Angka arsip diambil langsung dari database per permintaan.
 export const instant = false;
 
 export default async function TentangPage() {
-  const [articles, categories] = await Promise.all([listAllArticles(), getCategories()]);
+  const [articles, categories] = await Promise.all([
+    listAllArticles(),
+    getCategories(),
+  ]);
+
+  const totalReads = articles.reduce((sum, a) => sum + a.readCount, 0);
+
   return (
     <>
       <Navbar />
-      <main className="flex-1 px-4 pt-12 pb-24 lg:px-[120px]">
-        <h1 className="text-[24px] font-semibold leading-8">Tentang Wiki UMK</h1>
-        <p className="mt-3 text-[13px] leading-5 text-muted">
-          Platform arsip pengetahuan dan informasi akademik mahasiswa Universitas Muria Kudus
-        </p>
-
-        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <section className="surface rounded-xl p-6 lg:col-span-2">
-            <h2 className="text-[15px] font-medium leading-5 text-ink">
-              Apa itu Wiki UMK?
-            </h2>
-            <p className="mt-3 text-[13px] leading-6 text-muted">
-              Wiki UMK adalah pusat dokumentasi dan informasi kampus yang dirancang untuk
-              memudahkan mahasiswa Universitas Muria Kudus menemukan pengumuman akademik,
-              jadwal penting, informasi beasiswa, panduan tugas akhir, serta agenda kegiatan
-              organisasi kemahasiswaan dalam satu tempat yang rapi dan mudah dicari.
+      <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
+        <div className="mx-auto w-full max-w-[1380px] px-4 pt-10 pb-24 sm:px-6 lg:px-10">
+          {/* Manifesto editorial bergaya halaman tentang WeTransfer */}
+          <section className="max-w-[880px]">
+            <p className="text-[13px] font-medium text-brand-ink">Tentang Platform</p>
+            <h1
+              data-split="lines"
+              data-intro
+              className="mt-3 font-serif text-[36px] leading-[1.06] tracking-[-0.028em] text-ink sm:text-[52px]"
+            >
+              Satu ruang rujukan untuk seluruh dinamika akademik Universitas Muria Kudus.
+            </h1>
+            <p className="mt-5 max-w-[56ch] text-[17px] leading-[1.6] text-muted">
+              Wiki UMK menghimpun pengumuman resmi fakultas, jadwal ujian, informasi beasiswa, panduan tugas akhir, serta agenda organisasi kemahasiswaan agar mudah ditelusuri dari ponsel maupun komputer.
             </p>
           </section>
 
-          <section className="surface rounded-xl p-6">
-            <h2 className="text-[15px] font-medium leading-5 text-ink">
-              Ruang Lingkup Informasi
-            </h2>
-            <ul className="mt-3 space-y-2 text-[13px] leading-5 text-muted">
-              <li>
-                <span className="font-medium text-ink">Akademik:</span> kalender akademik,
-                jadwal UTS/UAS, beasiswa, KKN, dan panduan penulisan ilmiah.
-              </li>
-              <li>
-                <span className="font-medium text-ink">Organisasi:</span> kegiatan UKM,
-                lomba mahasiswa, seminar, dan pelatihan kepemimpinan.
-              </li>
-              <li>
-                <span className="font-medium text-ink">Lainnya:</span> pengumuman fasilitas
-                kampus, perpustakaan digital, dan informasi umum mahasiswa.
-              </li>
-            </ul>
+          {/* Pita angka nyata */}
+          <section
+            aria-label="Ringkasan statistik arsip"
+            className="surface-card mt-12 grid grid-cols-1 divide-y divide-line rounded-2xl p-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+          >
+            <div className="pb-5 sm:pr-6 sm:pb-0">
+              <p className="font-mono text-[34px] font-medium leading-none tabular-nums text-ink sm:text-[42px]">
+                {articles.length}
+              </p>
+              <p className="mt-3 text-[14px] text-muted">Artikel dan panduan terbit</p>
+            </div>
+            <div className="py-5 sm:px-6 sm:py-0">
+              <p className="font-mono text-[34px] font-medium leading-none tabular-nums text-ink sm:text-[42px]">
+                {categories.length}
+              </p>
+              <p className="mt-3 text-[14px] text-muted">Kategori informasi terstruktur</p>
+            </div>
+            <div className="pt-5 sm:pl-6 sm:pt-0">
+              <p className="font-mono text-[34px] font-medium leading-none tabular-nums text-ink sm:text-[42px]">
+                {totalReads.toLocaleString("id-ID")}
+              </p>
+              <p className="mt-3 text-[14px] text-muted">Pembacaan artikel tercatat</p>
+            </div>
           </section>
 
-          <section className="surface rounded-xl p-6">
-            <h2 className="text-[15px] font-medium leading-5 text-ink">
-              Pengelolaan Konten
-            </h2>
-            <p className="mt-3 text-[13px] leading-6 text-muted">
-              Seluruh artikel ditulis dalam format Markdown agar struktur panduan, daftar
-              ketentuan, dan tautan rujukan tetap konsisten serta nyaman dibaca di perangkat
-              desktop maupun seluler.
-            </p>
+          {/* Grid bento tujuan dan arsitektur konten */}
+          <section className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-12">
+            <div className="surface-card rounded-2xl p-6 lg:col-span-7">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-chrome text-brand-ink">
+                <Compass size={20} strokeWidth={1.6} aria-hidden="true" />
+              </div>
+              <h2 className="mt-5 font-serif text-[26px] leading-[1.2] tracking-[-0.015em] text-ink">
+                Mengapa Wiki UMK dibangun
+              </h2>
+              <p className="mt-3 text-[15px] leading-[1.65] text-muted">
+                Informasi kampus sering tersebar di banyak grup pesan dan pengumuman sementara yang cepat tenggelam. Wiki UMK mengarsipkan setiap panduan penting dalam halaman web permanen yang dapat dicari dengan kata kunci, disaring menurut tahun atau kategori, dan dibagikan lewat tautan langsung.
+              </p>
+            </div>
+
+            <div className="surface-card rounded-2xl p-6 lg:col-span-5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-chrome text-brand-ink">
+                <FileCode2 size={20} strokeWidth={1.6} aria-hidden="true" />
+              </div>
+              <h2 className="mt-5 font-serif text-[26px] leading-[1.2] tracking-[-0.015em] text-ink">
+                Format Markdown & MDX
+              </h2>
+              <p className="mt-3 text-[15px] leading-[1.65] text-muted">
+                Seluruh artikel disunting dalam Markdown dengan dukungan tabel ketentuan, rumus matematika KaTeX, diagram alir Mermaid, serta blok kode sehingga dokumen teknis maupun pengumuman tetap rapi di semua ukuran layar.
+              </p>
+            </div>
           </section>
 
-          <aside className="surface rounded-xl p-6">
-            <h2 className="text-[15px] font-medium leading-5 text-ink">
-              Ringkasan Arsip
+          {/* Ruang lingkup kategori */}
+          <section className="mt-12">
+            <h2 className="font-serif text-[28px] tracking-[-0.02em] text-ink">
+              Ruang lingkup direktori
             </h2>
-            <dl className="mt-4 space-y-3 text-[13px]">
-              <div className="flex items-center justify-between border-b border-line/60 pb-2">
-                <dt className="text-muted">Total Artikel</dt>
-                <dd className="font-medium tabular-nums text-ink">{articles.length}</dd>
-              </div>
-              <div className="flex items-center justify-between border-b border-line/60 pb-2">
-                <dt className="text-muted">Kategori Aktif</dt>
-                <dd className="font-medium tabular-nums text-ink">{categories.length}</dd>
-              </div>
-              <div className="flex items-center justify-between">
-                <dt className="text-muted">Institusi</dt>
-                <dd className="font-medium text-ink">UMK</dd>
-              </div>
-            </dl>
-          </aside>
+            <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+              {site.scopes.map((scope) => {
+                const cat = categories.find((c) => c.slug === scope.slug);
+                return (
+                  <Link
+                    key={scope.slug}
+                    href={`/beranda?category=${scope.slug}`}
+                    className="surface-card group flex flex-col justify-between rounded-2xl p-6 transition-[border-color,background-color,box-shadow] duration-150 hover:border-line-strong hover:bg-chrome/45 hover:shadow-sm"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-2 text-[14px] font-semibold text-ink">
+                          <span
+                            className={`h-2.5 w-2.5 rounded-full ${categoryDotClass(scope.slug)}`}
+                            aria-hidden="true"
+                          />
+                          {scope.title}
+                        </span>
+                        <span className="font-mono text-[12px] tabular-nums text-muted">
+                          {cat?.articleCount ?? 0} artikel
+                        </span>
+                      </div>
+                      <p className="mt-3 text-[14px] leading-[1.6] text-muted">
+                        {scope.summary}
+                      </p>
+                    </div>
+                    <span className="mt-6 inline-flex items-center gap-2 text-[13px] font-medium text-brand-ink">
+                      <span>Buka kategori</span>
+                      <ArrowRight
+                        size={15}
+                        strokeWidth={1.6}
+                        aria-hidden="true"
+                        className="transition-transform duration-150 group-hover:translate-x-1"
+                      />
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
 
-          <aside className="surface rounded-xl p-6">
-            <h2 className="text-[15px] font-medium leading-5 text-ink">
-              Tautan Cepat
-            </h2>
-            <div className="mt-4 flex flex-col gap-2">
+          {/* Pita ajakan aksi penutup */}
+          <section className="surface-card mt-12 flex flex-col gap-6 rounded-2xl p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-4">
+              <div className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-chrome text-brand-ink sm:flex">
+                <BookMarked size={20} strokeWidth={1.6} aria-hidden="true" />
+              </div>
+              <div>
+                <h2 className="text-[20px] font-semibold text-ink">
+                  Mulai telusuri arsip kampus
+                </h2>
+                <p className="mt-1 text-[14px] text-muted">
+                  Temukan informasi perkuliahan terbaru atau pelajari dokumentasi API terbuka kami.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-3">
               <Link
                 href="/beranda"
-                className="inline-flex h-9 items-center justify-center rounded-lg bg-dark px-4 text-[13px] text-paper transition-opacity duration-150 hover:opacity-90"
+                data-fill
+                className="btn-fill inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-brand px-5 text-[14px] font-medium text-white"
               >
-                Jelajahi Artikel
+                <span className="btn-fill-bg" aria-hidden="true" />
+                <span>Jelajah Artikel</span>
               </Link>
               <Link
-                href="/login"
-                className="inline-flex h-9 items-center justify-center rounded-lg border border-line bg-paper px-4 text-[13px] text-ink transition-colors duration-150 hover:bg-chrome"
+                href="/docs"
+                className="inline-flex h-11 items-center justify-center rounded-xl border border-line bg-chrome px-5 text-[14px] font-medium text-ink transition-[background-color,border-color,box-shadow] duration-150 hover:border-line-strong hover:bg-fill hover:shadow-xs"
               >
-                Masuk Akun
+                Dokumentasi API
               </Link>
             </div>
-          </aside>
+          </section>
         </div>
       </main>
       <Footer />

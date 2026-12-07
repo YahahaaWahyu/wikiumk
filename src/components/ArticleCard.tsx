@@ -1,91 +1,133 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import type { ArticleSummary } from "@/lib/data";
-import { categoryChipClass, formatDate } from "@/lib/data";
+import { categoryDotClass, formatDate } from "@/lib/data";
 
 export default function ArticleCard({
   article,
-  tall = false,
-  featured = false,
+  variant = "default",
 }: {
   article: ArticleSummary & { readCount?: number };
-  tall?: boolean;
-  featured?: boolean;
+  variant?: "default" | "featured" | "row";
 }) {
-  if (featured) {
+  const dot = categoryDotClass(article.category.slug);
+  const readCountText =
+    typeof article.readCount === "number"
+      ? `${article.readCount.toLocaleString("id-ID")} dibaca`
+      : null;
+
+  if (variant === "row") {
     return (
-      <article className="surface relative flex h-full min-h-[280px] flex-col rounded-xl p-6 transition-transform duration-150 hover:-translate-y-0.5 lg:flex-row lg:gap-8">
-        <div className="flex flex-col lg:w-1/2">
-          <span
-            className={`w-fit rounded-lg px-3 py-1 text-[12px] leading-4 ${categoryChipClass(article.category.slug)}`}
-          >
-            {article.category.name}
-          </span>
-          <h2 className="mt-3 text-[20px] font-medium leading-7">
-            <Link
-              href={`/artikel/${article.slug}`}
-              className="hover:underline after:absolute after:inset-0"
-            >
-              {article.title}
-            </Link>
+      <Link
+        href={`/artikel/${article.slug}`}
+        data-touch-item="row"
+        className="group flex flex-col gap-2 border-b border-line px-4 py-4 transition-colors duration-150 last:border-b-0 hover:bg-chrome/60 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+      >
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 text-[12px] text-muted">
+            <span className={`h-2 w-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
+            <span>{article.category.name}</span>
+          </div>
+          <h2 className="mt-1 truncate text-[16px] font-medium leading-snug text-ink transition-colors duration-150 group-hover:text-brand-ink">
+            {article.title}
           </h2>
+          <p className="mt-1 line-clamp-1 text-[14px] text-muted">{article.summary}</p>
         </div>
-        <div className="mt-4 flex flex-col lg:mt-0 lg:w-1/2 lg:border-l lg:border-line/50 lg:pl-8">
-          <p className="flex-1 text-[13px] leading-6 text-muted">{article.summary}</p>
-          <p className="mt-6 flex items-baseline justify-between gap-3 border-t border-line/50 pt-3 text-[12px] leading-4 text-muted">
-            <span className="truncate">{article.author.name}</span>
-            <span className="flex shrink-0 items-baseline gap-2 font-mono tabular-nums">
+
+        <div className="flex shrink-0 items-center justify-between gap-4 sm:justify-end">
+          <div className="flex items-center gap-3 font-mono text-[12px] tabular-nums text-muted">
+            <span>{formatDate(article.createdAt)}</span>
+            {readCountText && <span>{readCountText}</span>}
+          </div>
+          <ArrowUpRight
+            size={16}
+            strokeWidth={1.6}
+            aria-hidden="true"
+            className="text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
+          />
+        </div>
+      </Link>
+    );
+  }
+
+  if (variant === "featured") {
+    return (
+      <Link
+        href={`/artikel/${article.slug}`}
+        data-touch-item="card"
+        className="surface-card group flex flex-col justify-between rounded-2xl p-6 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-sm lg:flex-row lg:gap-8"
+      >
+        <div className="flex flex-col justify-between lg:w-3/5">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-md border border-line bg-chrome/70 px-3 py-1 text-[12px] font-medium text-ink">
+              <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />
+              <span>{article.category.name}</span>
+            </div>
+
+            <h2 className="mt-4 font-serif text-[26px] leading-[1.16] tracking-[-0.02em] text-ink transition-colors duration-150 group-hover:text-brand-ink sm:text-[32px]">
+              {article.title}
+            </h2>
+          </div>
+
+          <div className="mt-6 flex items-center gap-2 text-[13px] font-medium text-brand-ink">
+            <span>Baca artikel lengkap</span>
+            <ArrowUpRight
+              size={16}
+              strokeWidth={1.6}
+              aria-hidden="true"
+              className="transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
+          </div>
+        </div>
+
+        <div className="mt-6 flex flex-col justify-between border-t border-line pt-5 lg:mt-0 lg:w-2/5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+          <p className="text-[15px] leading-[1.6] text-muted">{article.summary}</p>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-[12px] text-muted">
+            <span className="truncate font-medium text-ink">{article.author.name}</span>
+            <span className="flex shrink-0 items-center gap-3 font-mono tabular-nums">
               <span>{formatDate(article.createdAt)}</span>
-              {typeof article.readCount === "number" && <span>{article.readCount} dibaca</span>}
+              {readCountText && <span>{readCountText}</span>}
             </span>
-          </p>
+          </div>
         </div>
-      </article>
+      </Link>
     );
   }
 
   return (
-    <article
-      className={[
-        "surface relative flex h-full flex-col rounded-xl transition-transform duration-150 hover:-translate-y-0.5",
-        tall ? "min-h-[280px] p-6" : "p-6",
-      ].join(" ")}
+    <Link
+      href={`/artikel/${article.slug}`}
+      data-touch-item="card"
+      className="surface-card group flex h-full flex-col rounded-2xl p-6 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-sm"
     >
-      <span
-        className={`w-fit rounded-lg px-3 py-1 text-[12px] leading-4 ${categoryChipClass(article.category.slug)}`}
-      >
-        {article.category.name}
-      </span>
+      <div className="flex items-center justify-between gap-3">
+        <span className="inline-flex items-center gap-2 rounded-md border border-line bg-chrome/70 px-3 py-1 text-[12px] font-medium text-ink">
+          <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />
+          <span>{article.category.name}</span>
+        </span>
+        <ArrowUpRight
+          size={16}
+          strokeWidth={1.5}
+          aria-hidden="true"
+          className="text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
+        />
+      </div>
 
-      <h2 className="mt-3 text-[15px] font-medium leading-5">
-        <Link
-          href={`/artikel/${article.slug}`}
-          className="hover:underline after:absolute after:inset-0"
-        >
-          {article.title}
-        </Link>
+      <h2 className="mt-4 text-[18px] font-medium leading-[1.35] tracking-[-0.015em] text-ink transition-colors duration-150 group-hover:text-brand-ink">
+        {article.title}
       </h2>
 
-      <p
-        className={[
-          "flex-1 text-[13px] text-muted",
-          tall ? "mt-6 leading-6" : "mt-4 line-clamp-3 leading-5",
-        ].join(" ")}
-      >
+      <p className="mt-3 flex-1 line-clamp-3 text-[14px] leading-[1.6] text-muted">
         {article.summary}
       </p>
 
-      <p
-        className={[
-          "flex items-baseline justify-between gap-3 border-t border-line/50 pt-3 text-[12px] leading-4 text-muted",
-          tall ? "mt-8" : "mt-6",
-        ].join(" ")}
-      >
+      <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-4 text-[12px] text-muted">
         <span className="truncate">{article.author.name}</span>
-        <span className="flex shrink-0 items-baseline gap-2 font-mono tabular-nums">
+        <span className="flex shrink-0 items-center gap-3 font-mono tabular-nums">
           <span>{formatDate(article.createdAt)}</span>
-          {typeof article.readCount === "number" && <span>{article.readCount} dibaca</span>}
+          {readCountText && <span>{readCountText}</span>}
         </span>
-      </p>
-    </article>
+      </div>
+    </Link>
   );
 }

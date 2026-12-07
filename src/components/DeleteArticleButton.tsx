@@ -2,15 +2,19 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Trash2 } from "lucide-react";
 import DeleteDialog from "@/components/DeleteDialog";
 
-// Tombol hapus satu baris tabel admin. Konfirmasi memanggil DELETE lalu
-// menyegarkan tabel tanpa memuat ulang halaman.
-export default function DeleteArticleButton({ slug, title }: { slug: string; title: string }) {
+export default function DeleteArticleButton({
+  slug,
+  title,
+}: {
+  slug: string;
+  title: string;
+}) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // Ref sinkron menahan klik ganda sebelum render menonaktifkan tombol.
   const busyRef = useRef(false);
   const router = useRouter();
 
@@ -20,7 +24,9 @@ export default function DeleteArticleButton({ slug, title }: { slug: string; tit
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch(`/api/articles/${encodeURIComponent(slug)}`, { method: "DELETE" });
+      const res = await fetch(`/api/articles/${encodeURIComponent(slug)}`, {
+        method: "DELETE",
+      });
       if (!res.ok) {
         const body = (await res.json().catch(() => null)) as { message?: string } | null;
         busyRef.current = false;
@@ -28,8 +34,6 @@ export default function DeleteArticleButton({ slug, title }: { slug: string; tit
         setOpen(false);
         return;
       }
-      // Pada jalur sukses ref sengaja tidak dilepas sampai dialog benar-benar
-      // hilang dari layar supaya jendela sebelum render ulang tidak menerima klik.
       setOpen(false);
       router.refresh();
     } catch {
@@ -42,19 +46,18 @@ export default function DeleteArticleButton({ slug, title }: { slug: string; tit
   }
 
   return (
-    <span className="flex flex-col gap-1">
-      <span className="flex items-center gap-[6px]">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          disabled={busy}
-          className="inline-flex h-8 items-center justify-center rounded-md bg-dark px-3 text-[13px] text-paper disabled:opacity-40"
-        >
-          Hapus
-        </button>
-      </span>
+    <span className="inline-flex flex-col gap-1">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        disabled={busy}
+        className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-red-500/25 bg-red-500/10 px-3 text-[13px] font-medium text-red-700 transition-colors hover:bg-red-500/20 disabled:opacity-40 dark:text-red-300"
+      >
+        <Trash2 size={14} strokeWidth={1.6} aria-hidden="true" />
+        <span>Hapus</span>
+      </button>
       {error && (
-        <span role="alert" className="text-[11px] leading-[13px] text-red-600">
+        <span role="alert" className="text-[11px] leading-tight text-red-600 dark:text-red-400">
           {error}
         </span>
       )}
