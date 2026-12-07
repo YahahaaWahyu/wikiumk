@@ -4,6 +4,23 @@ Dokumen ini membagi rencana implementasi menjadi dua jalur kerja. Jalur pertama 
 
 Rencana lengkap ada di [rencana implementasi profil](2026-12-06-profil-pengguna.md). Rancangannya ada di [spesifikasi profil](../specs/2026-12-06-profil-pengguna-design.md).
 
+## Hasil yang diharapkan
+
+Bagian ini menyebut keadaan situs setelah seluruh tujuh task selesai. Pakai bagian ini sebagai patokan saat menilai pekerjaan.
+
+- Pengunjung tanpa cookie membuka `/profil` dan dialihkan ke `/login?next=%2Fprofil`. Pengunjung itu tidak melihat halaman kosong.
+- Pengguna yang login membuka `/profil` dan melihat empat bagian, yaitu ringkasan, ubah nama, kata sandi, dan sesi.
+- Tautan `Profil` tampil di Navbar pada lebar 1280 piksel. Tautan itu juga tampil di drawer menu pada lebar 375 piksel.
+- Nama berubah lewat `POST /api/profile` dengan panjang 1 sampai 100 karakter. Nama baru langsung tampil di Navbar tanpa memuat ulang halaman.
+- Avatar bawaan tampil di halaman profil dan di Navbar. `User.image` tetap `null` untuk semua pengguna.
+- Sandi baru berlaku kalau panjangnya minimal 8 karakter. Pesan galat muncul di halaman saat sandi terlalu pendek.
+- Centang `Putuskan sesi lain juga?` memutus sesi lain pada permintaan yang sama. Sesi yang sedang berjalan tetap bertahan.
+- Bagian sesi menampilkan `userAgent`, `ipAddress`, dan `createdAt` tiap sesi. Token sesi tidak pernah tampil.
+- Sesi yang sedang berjalan ditandai `Sesi ini`. Baris itu tidak mempunyai tombol akhiri.
+- `public/openapi.yaml` naik ke versi `0.5.0` dan memuat operasi `updateProfile` serta `listUserSessions`.
+- `docs/autentikasi.md`, `docs/use-case.md`, `docs/flowchart.md`, dan `docs/wireframe-halaman.md` memuat isi profil.
+- `npm run lint`, `npm test`, dan gate test dengan 10 pemeriksaan lulus semua.
+
 ## Baca dulu sebelum buka kode
 
 Dua berkas berikut adalah acuan utama. Baca keduanya sebelum menulis kode. Tidak ada yang berdiri sendiri di luar keduanya.
