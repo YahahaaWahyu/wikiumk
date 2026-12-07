@@ -2,9 +2,9 @@
 
 Daftar halaman dan state yang perlu digambar desainer sebelum FE mulai. Sumbernya `public/openapi.yaml` versi 0.4.0 dan isi Sprint 1 (SCRUM-7 sampai 14, 31, 37 sampai 42). Halaman yang API-nya belum ada tidak masuk dokumen ini.
 
-Total: 9 halaman, 1 dialog, 12 komponen bersama.
+Total: 12 halaman, 1 dialog, 12 komponen bersama.
 
-Status 6 Desember 2026: `docs/wireframe/wikiumk-wireframe.figcraft` berisi 39 bingkai di 3 halaman. Semua bingkai hitam-putih low fidelity, sudut siku (radius 0), diukur dari halaman hidup lewat pengukuran elemen. Bingkai yang sudah ada didaftar di [Isi berkas wireframe](#isi-berkas-wireframe). State yang disebut di bawah tetapi tidak ada di daftar itu belum digambar.
+Status 7 Desember 2026: `docs/wireframe/wikiumk-wireframe.figcraft` berisi 45 bingkai di 3 halaman. Semua bingkai hitam-putih low fidelity, sudut siku (radius 0), diukur dari halaman hidup lewat pengukuran elemen. Bingkai yang sudah ada didaftar di [Isi berkas wireframe](#isi-berkas-wireframe). State yang disebut di bawah tetapi tidak ada di daftar itu belum digambar.
 
 ## Peta endpoint ke halaman
 
@@ -24,6 +24,12 @@ Status 6 Desember 2026: `docs/wireframe/wikiumk-wireframe.figcraft` berisi 39 bi
 | `POST /api/profile` | `/profil`, bagian ubah nama |
 | `POST /api/auth/change-password` | `/profil`, bagian kata sandi |
 | `GET /api/auth/list-sessions` | `/profil`, bagian sesi |
+| `GET /api/forum/posts` | `/forum` |
+| `GET /api/forum/posts/{id}` | `/forum/[id]` |
+| `GET /api/forum/posts/{id}/comments` | `/forum/[id]` |
+| `GET /api/forum/categories` | `/forum`, `/forum/baru` |
+| `POST /api/forum/posts` | `/forum/baru` |
+| `POST /api/forum/posts/{id}/comments` | `/forum/[id]` |
 | `GET /health` | tidak dipakai UI |
 
 ## Halaman publik
@@ -132,7 +138,7 @@ Isi form:
 
 State: normal, sedang menyimpan, 400 dengan error per field di bawah masing-masing kolom plus ringkasan di atas form, 401, 403, 500. Tombol "Batal" meminta konfirmasi bila sudah ada ketikan.
 
-Catatan: `ArticleInput` tidak punya field `slug`. Slug dibuat server dari judul, jadi form tidak perlu kolom slug. Kolom isi berbentuk editor: bar tab `Tulis` dan `Pratinjau`, toolbar tombol format dan urungkan-ulangi, area tulis, baris bawah `Markdown didukung`. Tab `Pratinjau` masih sebatas gambar. Dependensi render markdown kini sudah tersedia dan dipakai halaman artikel, tetapi hal itu tidak mengubah gambar wireframe — menghidupkan tab pratinjau tetap di luar lingkup. Lampiran, sebutan, dan baris unggah tidak digambar karena `openapi.yaml` belum punya endpoint unggah.
+Catatan: `ArticleInput` tidak punya field `slug`. Slug dibuat server dari judul, jadi form tidak perlu kolom slug. Kolom isi berbentuk editor: bar tab `Tulis` dan `Pratinjau`, toolbar tombol format dan urungkan-ulangi, area tulis, baris bawah `Markdown didukung`. Tab `Pratinjau` masih sebatas gambar. Dependensi render markdown kini sudah tersedia dan dipakai halaman artikel, tetapi hal itu tidak mengubah gambar wireframe. Menghidupkan tab pratinjau tetap di luar lingkup. Lampiran, sebutan, dan baris unggah tidak digambar karena `openapi.yaml` belum punya endpoint unggah.
 
 ### 8. Ubah artikel `/admin/artikel/[slug]/ubah`
 
@@ -174,6 +180,74 @@ Bingkai yang digambar:
 
 Belum digambar: kerangka saat `authClient.useSession()` masih `pending`, galat 400 untuk nama kosong, galat 400 untuk sandi salah, dan tautan `Profil` di komponen Navbar.
 
+## Halaman forum
+
+Bagian ini ditambahkan dari `docs/superpowers/plans/2026-12-07-forum.md`, terpisah dari Sprint 1. Forum memakai model diskusi berantai seperti Reddit dan Threads. Penulis tidak menampilkan nama, jadi UI hanya menampilkan label `Anonim`.
+
+### 11. Daftar forum `/forum`
+
+Endpoint: `GET /api/forum/posts` dan `GET /api/forum/categories`.
+
+Isi: breadcrumb, judul halaman, chip kategori (empat kategori plus "Semua"), tombol "Buat Postingan", kartu postingan (chip kategori, judul, ringkasan, label `Anonim`, tanggal, jumlah komentar), dan paginasi.
+
+Bingkai yang digambar:
+
+| Bingkai | Ukuran |
+|---|---|
+| `/forum (desktop)` | 1440 x 1700 |
+| `/forum (ponsel)` | 390 x 2060 |
+
+Belum digambar: state memuat, kosong, gagal 500, dan halaman aturan `/forum/aturan`.
+
+### 12. Detail forum `/forum/[id]`
+
+Endpoint: `GET /api/forum/posts/{id}`, `GET /api/forum/posts/{id}/comments`, dan `POST /api/forum/posts/{id}/comments`.
+
+Isi: breadcrumb, judul, label `Anonim`, kategori, waktu, isi postingan, jumlah komentar, form komentar (area tulis, penghitung `0 / 2000`, tombol "Kirim"), dan pohon komentar tanpa batas berundak dengan tombol "Balas" di tiap komentar.
+
+Bingkai yang digambar:
+
+| Bingkai | Ukuran |
+|---|---|
+| `/forum/[id] (desktop)` | 1440 x 1720 |
+| `/forum/[id] (ponsel)` | 390 x 2240 |
+
+Catatan: pohon disusun di klien dari larik datar. Indentasi 16 piksel di desktop dan 8 piksel di ponsel. Komentar dan postingan terbaru tampil lebih dulu.
+
+Belum digambar: state memuat, kosong, gagal 500, dan galat 404 postingan.
+
+### 13. Buat postingan `/forum/baru`
+
+Endpoint: `GET /api/forum/categories` dan `POST /api/forum/posts`.
+
+Isi form:
+
+| Field | Aturan |
+|---|---|
+| Judul | wajib, maks 200 karakter, tampilkan penghitung |
+| Kategori | wajib, pilih dari daftar kategori forum |
+| Isi | wajib, maks 10000 karakter, tampilkan penghitung |
+
+Bingkai yang digambar:
+
+| Bingkai | Ukuran |
+|---|---|
+| `/forum/baru (desktop)` | 1440 x 1380 |
+| `/forum/baru (ponsel)` | 390 x 1760 |
+
+Catatan: halaman ini butuh login. `POST` menolak permintaan yang header `Origin`-nya tidak cocok.
+
+Belum digambar: state sedang mengirim, galat 400 per field, 401 sesi habis, dan 500.
+
+Catatan nilai `@apple-hig` yang dipakai:
+
+- Label tetap di atas isian dan penghitung karakter di bawah isian.
+- Semua tombol dan isian setinggi 44 piksel agar mudah ditekan.
+- Tombol "Balas" bergarisbawah agar terlihat sebagai tautan.
+- Indentasi pohon komentar menandai tingkat balasan.
+- Label tombol memakai kata tindakan, misalnya "Terbitkan" dan "Kirim".
+- Penghitung diletakkan dekat isian yang diatur.
+
 ## Komponen bersama
 
 Cukup satu wireframe per komponen, dipakai di semua halaman.
@@ -199,11 +273,11 @@ Navbar perlu satu state lagi: `GET /auth/me` sedang dimuat. Jangan tampilkan tom
 
 ## Isi berkas wireframe
 
-Per 6 Desember 2026, `docs/wireframe/wikiumk-wireframe.figcraft` berisi 39 bingkai di 3 halaman.
+Per 7 Desember 2026, `docs/wireframe/wikiumk-wireframe.figcraft` berisi 45 bingkai di 3 halaman.
 
 | Halaman | Jumlah | Bingkai |
 |---|---|---|
-| `01 Publik` | 22 | Desktop 9, yaitu `/ (desktop)`, `/beranda (desktop)`, `/artikel/[slug] (desktop)`, `login`, `register`, `docs`, `tentang`, `notfound`, `/profil (desktop)`. Tablet 2, yaitu `/ (tablet)` dan `/beranda (tablet)`. Ponsel 9, yaitu `/ (ponsel)`, `/beranda (ponsel)`, `artikel`, `loginm`, `registerm`, `docs (ponsel)`, `tentang (ponsel)`, `notfoundm`, `/profil (ponsel)`. Popup 2, yaitu `popup-menu-ponsel` dan `popup-saring-ponsel` |
+| `01 Publik` | 28 | Desktop 12, yaitu `/ (desktop)`, `/beranda (desktop)`, `/artikel/[slug] (desktop)`, `login`, `register`, `docs`, `tentang`, `notfound`, `/profil (desktop)`, `/forum (desktop)`, `/forum/[id] (desktop)`, `/forum/baru (desktop)`. Tablet 2, yaitu `/ (tablet)` dan `/beranda (tablet)`. Ponsel 12, yaitu `/ (ponsel)`, `/beranda (ponsel)`, `artikel`, `loginm`, `registerm`, `docs (ponsel)`, `tentang (ponsel)`, `notfoundm`, `/profil (ponsel)`, `/forum (ponsel)`, `/forum/[id] (ponsel)`, `/forum/baru (ponsel)`. Popup 2, yaitu `popup-menu-ponsel` dan `popup-saring-ponsel` |
 | `02 Admin` | 5 | `/admin (desktop)`, `/admin/artikel/baru (desktop)`, `/admin/artikel/[slug]/ubah (desktop)`, `/admin (dialog hapus)`, `/admin/artikel/baru (dialog terbit)` |
 | `03 Komponen` | 12 | `Navbar/desktop`, `Navbar/ponsel`, `Navbar/admin`, `Footer/desktop`, `Footer/tablet`, `Footer/ponsel`, `Kartu artikel`, `Kartu skeleton`, `Chip kategori`, `Tombol`, `Field`, `Dialog konfirmasi` |
 
@@ -217,6 +291,7 @@ Ekspor PNG dari berkas yang sama, dipakai sebagai lampiran di dokumen rencana.
 | `docs/wireframe/02-admin.png` | Lima bingkai `02 Admin` |
 | `docs/wireframe/03-komponen.png` | Dua belas komponen bersama |
 | `docs/wireframe/profil.png` | Dua bingkai `/profil`, desktop dan ponsel |
+| `docs/wireframe/forum.png` | Enam bingkai forum, tiga halaman desktop dan tiga halaman ponsel |
 
 State yang tercantum di bagian halaman tetapi tidak muncul di tabel ini belum digambar. Daftar itu tetap jadi daftar kerja.
 
@@ -235,7 +310,7 @@ State yang tercantum di bagian halaman tetapi tidak muncul di tabel ini belum di
 
 ## Di luar cakupan
 
-Forum, komentar, laporan konten, moderasi, dan pengelolaan kategori belum punya endpoint di Sprint 1. Jangan digambar dulu karena bentuknya akan berubah setelah alurnya jelas.
+Laporan konten, moderasi, dan pengelolaan kategori belum punya endpoint di Sprint 1. Jangan digambar dulu karena bentuknya akan berubah setelah alurnya jelas.
 
 `GET /health` tidak perlu wireframe.
 
