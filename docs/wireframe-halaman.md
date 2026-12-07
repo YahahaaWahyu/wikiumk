@@ -4,7 +4,7 @@ Daftar halaman dan state yang perlu digambar desainer sebelum FE mulai. Sumberny
 
 Total: 12 halaman, 1 dialog, 12 komponen bersama.
 
-Status 7 Desember 2026: `docs/wireframe/wikiumk-wireframe.figcraft` berisi 45 bingkai di 3 halaman. Semua bingkai hitam-putih low fidelity, sudut siku (radius 0), diukur dari halaman hidup lewat pengukuran elemen. Bingkai yang sudah ada didaftar di [Isi berkas wireframe](#isi-berkas-wireframe). State yang disebut di bawah tetapi tidak ada di daftar itu belum digambar.
+Status 7 Desember 2026: `docs/wireframe/wikiumk-wireframe.figcraft` berisi 49 bingkai di 3 halaman. Semua bingkai hitam-putih low fidelity, sudut siku (radius 0), diukur dari halaman hidup lewat pengukuran elemen. Bingkai yang sudah ada didaftar di [Isi berkas wireframe](#isi-berkas-wireframe). State yang disebut di bawah tetapi tidak ada di daftar itu belum digambar.
 
 ## Peta endpoint ke halaman
 
@@ -24,10 +24,12 @@ Status 7 Desember 2026: `docs/wireframe/wikiumk-wireframe.figcraft` berisi 45 bi
 | `POST /api/profile` | `/profil`, bagian ubah nama |
 | `POST /api/auth/change-password` | `/profil`, bagian kata sandi |
 | `GET /api/auth/list-sessions` | `/profil`, bagian sesi |
-| `GET /api/forum/posts` | `/forum` |
+| `GET /api/forum/posts` | `/forum`, `/forum/komunitas/[slug]` |
 | `GET /api/forum/posts/{id}` | `/forum/[id]` |
 | `GET /api/forum/posts/{id}/comments` | `/forum/[id]` |
 | `GET /api/forum/categories` | `/forum`, `/forum/baru` |
+| `GET /api/forum/communities` | `/forum/komunitas`, `/forum/komunitas/[slug]` |
+| `POST /api/forum/communities/{slug}/join` | `/forum/komunitas`, `/forum/komunitas/[slug]` |
 | `POST /api/forum/posts` | `/forum/baru` |
 | `POST /api/forum/posts/{id}/comments` | `/forum/[id]` |
 | `GET /health` | tidak dipakai UI |
@@ -188,7 +190,7 @@ Bagian ini ditambahkan dari `docs/superpowers/plans/2026-12-07-forum.md`, terpis
 
 Endpoint: `GET /api/forum/posts` dan `GET /api/forum/categories`.
 
-Isi: breadcrumb, judul halaman, chip kategori (empat kategori plus "Semua"), tombol "Buat Postingan", kartu postingan (chip kategori, judul, ringkasan, label `Anonim`, tanggal, jumlah komentar), dan paginasi.
+Isi: breadcrumb, judul halaman, chip kategori (empat kategori plus "Semua"), tautan "Komunitas", tombol "Buat Postingan", kartu postingan (chip kategori, judul, ringkasan, nama komunitas, label `Anonim`, tanggal, jumlah komentar), dan paginasi.
 
 Bingkai yang digambar:
 
@@ -203,7 +205,7 @@ Belum digambar: state memuat, kosong, gagal 500, dan halaman aturan `/forum/atur
 
 Endpoint: `GET /api/forum/posts/{id}`, `GET /api/forum/posts/{id}/comments`, dan `POST /api/forum/posts/{id}/comments`.
 
-Isi: breadcrumb, judul, label `Anonim`, kategori, waktu, isi postingan, jumlah komentar, form komentar (area tulis, penghitung `0 / 2000`, tombol "Kirim"), dan pohon komentar tanpa batas berundak dengan tombol "Balas" di tiap komentar.
+Isi: breadcrumb (Forum, komunitas, kategori), judul, label `Anonim`, nama komunitas, kategori, waktu, isi postingan, jumlah komentar, form komentar (area tulis, penghitung `0 / 2000`, tombol "Kirim"), dan pohon komentar tanpa batas berundak dengan tombol "Balas" di tiap komentar.
 
 Bingkai yang digambar:
 
@@ -224,6 +226,7 @@ Isi form:
 
 | Field | Aturan |
 |---|---|
+| Komunitas | wajib, pilih dari daftar komunitas, tampil paling atas |
 | Judul | wajib, maks 200 karakter, tampilkan penghitung |
 | Kategori | wajib, pilih dari daftar kategori forum |
 | Isi | wajib, maks 10000 karakter, tampilkan penghitung |
@@ -232,8 +235,8 @@ Bingkai yang digambar:
 
 | Bingkai | Ukuran |
 |---|---|
-| `/forum/baru (desktop)` | 1440 x 1380 |
-| `/forum/baru (ponsel)` | 390 x 1760 |
+| `/forum/baru (desktop)` | 1440 x 1478 |
+| `/forum/baru (ponsel)` | 390 x 1854 |
 
 Catatan: halaman ini butuh login. `POST` menolak permintaan yang header `Origin`-nya tidak cocok.
 
@@ -247,6 +250,41 @@ Catatan nilai `@apple-hig` yang dipakai:
 - Indentasi pohon komentar menandai tingkat balasan.
 - Label tombol memakai kata tindakan, misalnya "Terbitkan" dan "Kirim".
 - Penghitung diletakkan dekat isian yang diatur.
+- Pemilih komunitas berdiri paling atas karena postingan wajib memuat komunitas.
+
+### 14. Daftar komunitas `/forum/komunitas`
+
+Endpoint: `GET /api/forum/communities`.
+
+Isi: breadcrumb, judul halaman, empat kartu komunitas (nama, jumlah anggota, jumlah postingan, tombol "Gabung"), dan Footer.
+
+Bingkai yang digambar:
+
+| Bingkai | Ukuran |
+|---|---|
+| `/forum/komunitas (desktop)` | 1440 x 1150 |
+| `/forum/komunitas (ponsel)` | 390 x 1680 |
+
+Catatan: gabung bukan syarat menulis postingan. Setelah bergabung tombol "Gabung" berubah jadi "Keluar" dan jumlah anggota ikut berubah.
+
+Belum digambar: state tamu menekan "Gabung", tombol "Keluar", memuat, kosong, dan gagal 500.
+
+### 15. Detail komunitas `/forum/komunitas/[slug]`
+
+Endpoint: `GET /api/forum/communities`, `GET /api/forum/posts` (parameter `community`), dan `POST /api/forum/communities/{slug}/join`.
+
+Isi: breadcrumb, nama komunitas, jumlah anggota dan postingan, tombol "Gabung", baris tulis "Tulis tentang ..." yang menautkan ke `/forum/baru`, dan feed postingan komunitas.
+
+Bingkai yang digambar:
+
+| Bingkai | Ukuran |
+|---|---|
+| `/forum/komunitas/[slug] (desktop)` | 1440 x 1460 |
+| `/forum/komunitas/[slug] (ponsel)` | 390 x 1960 |
+
+Catatan: slug yang tidak ada menampilkan halaman 404. Jumlah anggota berubah tanpa memuat ulang halaman.
+
+Belum digambar: state tamu, tombol "Keluar", komunitas kosong, gagal 500, dan galat 404.
 
 ## Komponen bersama
 
@@ -273,11 +311,11 @@ Navbar perlu satu state lagi: `GET /auth/me` sedang dimuat. Jangan tampilkan tom
 
 ## Isi berkas wireframe
 
-Per 7 Desember 2026, `docs/wireframe/wikiumk-wireframe.figcraft` berisi 45 bingkai di 3 halaman.
+Per 7 Desember 2026, `docs/wireframe/wikiumk-wireframe.figcraft` berisi 49 bingkai di 3 halaman.
 
 | Halaman | Jumlah | Bingkai |
 |---|---|---|
-| `01 Publik` | 28 | Desktop 12, yaitu `/ (desktop)`, `/beranda (desktop)`, `/artikel/[slug] (desktop)`, `login`, `register`, `docs`, `tentang`, `notfound`, `/profil (desktop)`, `/forum (desktop)`, `/forum/[id] (desktop)`, `/forum/baru (desktop)`. Tablet 2, yaitu `/ (tablet)` dan `/beranda (tablet)`. Ponsel 12, yaitu `/ (ponsel)`, `/beranda (ponsel)`, `artikel`, `loginm`, `registerm`, `docs (ponsel)`, `tentang (ponsel)`, `notfoundm`, `/profil (ponsel)`, `/forum (ponsel)`, `/forum/[id] (ponsel)`, `/forum/baru (ponsel)`. Popup 2, yaitu `popup-menu-ponsel` dan `popup-saring-ponsel` |
+| `01 Publik` | 32 | Desktop 14, yaitu `/ (desktop)`, `/beranda (desktop)`, `/artikel/[slug] (desktop)`, `login`, `register`, `docs`, `tentang`, `notfound`, `/profil (desktop)`, `/forum (desktop)`, `/forum/[id] (desktop)`, `/forum/baru (desktop)`, `/forum/komunitas (desktop)`, `/forum/komunitas/[slug] (desktop)`. Tablet 2, yaitu `/ (tablet)` dan `/beranda (tablet)`. Ponsel 14, yaitu `/ (ponsel)`, `/beranda (ponsel)`, `artikel`, `loginm`, `registerm`, `docs (ponsel)`, `tentang (ponsel)`, `notfoundm`, `/profil (ponsel)`, `/forum (ponsel)`, `/forum/[id] (ponsel)`, `/forum/baru (ponsel)`, `/forum/komunitas (ponsel)`, `/forum/komunitas/[slug] (ponsel)`. Popup 2, yaitu `popup-menu-ponsel` dan `popup-saring-ponsel` |
 | `02 Admin` | 5 | `/admin (desktop)`, `/admin/artikel/baru (desktop)`, `/admin/artikel/[slug]/ubah (desktop)`, `/admin (dialog hapus)`, `/admin/artikel/baru (dialog terbit)` |
 | `03 Komponen` | 12 | `Navbar/desktop`, `Navbar/ponsel`, `Navbar/admin`, `Footer/desktop`, `Footer/tablet`, `Footer/ponsel`, `Kartu artikel`, `Kartu skeleton`, `Chip kategori`, `Tombol`, `Field`, `Dialog konfirmasi` |
 
@@ -291,7 +329,7 @@ Ekspor PNG dari berkas yang sama, dipakai sebagai lampiran di dokumen rencana.
 | `docs/wireframe/02-admin.png` | Lima bingkai `02 Admin` |
 | `docs/wireframe/03-komponen.png` | Dua belas komponen bersama |
 | `docs/wireframe/profil.png` | Dua bingkai `/profil`, desktop dan ponsel |
-| `docs/wireframe/forum.png` | Enam bingkai forum, tiga halaman desktop dan tiga halaman ponsel |
+| `docs/wireframe/forum.png` | Sepuluh bingkai forum, lima halaman desktop dan lima halaman ponsel |
 
 State yang tercantum di bagian halaman tetapi tidak muncul di tabel ini belum digambar. Daftar itu tetap jadi daftar kerja.
 
