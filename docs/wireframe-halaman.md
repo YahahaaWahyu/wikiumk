@@ -4,7 +4,7 @@ Daftar halaman dan state yang perlu digambar desainer sebelum FE mulai. Sumberny
 
 Total: 8 halaman, 1 dialog, 12 komponen bersama.
 
-Status 24 November 2026: `docs/wireframe/wikiumk-wireframe.figcraft` berisi 36 bingkai di 3 halaman. Bingkai yang sudah ada didaftar di [Isi berkas wireframe](#isi-berkas-wireframe). State yang disebut di bawah tetapi tidak ada di daftar itu belum digambar.
+Status 6 Desember 2026: `docs/wireframe/wikiumk-wireframe.figcraft` berisi 37 bingkai di 3 halaman. Semua bingkai hitam-putih low fidelity, sudut siku (radius 0), diukur dari halaman hidup lewat pengukuran elemen. Bingkai yang sudah ada didaftar di [Isi berkas wireframe](#isi-berkas-wireframe). State yang disebut di bawah tetapi tidak ada di daftar itu belum digambar.
 
 ## Peta endpoint ke halaman
 
@@ -172,13 +172,23 @@ Navbar perlu satu state lagi: `GET /auth/me` sedang dimuat. Jangan tampilkan tom
 
 ## Isi berkas wireframe
 
-Per 24 November 2026, `docs/wireframe/wikiumk-wireframe.figcraft` berisi 36 bingkai di 3 halaman.
+Per 6 Desember 2026, `docs/wireframe/wikiumk-wireframe.figcraft` berisi 37 bingkai di 3 halaman.
 
-| Halaman | Bingkai |
+| Halaman | Jumlah | Bingkai |
+|---|---|---|
+| `01 Publik` | 20 | Desktop 8, yaitu `/ (desktop)`, `/beranda (desktop)`, `/artikel/[slug] (desktop)`, `login`, `register`, `docs`, `tentang`, `notfound`. Tablet 2, yaitu `/ (tablet)` dan `/beranda (tablet)`. Ponsel 8, yaitu `/ (ponsel)`, `/beranda (ponsel)`, `artikel`, `loginm`, `registerm`, `docs (ponsel)`, `tentang (ponsel)`, `notfoundm`. Popup 2, yaitu `popup-menu-ponsel` dan `popup-saring-ponsel` |
+| `02 Admin` | 5 | `/admin (desktop)`, `/admin/artikel/baru (desktop)`, `/admin/artikel/[slug]/ubah (desktop)`, `/admin (dialog hapus)`, `/admin/artikel/baru (dialog terbit)` |
+| `03 Komponen` | 12 | `Navbar/desktop`, `Navbar/ponsel`, `Navbar/admin`, `Footer/desktop`, `Footer/tablet`, `Footer/ponsel`, `Kartu artikel`, `Kartu skeleton`, `Chip kategori`, `Tombol`, `Field`, `Dialog konfirmasi` |
+
+Navbar dan footer tiap lebar dibuat sebagai komponen lalu dipakai sebagai instance, jadi perbaikan di `03 Komponen` ikut menyebar ke semua bingkai.
+
+Ekspor PNG dari berkas yang sama, dipakai sebagai lampiran di dokumen rencana.
+
+| Berkas | Isi |
 |---|---|
-| `01 Publik` | `/ (desktop)`, `/ (kosong: belum ada artikel)`, `/ (kosong: filter tidak cocok)`, `/ (memuat)`, `/ (gagal 500)`, `/artikel/[slug] (desktop)`, `/artikel/[slug] (404)`, `/login (desktop)`, `/login (401: email atau password salah)`, `/register (desktop)`, `/register (409: email sudah terdaftar)`, `404 halaman`, `/ (HP)`, `/artikel/[slug] (HP)`, `/login (HP)` |
-| `02 Admin` | `/admin (desktop)`, `/admin (kosong)`, `/admin (memuat)`, `/admin (dialog hapus)`, `/admin (403: bukan admin)`, `/admin/artikel/baru (desktop)`, `/admin/artikel/baru (400: error per field)`, `/admin/artikel/[slug]/ubah (desktop)`, `Sesi berakhir (401)` |
-| `03 Komponen` | `Navbar / desktop`, `Navbar / admin`, `Navbar / HP`, `Footer`, `Kartu artikel`, `Kartu skeleton`, `Chip kategori`, `Banner gagal`, `Paginasi`, `Toast`, `Dialog konfirmasi hapus`, `Tombol` |
+| `docs/wireframe/01-publik.png` | Seluruh bingkai `01 Publik`, disusun per perangkat |
+| `docs/wireframe/02-admin.png` | Lima bingkai `02 Admin` |
+| `docs/wireframe/03-komponen.png` | Dua belas komponen bersama |
 
 State yang tercantum di bagian halaman tetapi tidak muncul di tabel ini belum digambar. Daftar itu tetap jadi daftar kerja.
 
