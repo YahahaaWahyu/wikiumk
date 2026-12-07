@@ -34,6 +34,8 @@ export async function generateMetadata({
   return {
     title: article.title,
     description,
+    openGraph: { type: "article", url: `/artikel/${slug}` },
+    twitter: { card: "summary_large_image" },
   };
 }
 

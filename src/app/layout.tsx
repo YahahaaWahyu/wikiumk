@@ -12,11 +12,12 @@ export const metadata: Metadata = {
   },
   description: site.description,
   alternates: { canonical: "./" },
+  // Gambar OG diambil dari berkas opengraph-image; openGraph.images yang
+  // terisi pada segmen ini akan menimpa (mengabaikan) berkas tersebut.
   openGraph: {
     type: "website",
     siteName: site.name,
     locale: "id_ID",
-    images: ["/images/campus-morning.jpg"],
   },
   twitter: {
     card: "summary_large_image",
