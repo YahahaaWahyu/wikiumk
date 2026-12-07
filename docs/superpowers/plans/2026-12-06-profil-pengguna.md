@@ -10,6 +10,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-06-profil-pengguna-design.md`
 
+**Tugas FE dan BE:** `docs/superpowers/plans/2026-12-07-tugas-profil-fe-be.md` berisi pembagian tujuh task, titik temu antar tim, dan Definition of Done per tim.
+
 ## Hasil Wireframe
 
 Wireframe profil sudah digambar di `docs/wireframe/wikiumk-wireframe.figcraft`, halaman `01 Publik`, dengan gaya hitam-putih low fidelity dan radius 0 mengikuti bingkai lain.
