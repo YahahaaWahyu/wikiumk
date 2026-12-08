@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Asal pengujian lewat domain dev, sebelumnya ditambahkan next dev sebagai
+  // blok module.exports terpisah yang menimpa seluruh konfigurasi.
+  allowedDevOrigins: ["nextjs.dxnz.my.id"],
   turbopack: {
     rules: {
       "*.css": {
