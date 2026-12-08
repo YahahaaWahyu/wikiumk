@@ -1,5 +1,6 @@
 // Lapisan data artikel di atas Prisma. Halaman server memanggil fungsi baca;
 // route handler API memakai validasi, slug, dan penjaga admin di berkas ini.
+import { cache } from "react";
 import { NextResponse } from "next/server";
 import { prisma } from "./prisma";
 import { auth } from "./auth";
@@ -103,10 +104,12 @@ export async function searchArticles(
   };
 }
 
-export async function findArticle(slug: string): Promise<ArticleDetail | null> {
+// cache supaya halaman dan generateMetadata dalam satu permintaan hanya
+// membaca database sekali.
+export const findArticle = cache(async (slug: string): Promise<ArticleDetail | null> => {
   const row = await prisma.article.findUnique({ where: { slug }, include: articleInclude });
   return row ? toDetail(row) : null;
-}
+});
 
 // Seluruh artikel untuk halaman publik yang menyaring dan memaginasi di klien.
 // Shortcut: mengambil semua baris sekaligus; aman untuk arsip kampus kecil,
