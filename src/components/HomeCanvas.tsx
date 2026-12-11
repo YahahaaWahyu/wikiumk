@@ -222,7 +222,7 @@ export default function HomeCanvas({
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Cari beasiswa, jadwal UAS, KKN"
-                        aria-label="Cari artikel Wiki UMK"
+                        aria-label="Cari artikel PojokUMK"
                         className="h-11 w-full rounded-xl border border-line-strong bg-surface/95 pl-10 pr-10 text-[14px] text-ink placeholder:text-muted focus:border-brand focus:outline-none"
                       />
                       {query && (

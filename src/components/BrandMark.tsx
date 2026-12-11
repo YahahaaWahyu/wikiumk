@@ -21,7 +21,7 @@ export function BrandMark({ className = "h-7 w-auto" }: { className?: string }) 
         priority
         className={`hidden dark:block ${className}`}
       />
-      <span className="sr-only">Wiki UMK</span>
+      <span className="sr-only">PojokUMK</span>
     </>
   );
 }

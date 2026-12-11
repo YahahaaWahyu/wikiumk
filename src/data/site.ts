@@ -1,5 +1,5 @@
 export const site = {
-  name: "Wiki UMK",
+  name: "PojokUMK",
   shortTitle: "Pusat Pengetahuan Universitas Muria Kudus",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   description:
@@ -11,7 +11,7 @@ export const site = {
     subtitle:
       "Cari jadwal akademik, beasiswa, panduan tugas akhir, hingga agenda organisasi mahasiswa tanpa tersesat di tumpukan tautan.",
     primaryCta: "Jelajahi arsip",
-    secondaryCta: "Tentang Wiki UMK",
+    secondaryCta: "Tentang PojokUMK",
   },
   canvases: [
     {

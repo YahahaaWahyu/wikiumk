@@ -310,7 +310,7 @@ export default function DocsViewer() {
         <div>
           <p className="text-[13px] font-medium text-brand-ink">Spesifikasi OpenAPI 3.1</p>
           <h1 className="mt-2 font-serif text-[32px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[40px]">
-            Dokumentasi API Wiki UMK
+            Dokumentasi API PojokUMK
           </h1>
           <p className="mt-2 max-w-[60ch] text-[14px] leading-relaxed text-muted">
             Endpoint layanan health, autentikasi sesi Better Auth, kategori, serta pengelolaan artikel versi 0.4.0.

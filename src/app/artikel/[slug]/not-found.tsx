@@ -3,7 +3,7 @@ import NotFoundPage from "@/components/NotFoundPage";
 
 export const metadata: Metadata = {
   title: "Artikel Tidak Ditemukan",
-  description: "Artikel yang diminta belum tersedia atau sudah dihapus di Wiki UMK.",
+  description: "Artikel yang diminta belum tersedia atau sudah dihapus di PojokUMK.",
 };
 
 export default function ArticleNotFound() {

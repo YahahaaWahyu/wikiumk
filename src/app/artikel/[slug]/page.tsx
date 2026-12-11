@@ -23,10 +23,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const article = await findArticle(slug);
   if (!article) return { title: "Artikel tidak ditemukan" };
-  const base = article.summary || `Panduan ${article.title} di Wiki UMK`;
+  const base = article.summary || `Panduan ${article.title} di PojokUMK`;
   const description =
     base.length < 55
-      ? `${base} Informasi ${article.category.name} di Wiki UMK Universitas Muria Kudus.`.slice(
+      ? `${base} Informasi ${article.category.name} di PojokUMK Universitas Muria Kudus.`.slice(
           0,
           160,
         )

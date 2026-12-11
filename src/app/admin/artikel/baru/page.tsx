@@ -6,7 +6,7 @@ import { getCategories } from "@/lib/articles";
 
 export const metadata: Metadata = {
   title: "Buat Artikel Baru",
-  description: "Tulis dan terbitkan artikel baru di Wiki UMK.",
+  description: "Tulis dan terbitkan artikel baru di PojokUMK.",
 };
 
 export const instant = false;

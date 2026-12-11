@@ -5,7 +5,7 @@ import Navbar from "@/components/Navbar";
 
 export const metadata: Metadata = {
   title: "Masuk",
-  description: "Masuk ke akun Wiki UMK untuk mengakses informasi akademik dan ruang pengelola.",
+  description: "Masuk ke akun PojokUMK untuk mengakses informasi akademik dan ruang pengelola.",
 };
 
 export default function Login() {

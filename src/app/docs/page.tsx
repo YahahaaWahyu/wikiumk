@@ -6,7 +6,7 @@ import Navbar from "@/components/Navbar";
 export const metadata: Metadata = {
   title: "Dokumentasi API",
   description:
-    "Spesifikasi OpenAPI 3.1 untuk endpoint autentikasi, kategori, dan artikel Wiki UMK.",
+    "Spesifikasi OpenAPI 3.1 untuk endpoint autentikasi, kategori, dan artikel PojokUMK.",
 };
 
 export default function DocsPage() {

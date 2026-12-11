@@ -10,7 +10,7 @@ import { categoryDotClass, formatDate } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Kelola Artikel",
-  description: "Tambah, sunting, dan hapus artikel di Wiki UMK.",
+  description: "Tambah, sunting, dan hapus artikel di PojokUMK.",
 };
 
 // searchParams menentukan isi tabel, jadi route ini wajib dirender per permintaan.
@@ -130,7 +130,7 @@ export default async function Admin({
             <div className="surface-card mt-6 flex flex-col items-center justify-center rounded-2xl px-6 py-16 text-center">
               <p className="font-serif text-[24px] text-ink">Tidak ada hasil ditemukan</p>
               <p className="mt-2 text-[14px] text-muted">
-                Coba ubah kata kunci saringan atau buat artikel baru untuk Wiki UMK.
+                Coba ubah kata kunci saringan atau buat artikel baru untuk PojokUMK.
               </p>
             </div>
           ) : (

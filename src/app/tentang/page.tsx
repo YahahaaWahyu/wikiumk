@@ -8,9 +8,9 @@ import { getCategories, listAllArticles } from "@/lib/articles";
 import { categoryDotClass } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Tentang Wiki UMK",
+  title: "Tentang PojokUMK",
   description:
-    "Mengenal Wiki UMK sebagai pusat arsip pengetahuan akademik dan informasi kegiatan mahasiswa Universitas Muria Kudus.",
+    "Mengenal PojokUMK sebagai pusat arsip pengetahuan akademik dan informasi kegiatan mahasiswa Universitas Muria Kudus.",
 };
 
 // Angka arsip diambil langsung dari database per permintaan.
@@ -40,7 +40,7 @@ export default async function TentangPage() {
               Satu ruang rujukan untuk seluruh dinamika akademik Universitas Muria Kudus.
             </h1>
             <p className="mt-5 max-w-[56ch] text-[17px] leading-[1.6] text-muted">
-              Wiki UMK menghimpun pengumuman resmi fakultas, jadwal ujian, informasi beasiswa, panduan tugas akhir, serta agenda organisasi kemahasiswaan agar mudah ditelusuri dari ponsel maupun komputer.
+              PojokUMK menghimpun pengumuman resmi fakultas, jadwal ujian, informasi beasiswa, panduan tugas akhir, serta agenda organisasi kemahasiswaan agar mudah ditelusuri dari ponsel maupun komputer.
             </p>
           </section>
 
@@ -76,10 +76,10 @@ export default async function TentangPage() {
                 <Compass size={20} strokeWidth={1.6} aria-hidden="true" />
               </div>
               <h2 className="mt-5 font-serif text-[26px] leading-[1.2] tracking-[-0.015em] text-ink">
-                Mengapa Wiki UMK dibangun
+                Mengapa PojokUMK dibangun
               </h2>
               <p className="mt-3 text-[15px] leading-[1.65] text-muted">
-                Informasi kampus sering tersebar di banyak grup pesan dan pengumuman sementara yang cepat tenggelam. Wiki UMK mengarsipkan setiap panduan penting dalam halaman web permanen yang dapat dicari dengan kata kunci, disaring menurut tahun atau kategori, dan dibagikan lewat tautan langsung.
+                Informasi kampus sering tersebar di banyak grup pesan dan pengumuman sementara yang cepat tenggelam. PojokUMK mengarsipkan setiap panduan penting dalam halaman web permanen yang dapat dicari dengan kata kunci, disaring menurut tahun atau kategori, dan dibagikan lewat tautan langsung.
               </p>
             </div>
 

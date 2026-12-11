@@ -3,7 +3,7 @@ import NotFoundPage from "@/components/NotFoundPage";
 
 export const metadata: Metadata = {
   title: "Halaman Tidak Ditemukan",
-  description: "Halaman yang dituju tidak tersedia atau telah dipindahkan di Wiki UMK.",
+  description: "Halaman yang dituju tidak tersedia atau telah dipindahkan di PojokUMK.",
 };
 
 export default function NotFound() {

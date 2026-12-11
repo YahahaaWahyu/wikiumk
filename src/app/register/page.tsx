@@ -5,7 +5,7 @@ import Navbar from "@/components/Navbar";
 
 export const metadata: Metadata = {
   title: "Daftar Akun",
-  description: "Buat akun baru di Wiki UMK Universitas Muria Kudus.",
+  description: "Buat akun baru di PojokUMK Universitas Muria Kudus.",
 };
 
 export default function Register() {

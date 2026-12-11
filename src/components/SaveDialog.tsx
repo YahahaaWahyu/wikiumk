@@ -44,7 +44,7 @@ export default function SaveDialog({
           <span className="font-medium text-ink">
             &ldquo;{articleTitle.trim() || "Tanpa judul"}&rdquo;
           </span>{" "}
-          akan disimpan ke basis data Wiki UMK.
+          akan disimpan ke basis data PojokUMK.
         </p>
 
         <div className="mt-6 flex justify-end gap-3">

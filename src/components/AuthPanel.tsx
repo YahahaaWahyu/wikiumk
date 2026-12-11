@@ -121,7 +121,7 @@ export default function AuthPanel({ mode }: { mode: "login" | "register" }) {
             {isLogin ? "Autentikasi Akun" : "Pendaftaran Baru"}
           </p>
           <h1 className="mt-2 font-serif text-[30px] leading-[1.1] tracking-[-0.02em] text-ink">
-            {isLogin ? "Masuk ke Wiki UMK" : "Daftar Akun"}
+            {isLogin ? "Masuk ke PojokUMK" : "Daftar Akun"}
           </h1>
           <p className="mt-2 text-[14px] leading-relaxed text-muted">
             {isLogin

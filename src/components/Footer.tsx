@@ -84,7 +84,7 @@ export default function Footer() {
         </div>
 
         <div className="flex flex-col gap-3 border-t border-line pt-6 text-[13px] text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>2026 Wiki UMK, Universitas Muria Kudus</p>
+          <p>2026 PojokUMK, Universitas Muria Kudus</p>
           <p className="font-mono text-[12px]">Portal Pengetahuan Akademik · Kudus</p>
         </div>
       </div>

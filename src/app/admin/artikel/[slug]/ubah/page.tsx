@@ -16,7 +16,7 @@ export async function generateMetadata({
   const article = await findArticle(slug);
   return {
     title: article ? `Ubah ${article.title}` : "Ubah Artikel",
-    description: "Sunting konten dan ringkasan artikel Wiki UMK.",
+    description: "Sunting konten dan ringkasan artikel PojokUMK.",
   };
 }
 
