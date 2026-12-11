@@ -5,7 +5,9 @@ const PRIMARY_LINKS = [
   { href: "/", label: "Beranda Utama" },
   { href: "/beranda", label: "Jelajah Artikel" },
   { href: "/tentang", label: "Tentang Wiki" },
-  { href: "/docs", label: "Dokumentasi API" },
+  ...(process.env.NODE_ENV === "development"
+    ? [{ href: "/docs", label: "Dokumentasi API" }]
+    : []),
 ];
 
 const CATEGORY_LINKS = [

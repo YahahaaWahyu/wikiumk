@@ -3,7 +3,14 @@ import { site } from "@/data/site";
 import { listAllArticles } from "@/lib/articles";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const basePaths = ["/", "/beranda", "/tentang", "/docs", "/login", "/register"];
+  const basePaths = [
+    "/",
+    "/beranda",
+    "/tentang",
+    ...(process.env.NODE_ENV === "development" ? ["/docs"] : []),
+    "/login",
+    "/register",
+  ];
   let articlePaths: string[] = [];
 
   try {

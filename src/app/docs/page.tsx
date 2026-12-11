@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import DocsViewer from "@/components/DocsViewer";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
@@ -10,6 +11,10 @@ export const metadata: Metadata = {
 };
 
 export default function DocsPage() {
+  if (process.env.NODE_ENV !== "development") {
+    notFound();
+  }
+
   return (
     <>
       <Navbar />

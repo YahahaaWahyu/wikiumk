@@ -153,7 +153,9 @@ export default async function TentangPage() {
                   Mulai telusuri arsip kampus
                 </h2>
                 <p className="mt-1 text-[14px] text-muted">
-                  Temukan informasi perkuliahan terbaru atau pelajari dokumentasi API terbuka kami.
+                  {process.env.NODE_ENV === "development"
+                    ? "Temukan informasi perkuliahan terbaru atau pelajari dokumentasi API terbuka kami."
+                    : "Temukan informasi perkuliahan, jadwal akademik, beasiswa, dan kegiatan kampus terbaru."}
                 </p>
               </div>
             </div>
@@ -166,12 +168,14 @@ export default async function TentangPage() {
                 <span className="btn-fill-bg" aria-hidden="true" />
                 <span>Jelajah Artikel</span>
               </Link>
-              <Link
-                href="/docs"
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-line bg-chrome px-5 text-[14px] font-medium text-ink transition-[background-color,border-color,box-shadow] duration-150 hover:border-line-strong hover:bg-fill hover:shadow-xs"
-              >
-                Dokumentasi API
-              </Link>
+              {process.env.NODE_ENV === "development" && (
+                <Link
+                  href="/docs"
+                  className="inline-flex h-11 items-center justify-center rounded-xl border border-line bg-chrome px-5 text-[14px] font-medium text-ink transition-[background-color,border-color,box-shadow] duration-150 hover:border-line-strong hover:bg-fill hover:shadow-xs"
+                >
+                  Dokumentasi API
+                </Link>
+              )}
             </div>
           </section>
         </div>

@@ -13,7 +13,7 @@ import { authClient } from "@/lib/auth-client";
 const GUEST_LINKS = [
   { href: "/beranda", label: "Jelajah" },
   { href: "/tentang", label: "Tentang" },
-  { href: "/docs", label: "API" },
+  ...(process.env.NODE_ENV === "development" ? [{ href: "/docs", label: "API" }] : []),
 ];
 
 const ADMIN_LINKS = [
