@@ -6,8 +6,8 @@ Diagram use case Wiki UMK disusun dari cerita di papan Jira dengan kunci SCRUM. 
 
 | Simbol | Arti |
 |---|---|
-| Kotak di luar subgraph | Aktor yang memakai sistem |
-| Subgraph | Batas sistem yang mengelilingi use case |
+| Piktogram aktor di luar kotak | Aktor yang memakai sistem |
+| Kotak batas sistem | Batas sistem yang mengelilingi use case |
 | Oval | Satu use case, yaitu perilaku yang bisa diminta pengguna |
 | Akhiran (rencana) | Penanda use case yang menunggu endpoint yang belum ada di [openapi.yaml](../public/openapi.yaml) |
 | Panah putus-putus berlabel include | Use case wajib memakai use case lain agar tujuannya tercapai |
@@ -22,33 +22,30 @@ Diagram dipecah per domain supaya tetap terbaca. Tiap diagram memuat paling bany
 Bagian ini mencakup penelusuran artikel, pembacaan, dan pintu masuk akun. Satu use case di dalamnya masih berstatus rencana.
 
 ```mermaid
-flowchart TB
-    pembaca["Mahasiswa"]
-
-    subgraph batasArtikel [Batas Sistem Wiki UMK Bagian Artikel]
-        direction TB
-        ucDaftar(["Melihat daftar artikel"])
-        ucCari(["Mencari artikel"])
-        ucKategori(["Menelusuri artikel per kategori"])
-        ucDaftarKategori(["Melihat daftar kategori"])
-        ucBaca(["Membaca isi artikel"])
-        ucCatat(["Mencatat satu kali baca"])
-        ucBookmark(["Menyimpan artikel ke bookmark (rencana)"])
-        ucDaftarAkun(["Mendaftar akun"])
-        ucLogin(["Login"])
-    end
-
-    pembaca --> ucDaftar
-    pembaca --> ucBaca
-    pembaca --> ucDaftarAkun
-    pembaca --> ucLogin
-
-    ucCari -. include .-> ucDaftar
-    ucKategori -. include .-> ucDaftar
-    ucKategori -. include .-> ucDaftarKategori
-    ucBaca -. include .-> ucCatat
-    ucBookmark -. extend .-> ucBaca
-    ucDaftarAkun -. include .-> ucLogin
+usecase-beta
+direction LR
+actor Mahasiswa
+systemBoundary "Batas Sistem Wiki UMK Bagian Artikel"
+  ucDaftar("Melihat daftar artikel")
+  ucCari("Mencari artikel")
+  ucKategori("Menelusuri artikel per kategori")
+  ucDaftarKategori("Melihat daftar kategori")
+  ucBaca("Membaca isi artikel")
+  ucCatat("Mencatat satu kali baca")
+  ucBookmark("Menyimpan artikel ke bookmark (rencana)")
+  ucDaftarAkun("Mendaftar akun")
+  ucLogin("Login")
+end
+Mahasiswa --> ucDaftar
+Mahasiswa --> ucBaca
+Mahasiswa --> ucDaftarAkun
+Mahasiswa --> ucLogin
+ucCari ..> : include ucDaftar
+ucKategori ..> : include ucDaftar
+ucKategori ..> : include ucDaftarKategori
+ucBaca ..> : include ucCatat
+ucBookmark ..> : extend ucBaca
+ucDaftarAkun ..> : include ucLogin
 ```
 
 ### Forum yang masih rencana
@@ -56,34 +53,31 @@ flowchart TB
 Seluruh use case pada bagian ini berstatus rencana karena openapi.yaml belum memuat endpoint forum. Aktor tetap mahasiswa karena forum ditujukan untuk mereka.
 
 ```mermaid
-flowchart TB
-    penggunaForum["Mahasiswa"]
-
-    subgraph batasForum [Batas Sistem Forum Versi Rencana]
-        direction TB
-        ucPosting(["Membuat postingan anonim (rencana)"])
-        ucLihatPosting(["Melihat daftar dan detail postingan (rencana)"])
-        ucAturan(["Melihat aturan komunitas (rencana)"])
-        ucTopik(["Memilih kategori topik (rencana)"])
-        ucKomentar(["Berkomentar (rencana)"])
-        ucBalas(["Membalas komentar tertentu (rencana)"])
-        ucLabel(["Melihat label belum terverifikasi (rencana)"])
-        ucLapor(["Melaporkan postingan atau komentar (rencana)"])
-        ucUpvote(["Memberi upvote pada jawaban (rencana)"])
-        ucNotif(["Menerima notifikasi saat postingan dibalas (rencana)"])
-    end
-
-    penggunaForum --> ucPosting
-    penggunaForum --> ucLihatPosting
-
-    ucAturan -. include .-> ucPosting
-    ucTopik -. include .-> ucPosting
-    ucKomentar -. include .-> ucLihatPosting
-    ucLabel -. extend .-> ucLihatPosting
-    ucLapor -. extend .-> ucLihatPosting
-    ucBalas -. extend .-> ucKomentar
-    ucUpvote -. extend .-> ucKomentar
-    ucNotif -. extend .-> ucBalas
+usecase-beta
+direction LR
+actor Mahasiswa
+systemBoundary "Batas Sistem Forum Versi Rencana"
+  ucPosting("Membuat postingan anonim (rencana)")
+  ucLihatPosting("Melihat daftar dan detail postingan (rencana)")
+  ucAturan("Melihat aturan komunitas (rencana)")
+  ucTopik("Memilih kategori topik (rencana)")
+  ucKomentar("Berkomentar (rencana)")
+  ucBalas("Membalas komentar tertentu (rencana)")
+  ucLabel("Melihat label belum terverifikasi (rencana)")
+  ucLapor("Melaporkan postingan atau komentar (rencana)")
+  ucUpvote("Memberi upvote pada jawaban (rencana)")
+  ucNotif("Menerima notifikasi saat postingan dibalas (rencana)")
+end
+Mahasiswa --> ucPosting
+Mahasiswa --> ucLihatPosting
+ucAturan ..> : include ucPosting
+ucTopik ..> : include ucPosting
+ucKomentar ..> : include ucLihatPosting
+ucLabel ..> : extend ucLihatPosting
+ucLapor ..> : extend ucLihatPosting
+ucBalas ..> : extend ucKomentar
+ucUpvote ..> : extend ucKomentar
+ucNotif ..> : extend ucBalas
 ```
 
 ### Admin dan moderasi
@@ -91,34 +85,31 @@ flowchart TB
 Bagian ini mencakup pengelolaan artikel dan moderasi forum. Enam use case di antaranya masih berstatus rencana.
 
 ```mermaid
-flowchart TB
-    pengelola["Admin"]
-
-    subgraph batasAdmin [Batas Sistem Admin dan Moderasi]
-        direction TB
-        ucLoginAdmin(["Login sebagai admin"])
-        ucBuat(["Membuat artikel"])
-        ucUbah(["Mengubah artikel"])
-        ucHapus(["Menghapus artikel"])
-        ucKelolaKategori(["Mengelola kategori (rencana)"])
-        ucHapusKonten(["Menghapus postingan atau komentar (rencana)"])
-        ucIdentitas(["Melihat identitas penulis dilaporkan (rencana)"])
-        ucBlokir(["Memblokir akun pelanggar (rencana)"])
-        ucSaring(["Menyaring kata kasar otomatis (rencana)"])
-        ucBatas(["Menerapkan batas frekuensi posting (rencana)"])
-    end
-
-    pengelola --> ucLoginAdmin
-    pengelola --> ucSaring
-    pengelola --> ucBatas
-
-    ucBuat -. include .-> ucLoginAdmin
-    ucUbah -. include .-> ucLoginAdmin
-    ucHapus -. include .-> ucLoginAdmin
-    ucKelolaKategori -. include .-> ucLoginAdmin
-    ucHapusKonten -. include .-> ucLoginAdmin
-    ucIdentitas -. extend .-> ucHapusKonten
-    ucBlokir -. include .-> ucIdentitas
+usecase-beta
+direction LR
+actor Admin
+systemBoundary "Batas Sistem Admin dan Moderasi"
+  ucLoginAdmin("Login sebagai admin")
+  ucBuat("Membuat artikel")
+  ucUbah("Mengubah artikel")
+  ucHapus("Menghapus artikel")
+  ucKelolaKategori("Mengelola kategori (rencana)")
+  ucHapusKonten("Menghapus postingan atau komentar (rencana)")
+  ucIdentitas("Melihat identitas penulis dilaporkan (rencana)")
+  ucBlokir("Memblokir akun pelanggar (rencana)")
+  ucSaring("Menyaring kata kasar otomatis (rencana)")
+  ucBatas("Menerapkan batas frekuensi posting (rencana)")
+end
+Admin --> ucLoginAdmin
+Admin --> ucSaring
+Admin --> ucBatas
+ucBuat ..> : include ucLoginAdmin
+ucUbah ..> : include ucLoginAdmin
+ucHapus ..> : include ucLoginAdmin
+ucKelolaKategori ..> : include ucLoginAdmin
+ucHapusKonten ..> : include ucLoginAdmin
+ucIdentitas ..> : extend ucHapusKonten
+ucBlokir ..> : include ucIdentitas
 ```
 
 ### Aksesibilitas
@@ -126,21 +117,18 @@ flowchart TB
 Bagian ini memuat dua use case yang berasal dari cerita aksesibilitas. Keduanya berstatus To Do tetapi tanpa penanda rencana karena pengerjaannya di sisi antarmuka dan tidak menunggu endpoint di openapi.yaml. Cerita nonfungsional lain tercatat sebagai catatan pada tabel penelusuran.
 
 ```mermaid
-flowchart TB
-    pembacaAkse["Mahasiswa"]
-    adminAkse["Admin"]
-
-    subgraph batasAkse [Batas Sistem Aksesibilitas]
-        direction TB
-        ucInklusif(["Menjelajahi halaman publik dan admin secara inklusif"])
-        ucPanel(["Mengatur panel baca"])
-    end
-
-    pembacaAkse --> ucInklusif
-    adminAkse --> ucInklusif
-    pembacaAkse --> ucPanel
-
-    ucPanel -. extend .-> ucInklusif
+usecase-beta
+direction LR
+actor Mahasiswa
+actor Admin
+systemBoundary "Batas Sistem Aksesibilitas"
+  ucInklusif("Menjelajahi halaman publik dan admin secara inklusif")
+  ucPanel("Mengatur panel baca")
+end
+Mahasiswa --> ucInklusif
+Admin --> ucInklusif
+Mahasiswa --> ucPanel
+ucPanel ..> : extend ucInklusif
 ```
 
 ## Tabel penelusuran cerita Jira
