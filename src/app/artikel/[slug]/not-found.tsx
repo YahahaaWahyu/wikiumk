@@ -7,5 +7,11 @@ export const metadata: Metadata = {
 };
 
 export default function ArticleNotFound() {
-  return <NotFoundPage message="Artikel tidak ditemukan" />;
+  return (
+    <NotFoundPage
+      eyebrow="Arsip tidak tersedia"
+      message="Artikel tidak ditemukan"
+      description="Artikel yang diminta mungkin telah dipindahkan, diganti alamatnya, atau belum diterbitkan."
+    />
+  );
 }
