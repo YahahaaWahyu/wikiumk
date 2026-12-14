@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Avatar } from "@/components/Avatar";
 import { BrandMark } from "@/components/BrandMark";
 import ThemeToggle from "@/components/ThemeToggle";
 import { ease, prefersReducedMotion, scrollToTarget } from "@/engine";
@@ -254,18 +255,40 @@ export default function Navbar({
           ) : session ? (
             <>
               {isAdmin ? (
-                <Link
-                  href="/admin"
-                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface/80 px-3 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-fill"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-brand-ink" aria-hidden="true" />
-                  <span className="max-w-[140px] truncate">{session.user.name}</span>
-                  <ArrowUpRight size={14} strokeWidth={1.6} className="text-muted" aria-hidden="true" />
-                </Link>
+                <>
+                  <Link
+                    href="/admin"
+                    className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface/80 px-3 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-fill"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-brand-ink" aria-hidden="true" />
+                    <span className="max-w-[140px] truncate">{session.user.name}</span>
+                    <ArrowUpRight size={14} strokeWidth={1.6} className="text-muted" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    href="/profil"
+                    aria-label="Profil"
+                    className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface/80 px-3 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-fill"
+                  >
+                    <Avatar
+                      src={session.user.image}
+                      alt={session.user.name}
+                      className="h-5 w-5 rounded-full"
+                    />
+                    <span>Profil</span>
+                  </Link>
+                </>
               ) : (
-                <span className="inline-flex h-9 items-center rounded-lg bg-chrome/80 px-3 text-[13px] text-ink">
+                <Link
+                  href="/profil"
+                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-chrome/80 px-3 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-fill"
+                >
+                  <Avatar
+                    src={session.user.image}
+                    alt={session.user.name}
+                    className="h-5 w-5 rounded-full"
+                  />
                   <span className="max-w-[140px] truncate">{session.user.name}</span>
-                </span>
+                </Link>
               )}
               <button
                 type="button"
@@ -383,6 +406,7 @@ export default function Navbar({
             <Link
               href="/admin"
               data-nav-item
+              data-touch-item="row"
               onClick={() => setOpen(false)}
               className="flex min-h-[44px] items-center justify-between rounded-lg px-4 text-[15px] text-ink hover:bg-chrome"
             >
@@ -391,11 +415,38 @@ export default function Navbar({
             </Link>
           )}
 
+          {session && (
+            <Link
+              href="/profil"
+              data-nav-item
+              data-touch-item="row"
+              aria-current={isActivePath("/profil") ? "page" : undefined}
+              onClick={() => setOpen(false)}
+              className={`flex min-h-[44px] items-center justify-between rounded-lg px-4 text-[15px] transition-colors duration-150 ${
+                isActivePath("/profil") ? "bg-fill font-medium text-ink" : "text-ink hover:bg-chrome"
+              }`}
+            >
+              <span>Profil</span>
+              <ArrowUpRight size={16} strokeWidth={1.5} className="text-muted" aria-hidden="true" />
+            </Link>
+          )}
+
           <div data-nav-item className="my-2 border-t border-line" />
 
           {session ? (
             <div data-nav-item className="flex items-center justify-between gap-3 px-2 py-1">
-              <span className="truncate text-[13px] text-muted">{session.user.name}</span>
+              <Link
+                href="/profil"
+                onClick={() => setOpen(false)}
+                className="flex min-h-[44px] min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 text-[13px] font-medium text-ink hover:bg-chrome"
+              >
+                <Avatar
+                  src={session.user.image}
+                  alt={session.user.name}
+                  className="h-6 w-6 rounded-full"
+                />
+                <span className="truncate">{session.user.name}</span>
+              </Link>
               <button
                 type="button"
                 onClick={handleSignOut}
