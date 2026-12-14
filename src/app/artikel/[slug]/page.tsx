@@ -9,7 +9,7 @@ import KatexLink from "@/components/KatexLink";
 import Navbar from "@/components/Navbar";
 import { mdxComponents } from "@/components/mdx";
 import { findArticle, incrementReadCount } from "@/lib/articles";
-import { categoryDotClass, formatDate } from "@/lib/data";
+import { categoryTextClass, formatDate } from "@/lib/data";
 import { mdxOptions } from "@/lib/mdx-options";
 
 // Data dibaca per permintaan agar hitungan pembaca dan pembaruan isi selalu mutakhir.
@@ -97,13 +97,9 @@ export default async function ArticlePage({
           <header className="mt-6 max-w-[780px] border-b border-line pb-8">
             <Link
               href={`/beranda?category=${article.category.slug}`}
-              className="inline-flex min-h-[32px] items-center gap-2 rounded-md border border-line bg-chrome/80 px-3 py-1 text-[12px] font-medium text-ink transition-[background-color,border-color] duration-150 hover:border-line-strong hover:bg-fill"
+              className={`inline-flex items-center text-[13px] font-medium underline-offset-4 hover:underline ${categoryTextClass(article.category.slug)}`}
             >
-              <span
-                className={`h-2 w-2 rounded-full ${categoryDotClass(article.category.slug)}`}
-                aria-hidden="true"
-              />
-              <span>{article.category.name}</span>
+              {article.category.name}
             </Link>
 
             <h1 className="mt-4 font-serif text-[32px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[42px]">

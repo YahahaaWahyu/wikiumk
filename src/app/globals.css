@@ -93,9 +93,21 @@ body {
 }
 
 /* Navigasi keyboard yang jelas di atas mode terang maupun gelap */
-:focus-visible {
+:focus-visible:not(input):not(textarea):not(select):not([role="combobox"]) {
   outline: 2px solid var(--brand-ink);
-  outline-offset: 2px;
+  outline-offset: 2px;  
+}
+
+input:focus,
+input:focus-visible,
+textarea:focus,
+textarea:focus-visible,
+select:focus,
+select:focus-visible,
+[role="combobox"]:focus,
+[role="combobox"]:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
 }
 
 #main:focus {

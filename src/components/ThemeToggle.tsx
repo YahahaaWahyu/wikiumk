@@ -3,6 +3,7 @@
 import { useRef, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { Moon, Sun } from "lucide-react";
+import { Tooltip } from "@/components/ui/Tooltip";
 
 const themeListeners = new Set<() => void>();
 
@@ -27,7 +28,7 @@ function getServerThemeSnapshot(): null {
   return null;
 }
 
-export default function ThemeToggle() {
+export function useTheme() {
   const activeTransitionRef = useRef<ViewTransition | null>(null);
   const dark = useSyncExternalStore(
     subscribeTheme,
@@ -97,33 +98,40 @@ export default function ThemeToggle() {
     );
   }
 
+  return { dark, toggle };
+}
+
+export default function ThemeToggle() {
+  const { dark, toggle } = useTheme();
+
   if (dark === null) {
     return <span aria-hidden="true" className="inline-block h-9 w-9 shrink-0 rounded-xl" />;
   }
 
   return (
-    <button
-      type="button"
-      onClick={toggle}
-      aria-label={dark ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
-      title={dark ? "Mode terang" : "Mode gelap"}
-      className="group flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line bg-surface/75 text-ink transition-[background-color,border-color,transform] duration-150 hover:border-line-strong hover:bg-fill active:scale-[0.97] md:h-9 md:w-9"
-    >
-      {dark ? (
-        <Sun
-          size={17}
-          strokeWidth={1.6}
-          aria-hidden="true"
-          className="transition-transform duration-150 group-hover:rotate-12"
-        />
-      ) : (
-        <Moon
-          size={17}
-          strokeWidth={1.6}
-          aria-hidden="true"
-          className="transition-transform duration-150 group-hover:-rotate-12"
-        />
-      )}
-    </button>
+    <Tooltip content={dark ? "Mode terang" : "Mode gelap"} side="bottom">
+      <button
+        type="button"
+        onClick={toggle}
+        aria-label={dark ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
+        className="group flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-line bg-surface/75 text-ink transition-[background-color,border-color,transform] duration-150 hover:border-line-strong hover:bg-fill active:scale-[0.97] md:h-9 md:w-9"
+      >
+        {dark ? (
+          <Sun
+            size={17}
+            strokeWidth={1.6}
+            aria-hidden="true"
+            className="transition-transform duration-150 group-hover:rotate-12"
+          />
+        ) : (
+          <Moon
+            size={17}
+            strokeWidth={1.6}
+            aria-hidden="true"
+            className="transition-transform duration-150 group-hover:-rotate-12"
+          />
+        )}
+      </button>
+    </Tooltip>
   );
 }
