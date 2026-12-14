@@ -201,7 +201,7 @@ export default function HomeCanvas({
                     }`}
                   >
                     <Search size={15} strokeWidth={1.6} aria-hidden="true" />
-                    <span>Cari Cepat</span>
+                    <span>Cari Panduan</span>
                   </button>
                   <button
                     type="button"
@@ -215,7 +215,7 @@ export default function HomeCanvas({
                     }`}
                   >
                     <MessageSquare size={15} strokeWidth={1.6} aria-hidden="true" />
-                    <span>Forum f/</span>
+                    <span>Forum</span>
                   </button>
                 </div>
 
@@ -232,7 +232,7 @@ export default function HomeCanvas({
                         type="search"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Cari beasiswa, jadwal UAS, KKN"
+                        placeholder="Cari beasiswa, KRS, jadwal UAS"
                         aria-label="Cari artikel PojokUMK"
                         className="h-11 w-full rounded-xl border border-line-strong bg-surface/95 pl-10 pr-10 text-[14px] text-ink placeholder:text-muted focus:border-brand focus:outline-none"
                       />
@@ -369,7 +369,7 @@ export default function HomeCanvas({
                         href="/f"
                         className="inline-flex h-11 items-center justify-center rounded-xl border border-line bg-surface/90 px-4 text-[14px] font-medium text-ink transition-[background-color,border-color,box-shadow] duration-150 hover:border-line-strong hover:bg-fill hover:shadow-xs"
                       >
-                        Komunitas f/
+                        Komunitas
                       </Link>
                     </div>
                   </div>
@@ -402,19 +402,19 @@ export default function HomeCanvas({
       <section className="mx-auto w-full max-w-[1380px] px-4 py-16 sm:px-6 sm:py-24 lg:px-10">
         <div className="flex flex-col gap-4 border-b border-line pb-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[13px] font-medium text-brand-ink">Sorotan Kampus</p>
+            <p className="text-[13px] font-medium text-brand-ink">Panduan Populer</p>
             <h2
               data-split="lines"
               className="mt-2 font-serif text-[30px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[40px]"
             >
-              Panduan paling banyak dibaca semester ini
+              Yang paling sering dicari semester ini
             </h2>
           </div>
           <Link
             href="/beranda"
             className="group inline-flex min-h-[40px] w-fit items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[14px] font-medium text-ink transition-[background-color,border-color,box-shadow] duration-150 hover:border-line-strong hover:bg-fill hover:shadow-xs"
           >
-            <span>Lihat semua arsip</span>
+            <span>Semua panduan</span>
             <ArrowRight
               size={15}
               strokeWidth={1.6}
@@ -513,7 +513,7 @@ export default function HomeCanvas({
               data-delay="0.12"
               className="surface-card flex flex-1 flex-col justify-between rounded-2xl p-6"
             >
-              <p className="text-[13px] font-medium text-muted">Ruang lingkup arsip</p>
+              <p className="text-[13px] font-medium text-muted">Topik panduan</p>
               <div className="mt-4 divide-y divide-line">
                 {site.scopes.map((scope) => {
                   const cat = categories.find((c) => c.slug === scope.slug);
@@ -598,7 +598,7 @@ export default function HomeCanvas({
                   data-split="lines"
                   className="mt-2 font-serif text-[28px] leading-[1.12] tracking-[-0.02em] text-ink sm:text-[36px]"
                 >
-                  Diskusi hangat di komunitas f/
+                  Obrolan terbaru di forum
                 </h2>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -606,7 +606,7 @@ export default function HomeCanvas({
                   href="/f"
                   className="inline-flex min-h-[44px] items-center rounded-xl border border-line bg-surface px-4 text-[13px] font-medium text-ink transition-colors duration-150 hover:border-line-strong hover:bg-fill"
                 >
-                  Lihat komunitas f/
+                  Lihat komunitas
                 </Link>
                 <Link
                   href="/forum"
@@ -689,16 +689,16 @@ export default function HomeCanvas({
         <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-[13px] font-medium text-brand-ink">Indeks Terbaru</p>
+              <p className="text-[13px] font-medium text-brand-ink">Terbaru</p>
               <h2 className="mt-2 font-serif text-[28px] leading-[1.12] tracking-[-0.02em] text-ink sm:text-[36px]">
-                Rilis pengumuman dan catatan terbaru
+                Pengumuman dan catatan terbaru
               </h2>
             </div>
             <Link
               href="/beranda"
               className="group inline-flex min-h-[44px] w-fit items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[13px] font-medium text-ink transition-[background-color,border-color,box-shadow,transform] duration-150 hover:border-line-strong hover:bg-fill hover:shadow-xs active:scale-[0.97]"
             >
-              <span>Buka direktori penuh</span>
+              <span>Lihat semua</span>
               <ArrowRight
                 size={15}
                 strokeWidth={1.6}

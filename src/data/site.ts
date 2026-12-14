@@ -7,10 +7,10 @@ export const site = {
   institution: "Universitas Muria Kudus",
   hero: {
     eyebrow: "Panduan dan Forum UMK",
-    title: "Panduan kampus dan ruang diskusi dalam satu jendela.",
+    title: "Semua urusan kampus, dari KRS hingga diskusi mahasiswa",
     subtitle:
-      "Cari jadwal akademik, beasiswa, dan agenda organisasi, atau ikut berdiskusi secara anonim bersama mahasiswa di komunitas f/.",
-    primaryCta: "Jelajahi arsip",
+      "Cari pengumuman resmi, panduan tugas akhir, dan jadwal akademik, atau ikut berdiskusi anonim bersama mahasiswa di forum kampus.",
+    primaryCta: "Jelajahi panduan",
     secondaryCta: "Tentang PojokUMK",
   },
   canvases: [
