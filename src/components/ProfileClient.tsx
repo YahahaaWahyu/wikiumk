@@ -627,7 +627,10 @@ export default function ProfileClient() {
                               <Laptop size={15} strokeWidth={1.6} aria-hidden="true" />
                               <span className="truncate">{label}</span>
                             </p>
-                            <p className="mt-1 font-mono text-[12px] tabular-nums text-muted">
+                            <p
+                              title={row.ipAddress || undefined}
+                              className="mt-1 truncate font-mono text-[12px] tabular-nums text-muted"
+                            >
                               {row.ipAddress || "IP tidak tercatat"}
                             </p>
                             <p className="mt-1 font-mono text-[12px] tabular-nums text-muted">
@@ -660,10 +663,10 @@ export default function ProfileClient() {
                   <table className="w-full table-fixed border-collapse text-[13px]">
                     <thead>
                       <tr className="border-b border-line bg-chrome/60 text-left text-[12px] text-muted">
-                        <th className="w-[40%] px-4 py-3 font-medium">Perangkat</th>
-                        <th className="w-[24%] px-4 py-3 font-medium">Alamat IP</th>
-                        <th className="w-[20%] px-4 py-3 font-medium">Masuk</th>
-                        <th className="w-[16%] px-4 py-3 text-right font-medium">Aksi</th>
+                        <th className="w-[32%] px-4 py-3 font-medium">Perangkat</th>
+                        <th className="w-[28%] px-4 py-3 font-medium">Alamat IP</th>
+                        <th className="w-[22%] px-4 py-3 font-medium">Masuk</th>
+                        <th className="w-[18%] px-4 py-3 text-right font-medium">Aksi</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-line">
@@ -673,23 +676,26 @@ export default function ProfileClient() {
                         return (
                           <tr key={row.id}>
                             <td className="px-4 py-3.5 font-medium text-ink">
-                              <span className="inline-flex items-center gap-2">
+                              <span className="flex min-w-0 items-center gap-2">
                                 <Laptop
                                   size={15}
                                   strokeWidth={1.6}
-                                  className="text-muted"
+                                  className="shrink-0 text-muted"
                                   aria-hidden="true"
                                 />
                                 <span className="truncate">{label}</span>
                               </span>
                             </td>
-                            <td className="px-4 py-3.5 font-mono tabular-nums text-muted">
+                            <td
+                              title={row.ipAddress || undefined}
+                              className="truncate px-4 py-3.5 font-mono tabular-nums text-muted"
+                            >
                               {row.ipAddress || "Tidak tercatat"}
                             </td>
-                            <td className="px-4 py-3.5 font-mono tabular-nums text-muted">
+                            <td className="whitespace-nowrap px-4 py-3.5 font-mono tabular-nums text-muted">
                               {formatTimestamp(row.createdAt)}
                             </td>
-                            <td className="px-4 py-3.5 text-right">
+                            <td className="whitespace-nowrap px-4 py-3.5 text-right">
                               {isCurrent ? (
                                 <span className="inline-flex h-8 items-center rounded-lg border border-line bg-chrome px-3 text-[12px] font-medium text-brand-ink">
                                   Sesi ini
