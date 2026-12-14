@@ -64,7 +64,11 @@ export default async function ForumPage({
         <div className="mx-auto w-full max-w-[1360px] px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
             <div>
-              <h1 className="font-serif text-[30px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[38px]">
+              <h1
+                data-split="lines"
+                data-intro
+                className="font-serif text-[30px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[38px]"
+              >
                 Forum Mahasiswa
               </h1>
               <p className="mt-2 max-w-[54ch] text-[15px] text-muted">
@@ -93,7 +97,11 @@ export default async function ForumPage({
             <ForumLeftRail communities={communities} activePath="/forum" activeSort={sort} />
 
             <section aria-label="Feed diskusi forum" className="min-w-0 space-y-4">
-              <div className="surface-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3">
+              <div
+                data-reveal="up"
+                data-intro
+                className="surface-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3"
+              >
                 <div className="flex flex-wrap items-center gap-1">
                   {SORT_OPTIONS.map((opt) => {
                     const active = sort === opt.value;
@@ -153,8 +161,14 @@ export default async function ForumPage({
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {posts.map((post) => (
-                    <ForumPostCard key={post.id} post={post} />
+                  {posts.map((post, i) => (
+                    <div
+                      key={post.id}
+                      data-reveal="up"
+                      data-delay={String(Math.min(i, 4) * 0.05)}
+                    >
+                      <ForumPostCard post={post} />
+                    </div>
                   ))}
                 </div>
               )}

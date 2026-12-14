@@ -70,6 +70,7 @@ function blockTween(el: HTMLElement, paused: boolean) {
     ease: ease.out,
     delay,
     paused,
+    clearProps: kind === "fade" ? undefined : "transform",
     scrollTrigger: paused ? undefined : { trigger: el, start: "top 92%", once: true },
   });
 }

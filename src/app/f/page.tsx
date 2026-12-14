@@ -34,7 +34,11 @@ export default function CommunitiesDirectoryPage() {
 
           <header className="mt-4 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
             <div>
-              <h1 className="font-serif text-[30px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[38px]">
+              <h1
+                data-split="lines"
+                data-intro
+                className="font-serif text-[30px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[38px]"
+              >
                 Komunitas
               </h1>
               <p className="mt-2 max-w-[54ch] text-[15px] text-muted">
@@ -60,9 +64,11 @@ export default function CommunitiesDirectoryPage() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  {communities.map((c) => (
+                  {communities.map((c, i) => (
                     <article
                       key={c.slug}
+                      data-reveal="up"
+                      data-delay={String(Math.min(i, 4) * 0.05)}
                       className="surface-card flex flex-col justify-between rounded-2xl p-6 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-xs"
                     >
                       <div>

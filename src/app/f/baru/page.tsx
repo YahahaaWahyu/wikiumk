@@ -27,7 +27,11 @@ export default function NewCommunityPage() {
           </nav>
 
           <header className="mt-4 border-b border-line pb-6">
-            <h1 className="font-serif text-[30px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[38px]">
+            <h1
+              data-split="lines"
+              data-intro
+              className="font-serif text-[30px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[38px]"
+            >
               Buat Komunitas
             </h1>
             <p className="mt-2 max-w-[54ch] text-[15px] text-muted">
@@ -35,7 +39,7 @@ export default function NewCommunityPage() {
             </p>
           </header>
 
-          <div className="mt-8">
+          <div data-reveal="up" data-intro className="mt-8">
             <CommunityForm />
           </div>
         </div>

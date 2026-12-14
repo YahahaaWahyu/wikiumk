@@ -340,7 +340,12 @@ export default function DocsViewer() {
       </div>
 
       {/* Ringkasan kontrak respons */}
-      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div
+        data-reveal="up"
+        data-intro
+        data-delay="0.06"
+        className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3"
+      >
         <div className="surface-card rounded-2xl p-5">
           <p className="text-[12px] font-medium text-muted">Amplop Respons Standar</p>
           <p className="mt-2 text-[14px] leading-relaxed text-ink">

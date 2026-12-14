@@ -18,7 +18,7 @@ export default async function NewArticle() {
     <>
       <Navbar variant="admin" />
       <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
-        <div className="mx-auto w-full max-w-[1160px] px-4 pt-8 pb-20 sm:px-6 lg:px-10">
+        <div data-reveal="up" data-intro className="mx-auto w-full max-w-[1160px] px-4 pt-8 pb-20 sm:px-6 lg:px-10">
           <ArticleForm mode="new" categories={categories} />
         </div>
       </main>

@@ -102,7 +102,11 @@ export default async function ArticlePage({
               {article.category.name}
             </Link>
 
-            <h1 className="mt-4 font-serif text-[32px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[42px]">
+            <h1
+              data-split="lines"
+              data-intro
+              className="mt-4 font-serif text-[32px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[42px]"
+            >
               {article.title}
             </h1>
 
@@ -132,6 +136,9 @@ export default async function ArticlePage({
             <div>
               <div
                 id="article-prose"
+                data-reveal="fade"
+                data-intro
+                data-delay="0.08"
                 className="max-w-[720px] text-[16px] leading-[1.7] break-words sm:text-[17px]"
               >
                 <MDXRemote

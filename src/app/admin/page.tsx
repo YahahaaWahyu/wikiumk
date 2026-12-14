@@ -52,7 +52,11 @@ export default async function Admin({
           <div className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-[13px] font-medium text-brand-ink">Ruang Pengelola</p>
-              <h1 className="mt-2 font-serif text-[32px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[40px]">
+              <h1
+                data-split="lines"
+                data-intro
+                className="mt-2 font-serif text-[32px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[40px]"
+              >
                 Kelola Artikel
               </h1>
               <p className="mt-2 font-mono text-[13px] tabular-nums text-muted">
@@ -73,6 +77,8 @@ export default async function Admin({
 
           <form
             method="get"
+            data-reveal="up"
+            data-intro
             action="/admin"
             className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center"
           >

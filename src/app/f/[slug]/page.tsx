@@ -101,7 +101,11 @@ export default async function CommunityDetailPage({
             </Link>
           </nav>
 
-          <header className="surface-card mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl p-6">
+          <header
+            data-reveal="up"
+            data-intro
+            className="surface-card mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl p-6"
+          >
             <div>
               <h1 className="font-serif text-[28px] leading-[1.12] tracking-[-0.02em] text-ink sm:text-[34px]">
                 f/{community.slug}
@@ -175,8 +179,14 @@ export default async function CommunityDetailPage({
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {posts.map((post) => (
-                    <ForumPostCard key={post.id} post={post} />
+                  {posts.map((post, i) => (
+                    <div
+                      key={post.id}
+                      data-reveal="up"
+                      data-delay={String(Math.min(i, 4) * 0.05)}
+                    >
+                      <ForumPostCard post={post} />
+                    </div>
                   ))}
                 </div>
               )}

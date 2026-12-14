@@ -594,7 +594,10 @@ export default function HomeCanvas({
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-[13px] font-medium text-brand-ink">Forum Mahasiswa</p>
-                <h2 className="mt-2 font-serif text-[28px] leading-[1.12] tracking-[-0.02em] text-ink sm:text-[36px]">
+                <h2
+                  data-split="lines"
+                  className="mt-2 font-serif text-[28px] leading-[1.12] tracking-[-0.02em] text-ink sm:text-[36px]"
+                >
                   Diskusi hangat di komunitas f/
                 </h2>
               </div>
@@ -621,7 +624,7 @@ export default function HomeCanvas({
             </div>
 
             {forumCommunities.length > 0 && (
-              <div className="mt-6 flex flex-wrap gap-2">
+              <div data-reveal="up" className="mt-6 flex flex-wrap gap-2">
                 {forumCommunities.slice(0, 4).map((c) => (
                   <Link
                     key={c.slug}
@@ -638,10 +641,12 @@ export default function HomeCanvas({
             )}
 
             <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-              {forumPosts.slice(0, 3).map((post) => (
+              {forumPosts.slice(0, 3).map((post, i) => (
                 <Link
                   key={post.id}
                   href={`/forum/${post.id}`}
+                  data-reveal="up"
+                  data-delay={String(i * 0.06)}
                   className="surface-card group flex flex-col justify-between rounded-2xl p-6 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-sm"
                 >
                   <div>

@@ -71,7 +71,11 @@ export default async function ForumDetailPage({
 
           <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
             <div className="min-w-0">
-              <article className="surface-card rounded-2xl p-6 sm:p-8">
+              <article
+                data-reveal="up"
+                data-intro
+                className="surface-card rounded-2xl p-6 sm:p-8"
+              >
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px]">
                   <Link
                     href={`/f/${post.communitySlug}`}
@@ -98,7 +102,11 @@ export default async function ForumDetailPage({
                   </span>
                 </div>
 
-                <h1 className="mt-4 font-serif text-[26px] leading-[1.15] tracking-[-0.02em] text-ink sm:text-[34px]">
+                <h1
+                  data-split="lines"
+                  data-intro
+                  className="mt-4 font-serif text-[26px] leading-[1.15] tracking-[-0.02em] text-ink sm:text-[34px]"
+                >
                   {post.title}
                 </h1>
 

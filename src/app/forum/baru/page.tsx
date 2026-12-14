@@ -48,7 +48,11 @@ export default async function ForumNewPage({
           </nav>
 
           <header className="mt-4 border-b border-line pb-6">
-            <h1 className="font-serif text-[30px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[38px]">
+            <h1
+              data-split="lines"
+              data-intro
+              className="font-serif text-[30px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[38px]"
+            >
               Buat Postingan
             </h1>
             <p className="mt-2 max-w-[54ch] text-[15px] text-muted">
@@ -57,11 +61,13 @@ export default async function ForumNewPage({
           </header>
 
           <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
-            <PostForm
-              categories={categories}
-              communities={communities}
-              defaultCommunity={defaultCommunity}
-            />
+            <div data-reveal="up" data-intro>
+              <PostForm
+                categories={categories}
+                communities={communities}
+                defaultCommunity={defaultCommunity}
+              />
+            </div>
 
             <ForumRightRail communities={communities} />
           </div>

@@ -31,7 +31,11 @@ export default function ForumRulesPage() {
               <ShieldCheck size={15} strokeWidth={1.6} aria-hidden="true" />
               <span>Pedoman Komunitas</span>
             </div>
-            <h1 className="mt-3 font-serif text-[30px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[38px]">
+            <h1
+              data-split="lines"
+              data-intro
+              className="mt-3 font-serif text-[30px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[38px]"
+            >
               Aturan Komunitas
             </h1>
             <p className="mt-2 max-w-[54ch] text-[15px] text-muted">
@@ -39,7 +43,12 @@ export default function ForumRulesPage() {
             </p>
           </header>
 
-          <ol className="surface-card mt-8 divide-y divide-line rounded-2xl">
+          <ol
+            data-reveal="up"
+            data-intro
+            data-delay="0.06"
+            className="surface-card mt-8 divide-y divide-line rounded-2xl"
+          >
             {FORUM_RULES.map((rule, idx) => (
               <li key={rule} className="flex gap-4 p-5 sm:p-6">
                 <span className="font-mono text-[14px] font-medium tabular-nums text-brand-ink">

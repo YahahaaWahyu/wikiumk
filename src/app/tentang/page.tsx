@@ -47,6 +47,9 @@ export default async function TentangPage() {
           {/* Pita angka nyata */}
           <section
             aria-label="Ringkasan statistik arsip"
+            data-reveal="up"
+            data-intro
+            data-delay="0.06"
             className="surface-card mt-12 grid grid-cols-1 divide-y divide-line rounded-2xl p-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0"
           >
             <div className="pb-5 sm:pr-6 sm:pb-0">
@@ -70,7 +73,7 @@ export default async function TentangPage() {
           </section>
 
           {/* Grid bento tujuan dan arsitektur konten */}
-          <section className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <section data-reveal="up" className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-12">
             <div className="surface-card rounded-2xl p-6 lg:col-span-7">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-chrome text-brand-ink">
                 <Compass size={20} strokeWidth={1.6} aria-hidden="true" />

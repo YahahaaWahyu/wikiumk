@@ -96,7 +96,11 @@ export default function AuthPanel({ mode }: { mode: "login" | "register" }) {
           </div>
         </div>
       ) : (
-        <div className="relative hidden min-h-[540px] overflow-hidden rounded-2xl border border-line bg-[#0d1424] lg:col-span-6 lg:flex lg:flex-col lg:justify-end">
+        <div
+          data-reveal="fade"
+          data-intro
+          className="relative hidden min-h-[540px] overflow-hidden rounded-2xl border border-line bg-[#0d1424] lg:col-span-6 lg:flex lg:flex-col lg:justify-end"
+        >
           <Image
             src={site.canvases[1].src}
             alt={site.canvases[1].alt}
@@ -116,7 +120,12 @@ export default function AuthPanel({ mode }: { mode: "login" | "register" }) {
 
       {/* Kartu formulir Apple HIG */}
       <div className="flex justify-center lg:col-span-6">
-        <div className="surface-card w-full max-w-[440px] rounded-2xl p-6 sm:p-8">
+        <div
+          data-reveal="up"
+          data-intro
+          data-delay="0.06"
+          className="surface-card w-full max-w-[440px] rounded-2xl p-6 sm:p-8"
+        >
           <p className="text-[12px] font-medium text-brand-ink">
             {isLogin ? "Autentikasi Akun" : "Pendaftaran Baru"}
           </p>
