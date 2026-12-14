@@ -358,7 +358,7 @@ export default function ProfileClient() {
                 type="button"
                 onClick={handleSignOut}
                 disabled={signOutBusy}
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 text-[14px] font-medium text-ink transition-colors duration-150 hover:bg-fill disabled:opacity-50"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-red-500/25 bg-surface px-4 text-[14px] font-medium text-red-600 transition-colors duration-150 hover:bg-red-500/10 disabled:opacity-50 dark:text-red-400"
               >
                 <LogOut size={15} strokeWidth={1.6} aria-hidden="true" />
                 <span>{signOutBusy ? "Keluar..." : "Keluar"}</span>

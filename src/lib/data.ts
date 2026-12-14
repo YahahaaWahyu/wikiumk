@@ -42,9 +42,15 @@ export function categoryDotClass(slug: string) {
 }
 
 export function categoryChipClass(slug: string) {
-  if (slug === "akademik") return "border border-line bg-chrome text-ink";
-  if (slug === "organisasi") return "border border-line bg-chrome text-ink";
-  return "border border-line bg-chrome text-muted";
+  if (slug === "akademik") return "border border-brand/35 text-brand-ink";
+  if (slug === "organisasi") return "border border-warm/40 text-warm";
+  return "border border-line-strong text-muted";
+}
+
+export function categoryTextClass(slug: string) {
+  if (slug === "akademik") return "text-brand-ink";
+  if (slug === "organisasi") return "text-warm";
+  return "text-muted";
 }
 
 export function formatDate(iso: string) {

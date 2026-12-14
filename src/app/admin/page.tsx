@@ -5,6 +5,7 @@ import DeleteArticleButton from "@/components/DeleteArticleButton";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import Pagination from "@/components/Pagination";
+import { Select } from "@/components/ui/Select";
 import { getCategories, searchArticles } from "@/lib/articles";
 import { categoryDotClass, formatDate } from "@/lib/data";
 
@@ -93,19 +94,17 @@ export default async function Admin({
               />
             </div>
 
-            <select
+            <Select
+              key={selectedCategory}
               name="category"
               defaultValue={selectedCategory}
-              aria-label="Saring kategori"
-              className="h-11 rounded-xl border border-line-strong bg-surface px-4 text-[14px] text-ink focus:border-brand focus:outline-none sm:w-[190px]"
-            >
-              <option value="">Semua kategori</option>
-              {categories.map((c) => (
-                <option key={c.slug} value={c.slug}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+              ariaLabel="Saring kategori"
+              className="w-full sm:w-[190px]"
+              options={[
+                { value: "", label: "Semua kategori" },
+                ...categories.map((c) => ({ value: c.slug, label: c.name })),
+              ]}
+            />
 
             <div className="flex items-center gap-2">
               <button

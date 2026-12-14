@@ -7,6 +7,7 @@ import { ArrowLeft, Save } from "lucide-react";
 import EditorMarkdown from "@/components/EditorMarkdown";
 import Field, { inputClass } from "@/components/Field";
 import SaveDialog from "@/components/SaveDialog";
+import { Select } from "@/components/ui/Select";
 import { formatDate, type ArticleDetail, type Category } from "@/lib/data";
 
 export default function ArticleForm({
@@ -157,22 +158,14 @@ export default function ArticleForm({
         {/* Panel inspektur kanan untuk kategori, metadata, dan tindakan simpan */}
         <aside className="surface-card space-y-6 rounded-2xl p-6 lg:sticky lg:top-24">
           <Field htmlFor="category" label="Kategori">
-            <select
+            <Select
               id="category"
               name="category"
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
-              className={inputClass}
-            >
-              <option value="" disabled>
-                Pilih kategori
-              </option>
-              {categories.map((c) => (
-                <option key={c.slug} value={c.slug}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+              onValueChange={setCategory}
+              placeholder="Pilih kategori"
+              options={categories.map((c) => ({ value: c.slug, label: c.name }))}
+            />
           </Field>
 
           {isEdit && article && (

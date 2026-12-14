@@ -369,9 +369,9 @@ export default function Navbar({
                         void handleSignOut();
                       }}
                       disabled={busy}
-                      className="flex h-9 w-full items-center gap-2 rounded-lg px-3 text-left text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-fill/80 disabled:opacity-40"
+                      className="flex h-9 w-full items-center gap-2 rounded-lg px-3 text-left text-[13px] font-medium text-red-600 transition-colors duration-150 hover:bg-red-500/10 disabled:opacity-40 dark:text-red-400"
                     >
-                      <LogOut size={15} strokeWidth={1.5} className="shrink-0 text-muted" aria-hidden="true" />
+                      <LogOut size={15} strokeWidth={1.5} className="shrink-0" aria-hidden="true" />
                       <span>{busy ? "Keluar..." : "Keluar"}</span>
                     </button>
                   </div>
@@ -539,7 +539,7 @@ export default function Navbar({
                 type="button"
                 onClick={handleSignOut}
                 disabled={busy}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-line bg-surface px-4 text-[13px] font-medium text-ink hover:bg-fill disabled:opacity-40"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-red-500/25 bg-surface px-4 text-[13px] font-medium text-red-600 transition-colors duration-150 hover:bg-red-500/10 disabled:opacity-40 dark:text-red-400"
               >
                 Keluar
               </button>
