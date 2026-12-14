@@ -310,7 +310,8 @@ html.is-preloading #preloader {
   }
 }
 
-.nav-draw:focus-visible {
+.nav-draw:focus-visible,
+.nav-draw[aria-current="page"] {
   background-size: 100% 1.5px;
 }
 
