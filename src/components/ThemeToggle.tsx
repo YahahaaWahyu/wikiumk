@@ -27,7 +27,7 @@ function getServerThemeSnapshot(): null {
   return null;
 }
 
-export default function ThemeToggle() {
+export function useTheme() {
   const activeTransitionRef = useRef<ViewTransition | null>(null);
   const dark = useSyncExternalStore(
     subscribeTheme,
@@ -96,6 +96,12 @@ export default function ThemeToggle() {
       },
     );
   }
+
+  return { dark, toggle };
+}
+
+export default function ThemeToggle() {
+  const { dark, toggle } = useTheme();
 
   if (dark === null) {
     return <span aria-hidden="true" className="inline-block h-9 w-9 shrink-0 rounded-xl" />;

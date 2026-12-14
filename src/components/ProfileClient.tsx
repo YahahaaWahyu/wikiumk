@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { Eye, EyeOff, Laptop, LogOut, ShieldCheck, User } from "lucide-react";
+import { ArrowUpRight, Eye, EyeOff, Laptop, LogOut, ShieldCheck, User } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { authClient } from "@/lib/auth-client";
 import { formatDate } from "@/lib/data";
@@ -56,6 +57,19 @@ export default function ProfileClient() {
   const [sessionsError, setSessionsError] = useState<string | null>(null);
   const [revokingId, setRevokingId] = useState<string | null>(null);
   const [revokingOthers, setRevokingOthers] = useState(false);
+  const [signOutBusy, setSignOutBusy] = useState(false);
+
+  async function handleSignOut() {
+    if (signOutBusy) return;
+    setSignOutBusy(true);
+    try {
+      await authClient.signOut();
+      router.push("/login");
+      router.refresh();
+    } finally {
+      setSignOutBusy(false);
+    }
+  }
 
   async function refreshSessions() {
     setSessionsLoading(true);
@@ -308,7 +322,7 @@ export default function ProfileClient() {
                   <span>Peran</span>
                 </dt>
                 <dd className="font-medium text-ink">
-                  {user.role === "admin" ? "Pengelola" : "Mahasiswa"}
+                  {user.role === "ADMIN" ? "Pengelola" : "Mahasiswa"}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-4 py-3">
@@ -329,6 +343,27 @@ export default function ProfileClient() {
                 </div>
               )}
             </dl>
+
+            <div className="mt-5 flex flex-col gap-2.5 border-t border-line pt-5">
+              {user.role === "ADMIN" && (
+                <Link
+                  href="/admin"
+                  className="inline-flex h-11 w-full items-center justify-between rounded-xl border border-line bg-chrome/60 px-4 text-[14px] font-medium text-ink transition-colors duration-150 hover:bg-fill"
+                >
+                  <span>Kelola Artikel</span>
+                  <ArrowUpRight size={16} strokeWidth={1.6} className="text-muted" aria-hidden="true" />
+                </Link>
+              )}
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={signOutBusy}
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 text-[14px] font-medium text-ink transition-colors duration-150 hover:bg-fill disabled:opacity-50"
+              >
+                <LogOut size={15} strokeWidth={1.6} aria-hidden="true" />
+                <span>{signOutBusy ? "Keluar..." : "Keluar"}</span>
+              </button>
+            </div>
           </section>
         </aside>
 

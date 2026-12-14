@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, FileText, LogOut, Menu, Moon, Sun, User, X } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { BrandMark } from "@/components/BrandMark";
-import ThemeToggle from "@/components/ThemeToggle";
+import ThemeToggle, { useTheme } from "@/components/ThemeToggle";
 import { ease, prefersReducedMotion, scrollToTarget } from "@/engine";
 import { authClient } from "@/lib/auth-client";
 
@@ -31,15 +31,19 @@ export default function Navbar({
   floating?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const busyRef = useRef(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
+  const profileButtonRef = useRef<HTMLButtonElement>(null);
   const prevOpenRef = useRef(open);
   const router = useRouter();
   const pathname = usePathname();
   const { data: session, isPending } = authClient.useSession();
+  const { dark, toggle: toggleTheme } = useTheme();
   const links = variant === "admin" ? ADMIN_LINKS : GUEST_LINKS;
   const isAdmin = !!session && (session.user as { role?: string }).role === "ADMIN";
 
@@ -154,6 +158,27 @@ export default function Navbar({
   }, [open]);
 
   useEffect(() => {
+    if (!profileOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target as Node)) {
+        setProfileOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setProfileOpen(false);
+        profileButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [profileOpen]);
+
+  useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
       const el = e.target as HTMLElement;
@@ -233,83 +258,146 @@ export default function Navbar({
         </div>
 
         <div className="hidden items-center gap-2 md:flex">
-          {variant === "admin" ? (
-            <>
-              <span className="rounded-md bg-chrome px-3 py-1 font-mono text-[12px] text-muted">
-                Admin
-              </span>
-              <button
-                type="button"
-                onClick={handleSignOut}
-                disabled={busy}
-                className="h-9 rounded-lg border border-line bg-surface px-4 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-fill disabled:opacity-40"
-              >
-                Keluar
-              </button>
-            </>
-          ) : isPending ? (
+          {isPending ? (
             <span
               aria-hidden="true"
-              className="inline-block h-9 w-24 rounded-lg bg-chrome/80"
+              className="inline-block h-10 w-10 rounded-full bg-chrome/80"
             />
           ) : session ? (
             <>
-              {isAdmin ? (
-                <>
-                  <Link
-                    href="/admin"
-                    className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface/80 px-3 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-fill"
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-brand-ink" aria-hidden="true" />
-                    <span className="max-w-[140px] truncate">{session.user.name}</span>
-                    <ArrowUpRight size={14} strokeWidth={1.6} className="text-muted" aria-hidden="true" />
-                  </Link>
-                  <Link
-                    href="/profil"
-                    aria-label="Profil"
-                    className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface/80 px-3 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-fill"
-                  >
-                    <Avatar
-                      src={session.user.image}
-                      alt={session.user.name}
-                      className="h-5 w-5 rounded-full"
-                    />
-                    <span>Profil</span>
-                  </Link>
-                </>
-              ) : (
+              {variant === "admin" ? (
+                <span className="inline-flex h-7 items-center rounded-full border border-brand/25 bg-brand/10 px-3 text-[11px] font-medium text-brand-ink">
+                  Admin
+                </span>
+              ) : isAdmin ? (
                 <Link
-                  href="/profil"
-                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-chrome/80 px-3 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-fill"
+                  href="/admin"
+                  className="inline-flex h-7 items-center rounded-full border border-brand/25 bg-brand/10 px-3 text-[11px] font-medium text-brand-ink transition-colors duration-150 hover:bg-brand/15"
+                >
+                  Admin
+                </Link>
+              ) : null}
+
+              <div ref={profileMenuRef} className="relative flex items-center">
+                <button
+                  ref={profileButtonRef}
+                  type="button"
+                  onClick={() => setProfileOpen((v) => !v)}
+                  aria-expanded={profileOpen}
+                  aria-haspopup="menu"
+                  aria-label="Menu akun"
+                  title={session.user.name}
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/20 ${
+                    profileOpen || isActivePath("/profil")
+                      ? "border-ink/40"
+                      : "border-line-strong/80 hover:border-ink/40"
+                  }`}
                 >
                   <Avatar
                     src={session.user.image}
                     alt={session.user.name}
-                    className="h-5 w-5 rounded-full"
+                    className="h-full w-full rounded-full"
                   />
-                  <span className="max-w-[140px] truncate">{session.user.name}</span>
-                </Link>
-              )}
-              <button
-                type="button"
-                onClick={handleSignOut}
-                disabled={busy}
-                className="h-9 rounded-lg border border-line bg-surface/80 px-4 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-fill disabled:opacity-40"
-              >
-                Keluar
-              </button>
+                </button>
+
+                {profileOpen && (
+                  <div
+                    role="menu"
+                    aria-label="Menu akun"
+                    className="panel-rise absolute right-0 top-full mt-5 w-52 rounded-2xl border border-line bg-surface p-2 shadow-[var(--glass-shadow)]"
+                  >
+                    <div className="mb-1 border-b border-line px-3 py-2">
+                      <p className="truncate text-[13px] font-medium text-ink">
+                        {session.user.name}
+                      </p>
+                      <p className="truncate text-[12px] text-muted">
+                        {session.user.email}
+                      </p>
+                    </div>
+
+                    <Link
+                      href="/profil"
+                      role="menuitem"
+                      onClick={() => setProfileOpen(false)}
+                      className={`flex h-9 w-full items-center gap-2 rounded-lg px-3 text-[13px] font-medium transition-colors duration-150 ${
+                        isActivePath("/profil")
+                          ? "bg-fill text-ink"
+                          : "text-ink hover:bg-fill/80"
+                      }`}
+                    >
+                      <User size={15} strokeWidth={1.5} className="shrink-0 text-muted" aria-hidden="true" />
+                      <span>Profil</span>
+                    </Link>
+
+                    {isAdmin && variant !== "admin" && (
+                      <Link
+                        href="/admin"
+                        role="menuitem"
+                        onClick={() => setProfileOpen(false)}
+                        className="flex h-9 w-full items-center gap-2 rounded-lg px-3 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-fill/80"
+                      >
+                        <FileText size={15} strokeWidth={1.5} className="shrink-0 text-muted" aria-hidden="true" />
+                        <span>Kelola Artikel</span>
+                      </Link>
+                    )}
+
+                    {dark !== null && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          void toggleTheme();
+                        }}
+                        className="flex h-9 w-full items-center gap-2 rounded-lg px-3 text-left text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-fill/80"
+                      >
+                        {dark ? (
+                          <Sun size={15} strokeWidth={1.5} className="shrink-0 text-muted" aria-hidden="true" />
+                        ) : (
+                          <Moon size={15} strokeWidth={1.5} className="shrink-0 text-muted" aria-hidden="true" />
+                        )}
+                        <span>{dark ? "Mode Terang" : "Mode Gelap"}</span>
+                      </button>
+                    )}
+
+                    <div className="my-1 border-t border-line" />
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        void handleSignOut();
+                      }}
+                      disabled={busy}
+                      className="flex h-9 w-full items-center gap-2 rounded-lg px-3 text-left text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-fill/80 disabled:opacity-40"
+                    >
+                      <LogOut size={15} strokeWidth={1.5} className="shrink-0 text-muted" aria-hidden="true" />
+                      <span>{busy ? "Keluar..." : "Keluar"}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            </>
+          ) : variant === "admin" ? (
+            <>
+              <span className="inline-flex h-7 items-center rounded-full border border-brand/25 bg-brand/10 px-3 text-[11px] font-medium text-brand-ink">
+                Admin
+              </span>
+              <ThemeToggle />
             </>
           ) : (
-            <Link
-              href="/login"
-              data-fill
-              className="btn-fill inline-flex h-9 items-center justify-center rounded-lg bg-brand px-4 text-[13px] font-medium text-white"
-            >
-              <span className="btn-fill-bg" aria-hidden="true" />
-              Masuk
-            </Link>
+            <>
+              <Link
+                href="/login"
+                data-fill
+                className="btn-fill inline-flex h-9 items-center justify-center rounded-lg bg-brand px-4 text-[13px] font-medium text-white"
+              >
+                <span className="btn-fill-bg" aria-hidden="true" />
+                Masuk
+              </Link>
+              <ThemeToggle />
+            </>
           )}
-          <ThemeToggle />
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
