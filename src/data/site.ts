@@ -3,13 +3,13 @@ export const site = {
   shortTitle: "Pusat Pengetahuan Universitas Muria Kudus",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   description:
-    "Pusat informasi akademik, pengumuman resmi, dan panduan kegiatan mahasiswa Universitas Muria Kudus yang cepat dicari dan nyaman dibaca.",
+    "Pusat panduan akademik, pengumuman resmi, dan forum diskusi anonim mahasiswa Universitas Muria Kudus dalam satu tempat.",
   institution: "Universitas Muria Kudus",
   hero: {
-    eyebrow: "Arsip Kampus UMK",
-    title: "Semua panduan dan kabar kampus dalam satu jendela.",
+    eyebrow: "Panduan dan Forum UMK",
+    title: "Panduan kampus dan ruang diskusi dalam satu jendela.",
     subtitle:
-      "Cari jadwal akademik, beasiswa, panduan tugas akhir, hingga agenda organisasi mahasiswa tanpa tersesat di tumpukan tautan.",
+      "Cari jadwal akademik, beasiswa, dan agenda organisasi, atau ikut berdiskusi secara anonim bersama mahasiswa di komunitas f/.",
     primaryCta: "Jelajahi arsip",
     secondaryCta: "Tentang PojokUMK",
   },

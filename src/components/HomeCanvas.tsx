@@ -5,26 +5,42 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
+  ArrowBigUp,
   ArrowRight,
   ArrowUpRight,
-  Bookmark,
   BookOpen,
   Image as ImageIcon,
+  MessageSquare,
   Search,
   X,
 } from "lucide-react";
 import { site } from "@/data/site";
-import { categoryDotClass, formatDate, type ArticleDetail, type Category } from "@/lib/data";
+import {
+  categoryDotClass,
+  categoryTextClass,
+  formatDate,
+  type ArticleDetail,
+  type Category,
+} from "@/lib/data";
+import {
+  forumCategoryTextClass,
+  type ForumCommunity,
+  type ForumPost,
+} from "@/lib/forum-data";
 
 export default function HomeCanvas({
   articles,
   categories,
+  forumPosts = [],
+  forumCommunities = [],
 }: {
   articles: ArticleDetail[];
   categories: Category[];
+  forumPosts?: ForumPost[];
+  forumCommunities?: ForumCommunity[];
 }) {
   const router = useRouter();
-  const [tab, setTab] = useState<"cari" | "sorotan">("cari");
+  const [tab, setTab] = useState<"cari" | "forum">("cari");
   const [query, setQuery] = useState("");
   const [canvasOverride, setCanvasOverride] = useState<"auto" | 0 | 1>("auto");
   const [hoveredSlug, setHoveredSlug] = useState<string>(articles[0]?.slug ?? "");
@@ -149,15 +165,10 @@ export default function HomeCanvas({
           <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
             <div className="flex flex-col gap-5 lg:col-span-6 xl:col-span-5">
               <div data-intro>
-                <p className="inline-flex items-center gap-2 rounded-md border border-line bg-surface/80 px-3 py-1 text-[12px] font-medium text-muted backdrop-blur-md">
-                  <span className="h-1.5 w-1.5 rounded-full bg-brand-ink" aria-hidden="true" />
-                  {site.hero.eyebrow}
-                </p>
-
                 <h1
                   data-split="lines"
                   data-intro
-                  className="mt-4 font-serif text-[36px] leading-[1.04] tracking-[-0.028em] text-ink sm:text-[46px] lg:text-[52px]"
+                  className="font-serif text-[36px] leading-[1.04] tracking-[-0.028em] text-ink sm:text-[46px] lg:text-[52px]"
                 >
                   {site.hero.title}
                 </h1>
@@ -195,16 +206,16 @@ export default function HomeCanvas({
                   <button
                     type="button"
                     role="tab"
-                    aria-selected={tab === "sorotan"}
-                    onClick={() => setTab("sorotan")}
+                    aria-selected={tab === "forum"}
+                    onClick={() => setTab("forum")}
                     className={`flex min-h-[36px] items-center justify-center gap-2 rounded-lg border px-3 text-[13px] font-medium transition-[background-color,border-color,color,box-shadow] duration-150 ${
-                      tab === "sorotan"
+                      tab === "forum"
                         ? "border-line bg-surface text-ink shadow-xs hover:border-line-strong hover:shadow-sm"
                         : "border-transparent text-muted hover:bg-surface/80 hover:text-ink hover:shadow-xs"
                     }`}
                   >
-                    <Bookmark size={15} strokeWidth={1.6} aria-hidden="true" />
-                    <span>Sorotan</span>
+                    <MessageSquare size={15} strokeWidth={1.6} aria-hidden="true" />
+                    <span>Forum f/</span>
                   </button>
                 </div>
 
@@ -310,50 +321,55 @@ export default function HomeCanvas({
                     </div>
                   </div>
                 ) : (
-                  <div key="sorotan" className="panel-rise mt-3">
+                  <div key="forum" className="panel-rise mt-3">
                     <div className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface/85">
-                      {popularArticles.map((article, i) => (
-                        <Link
-                          key={article.slug}
-                          href={`/artikel/${article.slug}`}
-                          className="group flex min-h-[48px] items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-fill/80"
-                        >
-                          <span className="w-5 shrink-0 font-mono text-[12px] tabular-nums text-muted">
-                            {String(i + 1).padStart(2, "0")}
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-[14px] font-medium text-ink group-hover:text-brand-ink">
-                              {article.title}
-                            </p>
-                            <p className="mt-1 font-mono text-[12px] tabular-nums text-muted">
-                              {article.readCount.toLocaleString("id-ID")} dibaca · {article.category.name}
-                            </p>
-                          </div>
-                          <ArrowUpRight
-                            size={16}
-                            strokeWidth={1.6}
-                            aria-hidden="true"
-                            className="shrink-0 text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
-                          />
-                        </Link>
-                      ))}
+                      {forumPosts.length === 0 ? (
+                        <p className="px-4 py-4 text-[13px] text-muted">
+                          Belum ada diskusi forum terbaru.
+                        </p>
+                      ) : (
+                        forumPosts.slice(0, 3).map((post) => (
+                          <Link
+                            key={post.id}
+                            href={`/forum/${post.id}`}
+                            className="group flex min-h-[48px] items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-fill/80"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-[14px] font-medium text-ink group-hover:text-brand-ink">
+                                {post.title}
+                              </p>
+                              <p className="mt-1 flex items-center gap-2 font-mono text-[12px] tabular-nums text-muted">
+                                <span>f/{post.communitySlug}</span>
+                                <span>{post.score} suara</span>
+                                <span>{post.commentCount} komentar</span>
+                              </p>
+                            </div>
+                            <ArrowUpRight
+                              size={16}
+                              strokeWidth={1.6}
+                              aria-hidden="true"
+                              className="shrink-0 text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink"
+                            />
+                          </Link>
+                        ))
+                      )}
                     </div>
 
                     <div className="mt-3 flex items-center justify-between gap-3">
                       <Link
-                        href="/beranda"
+                        href="/forum"
                         data-fill
                         className="btn-fill inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-5 text-[14px] font-medium text-white"
                       >
                         <span className="btn-fill-bg" aria-hidden="true" />
-                        <span>Buka seluruh arsip</span>
+                        <span>Buka forum</span>
                         <ArrowRight size={16} strokeWidth={1.6} aria-hidden="true" />
                       </Link>
                       <Link
-                        href="/tentang"
+                        href="/f"
                         className="inline-flex h-11 items-center justify-center rounded-xl border border-line bg-surface/90 px-4 text-[14px] font-medium text-ink transition-[background-color,border-color,box-shadow] duration-150 hover:border-line-strong hover:bg-fill hover:shadow-xs"
                       >
-                        Tentang
+                        Komunitas f/
                       </Link>
                     </div>
                   </div>
@@ -572,6 +588,98 @@ export default function HomeCanvas({
       </section>
 
       {/* Bagian 3 Indeks daftar dengan pratinjau samping pada layar besar */}
+      {forumPosts.length > 0 && (
+        <section className="border-t border-line py-16 sm:py-20">
+          <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="text-[13px] font-medium text-brand-ink">Forum Mahasiswa</p>
+                <h2 className="mt-2 font-serif text-[28px] leading-[1.12] tracking-[-0.02em] text-ink sm:text-[36px]">
+                  Diskusi hangat di komunitas f/
+                </h2>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href="/f"
+                  className="inline-flex min-h-[44px] items-center rounded-xl border border-line bg-surface px-4 text-[13px] font-medium text-ink transition-colors duration-150 hover:border-line-strong hover:bg-fill"
+                >
+                  Lihat komunitas f/
+                </Link>
+                <Link
+                  href="/forum"
+                  className="group inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-brand px-4 text-[13px] font-medium text-white transition-colors duration-150 hover:bg-brand-hover"
+                >
+                  <span>Buka forum</span>
+                  <ArrowRight
+                    size={15}
+                    strokeWidth={1.6}
+                    aria-hidden="true"
+                    className="transition-transform duration-150 group-hover:translate-x-0.5"
+                  />
+                </Link>
+              </div>
+            </div>
+
+            {forumCommunities.length > 0 && (
+              <div className="mt-6 flex flex-wrap gap-2">
+                {forumCommunities.slice(0, 4).map((c) => (
+                  <Link
+                    key={c.slug}
+                    href={`/f/${c.slug}`}
+                    className="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-[13px] font-medium text-ink transition-colors duration-150 hover:border-line-strong hover:bg-fill"
+                  >
+                    <span>f/{c.slug}</span>
+                    <span className="font-mono text-[11px] tabular-nums text-muted">
+                      {c.memberCount}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+              {forumPosts.slice(0, 3).map((post) => (
+                <Link
+                  key={post.id}
+                  href={`/forum/${post.id}`}
+                  className="surface-card group flex flex-col justify-between rounded-2xl p-6 transition-[border-color,box-shadow] duration-150 hover:border-line-strong hover:shadow-sm"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 text-[12px]">
+                      <span className="font-medium text-ink">f/{post.communitySlug}</span>
+                      <span className="text-muted">Anonim</span>
+                      {post.categoryName && (
+                        <span className={`font-medium ${forumCategoryTextClass(post.categorySlug)}`}>
+                          {post.categoryName}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="mt-3 text-[17px] font-medium leading-[1.35] text-ink transition-colors duration-150 group-hover:text-brand-ink">
+                      {post.title}
+                    </h3>
+                    <p className="mt-2 line-clamp-2 text-[14px] leading-[1.6] text-muted">
+                      {post.content}
+                    </p>
+                  </div>
+
+                  <div className="mt-5 flex items-center gap-4 border-t border-line pt-4 font-mono text-[12px] tabular-nums text-muted">
+                    <span className="inline-flex items-center gap-1">
+                      <ArrowBigUp size={15} strokeWidth={1.6} aria-hidden="true" />
+                      {post.score}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <MessageSquare size={14} strokeWidth={1.6} aria-hidden="true" />
+                      {post.commentCount}
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Indeks artikel terbaru dengan panel pratinjau desktop */}
       <section className="border-t border-line bg-surface/50 py-16 sm:py-20">
         <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -611,17 +719,15 @@ export default function HomeCanvas({
                     }`}
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <span
-                        className={`h-2 w-2 shrink-0 rounded-full ${categoryDotClass(article.category.slug)}`}
-                        aria-hidden="true"
-                      />
                       <span className="truncate text-[16px] font-medium text-ink transition-colors duration-150 group-hover:text-brand-ink">
                         {article.title}
                       </span>
                     </div>
 
-                    <div className="flex shrink-0 items-center gap-4 pl-5 font-mono text-[12px] tabular-nums text-muted sm:pl-0">
-                      <span>{article.category.name}</span>
+                    <div className="flex shrink-0 items-center gap-4 font-mono text-[12px] tabular-nums text-muted sm:pl-0">
+                      <span className={`font-sans font-medium ${categoryTextClass(article.category.slug)}`}>
+                        {article.category.name}
+                      </span>
                       <span>{formatDate(article.createdAt)}</span>
                       <ArrowUpRight
                         size={15}
