@@ -8,6 +8,7 @@ import { ArrowUpRight, FileText, LogOut, Menu, Moon, Sun, User, X } from "lucide
 import { Avatar } from "@/components/Avatar";
 import { BrandMark } from "@/components/BrandMark";
 import ThemeToggle, { useTheme } from "@/components/ThemeToggle";
+import { Tooltip } from "@/components/ui/Tooltip";
 import { ease, prefersReducedMotion, scrollToTarget } from "@/engine";
 import { authClient } from "@/lib/auth-client";
 
@@ -289,26 +290,27 @@ export default function Navbar({
               ) : null}
 
               <div ref={profileMenuRef} className="relative flex items-center">
-                <button
-                  ref={profileButtonRef}
-                  type="button"
-                  onClick={() => setProfileOpen((v) => !v)}
-                  aria-expanded={profileOpen}
-                  aria-haspopup="menu"
-                  aria-label="Menu akun"
-                  title={session.user.name}
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/20 ${
-                    profileOpen || isActivePath("/profil")
-                      ? "border-ink/40"
-                      : "border-line-strong/80 hover:border-ink/40"
-                  }`}
-                >
-                  <Avatar
-                    src={session.user.image}
-                    alt={session.user.name}
-                    className="h-full w-full rounded-full"
-                  />
-                </button>
+                <Tooltip content={session.user.name} side="bottom" disabled={profileOpen}>
+                  <button
+                    ref={profileButtonRef}
+                    type="button"
+                    onClick={() => setProfileOpen((v) => !v)}
+                    aria-expanded={profileOpen}
+                    aria-haspopup="menu"
+                    aria-label="Menu akun"
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/20 ${
+                      profileOpen || isActivePath("/profil")
+                        ? "border-ink/40"
+                        : "border-line-strong/80 hover:border-ink/40"
+                    }`}
+                  >
+                    <Avatar
+                      src={session.user.image}
+                      alt={session.user.name}
+                      className="h-full w-full rounded-full"
+                    />
+                  </button>
+                </Tooltip>
 
                 {profileOpen && (
                   <div

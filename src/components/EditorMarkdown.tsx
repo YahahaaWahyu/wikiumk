@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import { MDXRemote, type MDXRemoteSerializeResult } from "next-mdx-remote";
 import { serializePreview } from "@/lib/serialize-preview";
 import { mdxComponents } from "@/components/mdx";
+import { Tooltip } from "@/components/ui/Tooltip";
 import {
   footnotePlan,
   insertPlan,
@@ -126,16 +127,17 @@ function ToolButton({
   children: ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      title={label}
-      aria-label={label}
-      onMouseDown={(e) => e.preventDefault()}
-      onClick={onClick}
-      className={toolbarButton}
-    >
-      {children}
-    </button>
+    <Tooltip content={label} side="bottom">
+      <button
+        type="button"
+        aria-label={label}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={onClick}
+        className={toolbarButton}
+      >
+        {children}
+      </button>
+    </Tooltip>
   );
 }
 
@@ -151,7 +153,6 @@ function MenuRow({
   return (
     <button
       type="button"
-      title={label}
       aria-label={label}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
@@ -576,16 +577,16 @@ export default function EditorMarkdown({
                     <div className={judulBagian}>Warna teks</div>
                     <div className="flex flex-wrap gap-1.5 px-2 pb-1">
                       {warnaTampil.map((w) => (
-                        <button
-                          key={w.hex}
-                          type="button"
-                          title={`Warna ${w.label}`}
-                          aria-label={`Warna ${w.label}`}
-                          onMouseDown={(e) => e.preventDefault()}
-                          onClick={() => bungkus(`<font color="${w.hex}">`, "</font>", "teks")}
-                          className="h-7 w-7 rounded-lg border border-line"
-                          style={{ backgroundColor: w.hex }}
-                        />
+                        <Tooltip key={w.hex} content={`Warna ${w.label}`} side="top">
+                          <button
+                            type="button"
+                            aria-label={`Warna ${w.label}`}
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => bungkus(`<font color="${w.hex}">`, "</font>", "teks")}
+                            className="h-7 w-7 rounded-lg border border-line"
+                            style={{ backgroundColor: w.hex }}
+                          />
+                        </Tooltip>
                       ))}
                     </div>
                   </div>
