@@ -19,12 +19,16 @@ export default function ForumPostCard({ post }: { post: ForumPost }) {
           /
         </span>
         <span className="text-muted">Anonim</span>
-        <span aria-hidden="true" className="text-muted">
-          /
-        </span>
-        <span className={`font-medium ${forumCategoryTextClass(post.categorySlug)}`}>
-          {post.categoryName}
-        </span>
+        {post.categoryName && (
+          <>
+            <span aria-hidden="true" className="text-muted">
+              /
+            </span>
+            <span className={`font-medium ${forumCategoryTextClass(post.categorySlug)}`}>
+              {post.categoryName}
+            </span>
+          </>
+        )}
         <span className="font-mono tabular-nums text-muted">
           {formatDate(post.createdAt)}
         </span>

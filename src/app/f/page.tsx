@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Users } from "lucide-react";
+import { ArrowLeft, Plus, Users } from "lucide-react";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import ForumLeftRail from "@/components/forum/ForumLeftRail";
@@ -32,13 +32,22 @@ export default function CommunitiesDirectoryPage() {
             </Link>
           </nav>
 
-          <header className="mt-4 border-b border-line pb-6">
-            <h1 className="font-serif text-[30px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[38px]">
-              Komunitas
-            </h1>
-            <p className="mt-2 max-w-[54ch] text-[15px] text-muted">
-              Temukan ruang diskusi c/ sesuai topik kuliah, beasiswa, organisasi, maupun kehidupan kampus.
-            </p>
+          <header className="mt-4 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-6">
+            <div>
+              <h1 className="font-serif text-[30px] leading-[1.1] tracking-[-0.025em] text-ink sm:text-[38px]">
+                Komunitas
+              </h1>
+              <p className="mt-2 max-w-[54ch] text-[15px] text-muted">
+                Temukan ruang diskusi f/ sesuai topik kuliah, beasiswa, organisasi, maupun kehidupan kampus.
+              </p>
+            </div>
+            <Link
+              href="/f/baru"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-brand px-4 text-[14px] font-medium text-white transition-colors duration-150 hover:bg-brand-hover"
+            >
+              <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
+              <span>Buat Komunitas</span>
+            </Link>
           </header>
 
           <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start">

@@ -40,10 +40,6 @@ export default function PostForm({
       setError("Judul wajib diisi maksimal 200 karakter.");
       return;
     }
-    if (!category) {
-      setError("Pilih kategori topik postingan.");
-      return;
-    }
     if (!content.trim() || content.trim().length > 10000) {
       setError("Isi postingan wajib diisi maksimal 10000 karakter.");
       return;
@@ -60,7 +56,7 @@ export default function PostForm({
         body: JSON.stringify({
           title: title.trim(),
           content: content.trim(),
-          category,
+          ...(category ? { category } : {}),
           community,
         }),
       });
@@ -120,19 +116,22 @@ export default function PostForm({
 
         <div>
           <label htmlFor="forum-category" className="block text-[13px] font-medium text-ink">
-            Kategori Topik
+            Flair Topik (Opsional)
           </label>
           <Select
             id="forum-category"
             name="category"
             value={category}
             onValueChange={setCategory}
-            placeholder="Pilih kategori"
+            placeholder="Tanpa flair"
             className="mt-2"
-            options={categories.map((c) => ({
-              value: c.slug,
-              label: c.name,
-            }))}
+            options={[
+              { value: "", label: "Tanpa flair" },
+              ...categories.map((c) => ({
+                value: c.slug,
+                label: c.name,
+              })),
+            ]}
           />
         </div>
       </div>

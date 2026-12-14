@@ -22,8 +22,8 @@ export type ForumPost = {
   id: string;
   title: string;
   content: string;
-  categorySlug: string;
-  categoryName: string;
+  categorySlug: string | null;
+  categoryName: string | null;
   communitySlug: string;
   communityName: string;
   score: number;
@@ -57,9 +57,9 @@ export const FORUM_CATEGORIES: ForumCategory[] = [
 
 export const FORUM_COMMUNITIES: ForumCommunity[] = [
   {
-    slug: "akademik",
-    name: "Akademik",
-    description: "Diskusi perkuliahan, KRS, praktikum, bimbingan skripsi, dan strategi belajar antar angkatan.",
+    slug: "informatika",
+    name: "Teknik Informatika",
+    description: "Ruang mahasiswa Teknik Informatika untuk diskusi praktikum, pemrograman, KRS, dan proyek akhir.",
     rules: [
       "Sertakan konteks semester atau mata kuliah saat bertanya.",
       "Dilarang meminta atau membagikan bocoran soal ujian.",
@@ -114,8 +114,8 @@ export const FORUM_POSTS: ForumPost[] = [
       "Buat teman-teman semester 3 ke atas, sebaiknya cek jadwal blok praktikum laboratorium dulu sebelum mengunci mata kuliah pilihan. Semester lalu banyak yang harus revisi KRS di minggu kedua karena slot praktikum sore beririsan dengan kelas teori.\n\nKalau ada yang punya daftar jam kosong lab terbaru, boleh bagikan di komentar supaya angkatan bawah juga terbantu.",
     categorySlug: "berbagi",
     categoryName: "Berbagi",
-    communitySlug: "akademik",
-    communityName: "Akademik",
+    communitySlug: "informatika",
+    communityName: "Teknik Informatika",
     score: 28,
     userVote: 0,
     commentCount: 4,
@@ -156,8 +156,8 @@ export const FORUM_POSTS: ForumPost[] = [
       "Banyak mahasiswa terjebak memilih judul yang terlalu luas di awal sehingga revisi berulang kali saat seminar proposal. Fokus pada satu masalah spesifik dengan data yang mudah diakses jauh lebih aman dan tetap bernilai akademik tinggi.",
     categorySlug: "diskusi",
     categoryName: "Diskusi",
-    communitySlug: "akademik",
-    communityName: "Akademik",
+    communitySlug: "informatika",
+    communityName: "Teknik Informatika",
     score: 15,
     userVote: 0,
     commentCount: 1,
@@ -252,7 +252,7 @@ export const FORUM_COMMENTS: ForumComment[] = [
   },
 ];
 
-export function forumCategoryTextClass(slug: string) {
+export function forumCategoryTextClass(slug?: string | null) {
   if (slug === "diskusi" || slug === "tanya-jawab") return "text-brand-ink";
   if (slug === "aspirasi" || slug === "berbagi") return "text-warm";
   return "text-muted";

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Compass, Flame, Home, ShieldAlert, Users } from "lucide-react";
+import { Compass, Flame, Home, Plus, ShieldAlert, Users } from "lucide-react";
 import type { ForumCommunity } from "@/lib/forum-data";
 
 export default function ForumLeftRail({
@@ -68,6 +68,14 @@ export default function ForumLeftRail({
       </nav>
 
       <div className="border-t border-line pt-5">
+        <Link
+          href="/f/baru"
+          className="mb-4 flex h-9 items-center gap-2.5 rounded-xl border border-line bg-surface px-3 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-fill"
+        >
+          <Plus size={15} strokeWidth={1.75} aria-hidden="true" />
+          <span>Buat Komunitas</span>
+        </Link>
+
         <div className="flex items-center justify-between px-3">
           <p className="text-[12px] font-medium text-muted">Komunitas Saya</p>
           <Link

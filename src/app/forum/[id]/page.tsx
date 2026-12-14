@@ -83,12 +83,16 @@ export default async function ForumDetailPage({
                     /
                   </span>
                   <span className="text-muted">Anonim</span>
-                  <span aria-hidden="true" className="text-muted">
-                    /
-                  </span>
-                  <span className={`font-medium ${forumCategoryTextClass(post.categorySlug)}`}>
-                    {post.categoryName}
-                  </span>
+                  {post.categoryName && (
+                    <>
+                      <span aria-hidden="true" className="text-muted">
+                        /
+                      </span>
+                      <span className={`font-medium ${forumCategoryTextClass(post.categorySlug)}`}>
+                        {post.categoryName}
+                      </span>
+                    </>
+                  )}
                   <span className="font-mono text-[12px] tabular-nums text-muted">
                     {formatDate(post.createdAt)}
                   </span>
