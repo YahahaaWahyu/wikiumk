@@ -13,12 +13,14 @@ import { authClient } from "@/lib/auth-client";
 
 const GUEST_LINKS = [
   { href: "/beranda", label: "Jelajah" },
+  { href: "/forum", label: "Forum" },
   { href: "/tentang", label: "Tentang" },
   ...(process.env.NODE_ENV === "development" ? [{ href: "/docs", label: "API" }] : []),
 ];
 
 const ADMIN_LINKS = [
   { href: "/beranda", label: "Jelajah" },
+  { href: "/forum", label: "Forum" },
   { href: "/admin", label: "Kelola Artikel" },
   { href: "/admin/artikel/baru", label: "Tulis Baru" },
 ];
@@ -49,6 +51,14 @@ export default function Navbar({
 
   function isActivePath(href: string) {
     if (href === "/admin") return pathname === "/admin";
+    if (href === "/forum") {
+      return (
+        pathname === "/forum" ||
+        pathname.startsWith("/forum/") ||
+        pathname === "/f" ||
+        pathname.startsWith("/f/")
+      );
+    }
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
