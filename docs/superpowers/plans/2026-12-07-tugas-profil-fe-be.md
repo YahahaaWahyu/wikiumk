@@ -10,9 +10,9 @@ Bagian ini menyebut keadaan situs setelah seluruh tujuh task selesai. Pakai bagi
 
 - Pengunjung tanpa cookie membuka `/profil` dan dialihkan ke `/login?next=%2Fprofil`. Pengunjung itu tidak melihat halaman kosong.
 - Pengguna yang login membuka `/profil` dan melihat empat bagian, yaitu ringkasan, ubah nama, kata sandi, dan sesi.
-- Tautan `Profil` tampil di Navbar pada lebar 1280 piksel. Tautan itu juga tampil di drawer menu pada lebar 375 piksel.
-- Nama berubah lewat `POST /api/profile` dengan panjang 1 sampai 100 karakter. Nama baru langsung tampil di Navbar tanpa memuat ulang halaman.
-- Avatar bawaan tampil di halaman profil dan di Navbar. `User.image` tetap `null` untuk semua pengguna.
+- Di desktop lebar 1280 piksel, bulatan avatar tampil di kanan Navbar dan membuka dropdown menu berisi identitas akun, tautan `Profil`, tautan `Kelola Artikel` untuk admin, pengalih tema, dan tombol `Keluar`. Di mobile lebar 375 piksel, tautan `Profil` tampil di dalam drawer menu.
+- Nama berubah lewat `POST /api/profile` dengan panjang 1 sampai 100 karakter. FE memanggil `refetch()` dan `router.refresh()` setelah sukses, sehingga nama baru diharapkan langsung tampil di Navbar tanpa memuat ulang halaman.
+- Avatar bawaan tampil di halaman profil dan di Navbar. `User.image` tetap `null` untuk semua pengguna. Saat `src` kosong, `Avatar.tsx` menampilkan ikon siluet inline adaptif tema (`bg-chrome` dan `text-muted`), sementara berkas statis `public/images/avatar-default.svg` tetap tersedia.
 - Sandi baru berlaku kalau panjangnya minimal 8 karakter. Pesan galat muncul di halaman saat sandi terlalu pendek.
 - Centang `Putuskan sesi lain juga?` memutus sesi lain pada permintaan yang sama. Sesi yang sedang berjalan tetap bertahan.
 - Bagian sesi menampilkan `userAgent`, `ipAddress`, dan `createdAt` tiap sesi. Token sesi tidak pernah tampil.
@@ -84,8 +84,9 @@ Tim FE memakai kontrak ini dari tim BE.
 
 - `POST /api/profile` menerima `{ name }` dengan header `Origin`.
 - Respons sukses memakai amplop `{ success, data }`.
-- Respons galat memakai amplop `{ code, message }`.
-- Respons mengirim ulang cookie sesi. Nama baru langsung tampil di Navbar.
+- Respons galat yang dibaca FE saat ini memakai `body?.message` dengan kode status HTTP sesuai konteks (`400`, `401`, `403`, `404`, `500`), sehingga sertakan field `message` yang jelas pada amplop galat.
+- Respons mengirim ulang cookie sesi bila diperlukan agar `refetch()` dan `router.refresh()` langsung memperbarui nama di Navbar dan dropdown akun.
+- Saat `POST /api/profile` belum ada (`404`), `ProfileClient.tsx` menampilkan pesan bahwa endpoint ubah nama belum tersedia di server.
 - Kalau `src/app/api/profile/route.ts` belum ada saat tim FE mulai Task 4, kerjakan Task 2 dulu. Minta tim BE menyelesaikan Task 3 lebih dulu.
 
 Cabang sebaiknya digabung berurutan. Tim BE merge lebih dulu. Endpoint sudah ada saat tim FE menguji halaman.
@@ -134,6 +135,14 @@ Lima catatan berikut diambil dari bagian Review Focus di rencana implementasi. L
 3. Baris sesi yang sedang berjalan tidak boleh mempunyai tombol akhiri. Kalau ada, pengguna justru keluar dari akunnya sendiri. Periksa hal ini secara manual di Task 5.
 4. Nama baru harus tampil di Navbar tanpa memuat ulang halaman. Artinya `set-cookie` ikut dikirim pada respons 200. Uji hal ini di Task 3 pemeriksaan 3 dan di Task 4.
 5. Tautan profil harus muncul pada lebar mobile. Tautan itu tidak boleh hanya muncul di desktop. Periksa hal ini secara manual di Task 4 pada 375 dan 1280 piksel.
+
+## Status terkini
+
+Bagian frontend fitur profil (`src/app/profil/page.tsx`, `src/components/ProfileClient.tsx`, `src/components/Avatar.tsx`, `public/images/avatar-default.svg`, `src/proxy.ts`, serta dropdown akun di `src/components/Navbar.tsx`) sudah selesai dibuat dan lolos `npm test`, `npm run lint`, `npm run build`, serta `npx tsc --noEmit`. Pengalihan `GET /profil` tanpa cookie (`307` ke `/login?next=%2Fprofil`), `GET /images/avatar-default.svg` (`200`), serta `GET /profil` dan `GET /api/auth/list-sessions` dengan sesi `student@dev.com` (`200`) sudah diuji lewat permintaan HTTP.
+
+Beberapa penyesuaian UI terbaru di sisi FE juga sudah diterapkan, yaitu badge `Admin` tenang tanpa titik biru di kiri bulatan profil desktop, penyatuan tombol `Kelola Artikel` dan `Keluar` di dropdown akun maupun kartu ringkasan `/profil`, warna merah semantik pada semua tombol `Keluar`, pemotongan alamat IPv6 panjang dengan `Tooltip` kustom pada tabel sesi, serta perbaikan aturan `:focus` agar input hanya memiliki satu garis border aktif.
+
+Yang belum dikerjakan atau belum diuji adalah Task 1 (`src/lib/profile-input.ts` beserta unit test), Task 3 (`src/app/api/profile/route.ts`), pembaruan Task 7 (`public/openapi.yaml` versi `0.5.0`, `docs/autentikasi.md`, `docs/use-case.md`, `docs/flowchart.md`, dan `docs/wireframe-halaman.md`), `scripts/profile-gate.test.mjs`, serta tangkapan layar visual peramban penuh pada lebar `375` dan `1280` piksel.
 
 ## Setelah selesai
 
