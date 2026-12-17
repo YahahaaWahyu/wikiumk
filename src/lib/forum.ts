@@ -2,6 +2,7 @@
 // forum-data.ts supaya halaman server cukup mengganti sumber data.
 // Identitas penulis tidak pernah masuk respons, forum ditampilkan anonim.
 import { prisma } from "./prisma";
+import { prismaErrorCode } from "./api";
 import type { ForumPostInput, ForumCommunityInput } from "./forum-input";
 import type { ForumCategory, ForumComment, ForumCommunity, ForumPost, ForumSort } from "./forum-data";
 
@@ -313,10 +314,10 @@ export async function toggleForumMembership(
 
   const joined = community.members.length > 0;
   if (joined) {
-    await prisma.forumCommunityMember.delete({
-      where: { communityId_userId: { communityId: community.id, userId } },
+    const removed = await prisma.forumCommunityMember.deleteMany({
+      where: { communityId: community.id, userId },
     });
-    return { joined: false, memberCount: community._count.members - 1 };
+    return { joined: false, memberCount: Math.max(0, community._count.members - removed.count) };
   }
   try {
     await prisma.forumCommunityMember.create({ data: { communityId: community.id, userId } });
@@ -325,11 +326,4 @@ export async function toggleForumMembership(
     if (prismaErrorCode(error) !== "P2002") throw error;
   }
   return { joined: true, memberCount: community._count.members + 1 };
-}
-
-// Kode error Prisma untuk bentrok kolom unik (P2002), sama dengan pola di articles.ts.
-function prismaErrorCode(error: unknown): string | undefined {
-  if (typeof error !== "object" || error === null || !("code" in error)) return undefined;
-  const code = (error as { code?: unknown }).code;
-  return typeof code === "string" ? code : undefined;
 }

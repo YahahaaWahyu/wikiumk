@@ -306,10 +306,16 @@ async function verifyStored(client) {
 
   const forumRes = await client.query(
     `SELECT
-       (SELECT COUNT(*)::int FROM "forum_category") AS category,
-       (SELECT COUNT(*)::int FROM "forum_community") AS community,
-       (SELECT COUNT(*)::int FROM "forum_post") AS post,
-       (SELECT COUNT(*)::int FROM "forum_comment") AS comment`,
+       (SELECT COUNT(*)::int FROM "forum_category" WHERE slug = ANY($1::text[])) AS category,
+       (SELECT COUNT(*)::int FROM "forum_community" WHERE slug = ANY($2::text[])) AS community,
+       (SELECT COUNT(*)::int FROM "forum_post" WHERE id = ANY($3::text[])) AS post,
+       (SELECT COUNT(*)::int FROM "forum_comment" WHERE id = ANY($4::text[])) AS comment`,
+    [
+      FORUM_CATEGORIES.map((c) => c.slug),
+      FORUM_COMMUNITIES.map((c) => c.slug),
+      FORUM_POSTS.map((p) => p.id),
+      FORUM_COMMENTS.map((c) => c.id),
+    ],
   );
   const f = forumRes.rows[0];
   const forumOk =

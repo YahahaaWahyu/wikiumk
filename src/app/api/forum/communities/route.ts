@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { apiError, originOk, requireUser } from "@/lib/api";
-import { auth } from "@/lib/auth";
+import { apiError, optionalUserId, originOk, requireUser } from "@/lib/api";
 import { createForumCommunity, listForumCommunities } from "@/lib/forum";
 import { parseForumCommunityInput } from "@/lib/forum-input";
 
@@ -8,8 +7,7 @@ import { parseForumCommunityInput } from "@/lib/forum-input";
 // dan POST komunitas baru (login).
 export async function GET(request: NextRequest) {
   try {
-    const session = await auth.api.getSession({ headers: request.headers }).catch(() => null);
-    const data = await listForumCommunities(session?.user.id);
+    const data = await listForumCommunities(await optionalUserId(request.headers));
     return NextResponse.json({ success: true, data });
   } catch (error) {
     console.error(error);

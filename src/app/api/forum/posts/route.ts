@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { apiError, originOk, requireUser } from "@/lib/api";
-import { auth } from "@/lib/auth";
+import { apiError, optionalUserId, originOk, requireUser } from "@/lib/api";
 import { createForumPost, listForumPosts } from "@/lib/forum";
 import { parseForumPostInput } from "@/lib/forum-input";
 import type { ForumSort } from "@/lib/forum-data";
@@ -24,14 +23,13 @@ export async function GET(request: NextRequest) {
     }
 
     // Sesi hanya dipakai untuk menandai suara pengguna, tamu tetap dilayani.
-    const session = await auth.api.getSession({ headers: request.headers }).catch(() => null);
     const result = await listForumPosts({
       category,
       community,
       sort: sort as ForumSort,
       page,
       perPage,
-      userId: session?.user.id,
+      userId: await optionalUserId(request.headers),
     });
     return NextResponse.json({ success: true, ...result });
   } catch (error) {
