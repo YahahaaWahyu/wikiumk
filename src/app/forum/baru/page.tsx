@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import ForumRightRail from "@/components/forum/ForumRightRail";
 import PostForm from "@/components/forum/PostForm";
-import { listForumCategories, listForumCommunities } from "@/lib/forum-data";
+import { listForumCategories, listForumCommunities } from "@/lib/forum";
 
 export const metadata: Metadata = {
   title: "Buat Postingan Forum",
@@ -29,8 +29,8 @@ export default async function ForumNewPage({
         ? sp.community
         : "";
 
-  const categories = listForumCategories();
-  const communities = listForumCommunities();
+  const categories = await listForumCategories();
+  const communities = await listForumCommunities();
 
   return (
     <div className="flex min-h-screen flex-col">

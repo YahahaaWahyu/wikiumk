@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import Footer from "@/components/Footer";
@@ -7,12 +8,13 @@ import Pagination from "@/components/Pagination";
 import ForumLeftRail from "@/components/forum/ForumLeftRail";
 import ForumPostCard from "@/components/forum/ForumPostCard";
 import ForumRightRail from "@/components/forum/ForumRightRail";
+import { optionalUserId } from "@/lib/api";
 import {
   listForumCategories,
   listForumCommunities,
   listForumPosts,
-  type ForumSort,
-} from "@/lib/forum-data";
+} from "@/lib/forum";
+import type { ForumSort } from "@/lib/forum-data";
 
 export const metadata: Metadata = {
   title: "Forum Mahasiswa",
@@ -41,9 +43,10 @@ export default async function ForumPage({
     sortParam === "top" || sortParam === "discussed" ? sortParam : "latest";
   const page = Math.max(1, Number(typeof sp.page === "string" ? sp.page : "1") || 1);
 
-  const categories = listForumCategories();
-  const communities = listForumCommunities();
-  const { data: posts, pagination } = listForumPosts({ category, sort, page });
+  const userId = await optionalUserId(await headers());
+  const categories = await listForumCategories();
+  const communities = await listForumCommunities(userId);
+  const { data: posts, pagination } = await listForumPosts({ category, sort, page, userId });
 
   function buildHref(next: { category?: string; sort?: ForumSort; page?: number }) {
     const p = new URLSearchParams();

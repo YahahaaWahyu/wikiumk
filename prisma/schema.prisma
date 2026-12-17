@@ -28,6 +28,10 @@ model User {
   sessions      Session[]
   accounts      Account[]
   articles      Article[]
+  forumPosts    ForumPost[]
+  forumVotes    ForumPostVote[]
+  forumComments ForumComment[]
+  communityMembers ForumCommunityMember[]
 
   @@unique([email])
   @@map("user")
@@ -111,4 +115,90 @@ model Article {
   @@index([categoryId])
   @@index([createdAt])
   @@map("article")
+}
+
+model ForumCategory {
+  id    String @id @default(uuid())
+  slug  String @unique
+  name  String
+  posts ForumPost[]
+
+  @@map("forum_category")
+}
+
+model ForumCommunity {
+  id          String   @id @default(uuid())
+  slug        String   @unique
+  name        String
+  description String
+  rules       String[] @default([])
+  createdAt   DateTime @default(now())
+  posts       ForumPost[]
+  members     ForumCommunityMember[]
+
+  @@map("forum_community")
+}
+
+model ForumCommunityMember {
+  id          String         @id @default(uuid())
+  communityId String
+  userId      String
+  createdAt   DateTime       @default(now())
+  community   ForumCommunity @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([communityId, userId])
+  @@index([userId])
+  @@map("forum_community_member")
+}
+
+model ForumPost {
+  id          String          @id @default(uuid())
+  title       String
+  content     String
+  authorId    String
+  communityId String
+  categoryId  String?
+  score       Int             @default(0)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  author      User            @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  community   ForumCommunity  @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  category    ForumCategory?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  votes       ForumPostVote[]
+  comments    ForumComment[]
+
+  @@index([communityId])
+  @@index([categoryId])
+  @@index([createdAt])
+  @@map("forum_post")
+}
+
+model ForumPostVote {
+  id     String    @id @default(uuid())
+  postId String
+  userId String
+  value  Int
+  post   ForumPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@map("forum_post_vote")
+}
+
+model ForumComment {
+  id        String        @id @default(uuid())
+  postId    String
+  authorId  String
+  parentId  String?
+  content   String
+  createdAt DateTime      @default(now())
+  post      ForumPost     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author    User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parent    ForumComment? @relation("CommentThread", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   ForumComment[] @relation("CommentThread")
+
+  @@index([postId])
+  @@index([parentId])
+  @@map("forum_comment")
 }

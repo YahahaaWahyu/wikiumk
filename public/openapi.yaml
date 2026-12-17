@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Wiki UMK API
-  version: 0.4.0
+  version: 0.5.0
   license:
     name: MIT
     identifier: MIT
@@ -21,9 +21,14 @@ info:
     **Isi artikel** disimpan sebagai markdown apa adanya, tanpa langkah
     pembersihan di server, sehingga klien menerima markdown mentah.
 
-    **Cakupan Sprint 1:** health, auth, kategori, baca artikel, jumlah dibaca,
-    dan pengelolaan artikel oleh admin. Endpoint forum, komentar, dan
-    moderasi menyusul di sprint berikutnya.
+    **Operasi tulis forum dan profil** memeriksa sesi lebih dulu, lalu
+    mencocokkan header `Origin` terhadap asal permintaan. Permintaan tanpa
+    cookie membalas 401 dan Origin yang tidak cocok membalas 403.
+
+    **Cakupan saat ini:** health, auth, profil, kategori, artikel lengkap
+    dengan pengelolaan admin, serta forum (postingan, komentar, suara,
+    kategori flair, dan komunitas). Moderasi forum dan verifikasi akun
+    menyusul di sprint berikutnya.
 servers:
   - url: http://localhost:3000/api
     description: Lingkungan pengembangan
@@ -37,6 +42,10 @@ tags:
     description: Kategori artikel wiki
   - name: Articles
     description: Baca artikel wiki dan pengelolaannya oleh admin
+  - name: Profile
+    description: Ubah nama profil pengguna yang sedang login
+  - name: Forum
+    description: Postingan, komentar, suara, kategori flair, dan komunitas forum
 
 paths:
   /health:
@@ -305,6 +314,39 @@ paths:
                   createdAt: "2026-11-27T00:00:00.000Z"
                   updatedAt: "2026-11-27T00:00:00.000Z"
 
+  /api/auth/list-sessions:
+    get:
+      tags: [Auth]
+      summary: Daftar sesi aktif pengguna
+      description: |
+        Dijalankan Better Auth sehingga membalas larik objek sesi apa adanya
+        tanpa amplop aplikasi. Dipakai bagian Sesi pada halaman profil. Token
+        sesi tidak pernah ikut dikirim, hanya metadata perangkat dan waktu.
+      operationId: listUserSessions
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Daftar sesi aktif milik pengguna
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Session"
+              example:
+                - id: ses_0f1c2d3e
+                  userId: usr_0f1c2d3e
+                  expiresAt: "2026-12-04T00:00:00.000Z"
+                  createdAt: "2026-11-27T00:00:00.000Z"
+                  updatedAt: "2026-11-27T00:00:00.000Z"
+                  ipAddress: "::1"
+                  userAgent: Mozilla/5.0
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
   /categories:
     get:
       tags: [Categories]
@@ -502,6 +544,331 @@ paths:
         "500":
           $ref: "#/components/responses/InternalServerError"
 
+  /profile:
+    post:
+      tags: [Profile]
+      summary: Ubah nama profil pengguna yang sedang login
+      description: |
+        Membungkus endpoint `update-user` Better Auth dengan validasi tipe dan
+        panjang nama serta amplop aplikasi. Cookie sesi ikut disegar sehingga
+        nama baru langsung tampil pada Navbar tanpa memuat ulang halaman.
+        Kata sandi dan sesi ditangani endpoint Better Auth lain.
+      operationId: updateProfile
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileInput"
+      responses:
+        "200":
+          description: Nama diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileResponse"
+              example:
+                success: true
+                data:
+                  name: Budi Santoso
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /forum/posts:
+    get:
+      tags: [Forum]
+      summary: Daftar postingan forum
+      description: |
+        Terbuka untuk tamu. Sesi hanya dipakai untuk mengisi `userVote` pada
+        tiap postingan. Respons tidak pernah memuat identitas penulis.
+      operationId: getForumPosts
+      parameters:
+        - $ref: "#/components/parameters/ForumCategoryFilter"
+        - $ref: "#/components/parameters/ForumCommunityFilter"
+        - $ref: "#/components/parameters/ForumSort"
+        - $ref: "#/components/parameters/Page"
+        - $ref: "#/components/parameters/PerPage"
+      responses:
+        "200":
+          description: Daftar postingan beserta info paginasi
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumPostListResponse"
+              example:
+                success: true
+                data:
+                  - id: post-krs-semester-genap
+                    title: Tips menyusun jadwal KRS supaya tidak bentrok dengan praktikum lab
+                    content: Cek jadwal blok praktikum dulu sebelum mengunci mata kuliah pilihan.
+                    categorySlug: berbagi
+                    categoryName: Berbagi
+                    communitySlug: informatika
+                    communityName: Teknik Informatika
+                    score: 28
+                    userVote: 0
+                    commentCount: 4
+                    createdAt: "2026-12-14T08:30:00.000Z"
+                pagination:
+                  page: 1
+                  perPage: 10
+                  total: 6
+                  totalPages: 1
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    post:
+      tags: [Forum]
+      summary: Buat postingan forum (login)
+      description: |
+        Memeriksa sesi lalu mencocokkan header `Origin` dengan asal
+        permintaan. Komunitas wajib ada, kategori flair bersifat opsional.
+      operationId: createForumPost
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForumPostInput"
+      responses:
+        "201":
+          description: Postingan dibuat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumPostResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /forum/posts/{id}:
+    get:
+      tags: [Forum]
+      summary: Detail satu postingan forum
+      operationId: getForumPostById
+      parameters:
+        - $ref: "#/components/parameters/ForumPostId"
+      responses:
+        "200":
+          description: Detail postingan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumPostResponse"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /forum/posts/{id}/comments:
+    get:
+      tags: [Forum]
+      summary: Daftar komentar satu postingan
+      description: Larik datar berurutan dari yang terbaru, pohon balasan dibangun di klien.
+      operationId: getForumComments
+      parameters:
+        - $ref: "#/components/parameters/ForumPostId"
+      responses:
+        "200":
+          description: Daftar komentar
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumCommentListResponse"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    post:
+      tags: [Forum]
+      summary: Kirim komentar atau balasan (login)
+      description: |
+        `parentId` wajib merujuk komentar pada postingan yang sama, kalau
+        tidak server membalas 404.
+      operationId: createForumComment
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForumPostId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForumCommentInput"
+      responses:
+        "201":
+          description: Komentar dibuat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumCommentResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /forum/posts/{id}/vote:
+    post:
+      tags: [Forum]
+      summary: Beri atau batalkan suara pada postingan (login)
+      description: |
+        `value` bersifat mutlak, yaitu 1 untuk suara atas, -1 untuk suara
+        bawah, dan 0 untuk membatalkan suara yang sudah diberikan.
+      operationId: voteForumPost
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForumPostId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VoteInput"
+      responses:
+        "200":
+          description: Skor dan suara pengguna terbaru
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoteResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /forum/categories:
+    get:
+      tags: [Forum]
+      summary: Daftar kategori flair forum
+      operationId: getForumCategories
+      responses:
+        "200":
+          description: Daftar flair
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumCategoryListResponse"
+              example:
+                success: true
+                data:
+                  - slug: diskusi
+                    name: Diskusi
+                    postCount: 2
+                  - slug: tanya-jawab
+                    name: Tanya Jawab
+                    postCount: 2
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /forum/communities:
+    get:
+      tags: [Forum]
+      summary: Daftar komunitas forum
+      description: |
+        Terbuka untuk tamu. Bila cookie sesi dikirim, field `joined` menandai
+        komunitas yang sudah diikuti pengguna tersebut.
+      operationId: getForumCommunities
+      responses:
+        "200":
+          description: Daftar komunitas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumCommunityListResponse"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+    post:
+      tags: [Forum]
+      summary: Buat komunitas forum baru (login)
+      description: |
+        Pencipta otomatis menjadi anggota pertama. Slug yang sudah terpakai
+        membalas 409.
+      operationId: createForumCommunity
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForumCommunityInput"
+      responses:
+        "201":
+          description: Komunitas dibuat
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForumCommunityResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
+  /forum/communities/{slug}/join:
+    post:
+      tags: [Forum]
+      summary: Bergabung atau keluar dari komunitas (login)
+      description: Status keanggotaan ditentukan server dari baris keanggotaan yang ada.
+      operationId: joinForumCommunity
+      security:
+        - cookieAuth: []
+      parameters:
+        - $ref: "#/components/parameters/ForumCommunitySlug"
+      responses:
+        "200":
+          description: Status keanggotaan terbaru
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MembershipResponse"
+              example:
+                success: true
+                data:
+                  joined: true
+                  memberCount: 343
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalServerError"
+
 components:
   securitySchemes:
     cookieAuth:
@@ -521,6 +888,47 @@ components:
       schema:
         type: string
       example: beasiswa-ppm-2026
+    ForumPostId:
+      name: id
+      in: path
+      required: true
+      description: Id postingan forum
+      schema:
+        type: string
+      example: post-krs-semester-genap
+    ForumCommunitySlug:
+      name: slug
+      in: path
+      required: true
+      description: Slug komunitas forum
+      schema:
+        type: string
+      example: informatika
+    ForumCategoryFilter:
+      name: category
+      in: query
+      required: false
+      description: Saring postingan berdasarkan slug kategori flair
+      schema:
+        type: string
+      example: diskusi
+    ForumCommunityFilter:
+      name: community
+      in: query
+      required: false
+      description: Saring postingan berdasarkan slug komunitas
+      schema:
+        type: string
+      example: informatika
+    ForumSort:
+      name: sort
+      in: query
+      required: false
+      description: Urutan daftar postingan
+      schema:
+        type: string
+        enum: [latest, top, discussed]
+        default: latest
     CategoryFilter:
       name: category
       in: query
@@ -595,6 +1003,24 @@ components:
           example:
             success: false
             message: Artikel tidak ditemukan
+    Forbidden:
+      description: Header Origin tidak cocok dengan asal permintaan
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            success: false
+            message: Origin tidak cocok
+    Conflict:
+      description: Slug atau data yang sama sudah terpakai
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            success: false
+            message: Slug komunitas sudah dipakai
     InternalServerError:
       description: Kesalahan server atau koneksi database gagal
       content:
@@ -868,6 +1294,328 @@ components:
             readCount:
               type: integer
               example: 121
+
+    ProfileInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Nama tampilan baru, dipangkas dari awal dan akhir
+          example: Budi Santoso
+
+    ProfileResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          required: [name]
+          properties:
+            name:
+              type: string
+              example: Budi Santoso
+
+    ForumPost:
+      type: object
+      description: Bentuk keluaran tiap postingan forum, tanpa identitas penulis
+      required:
+        [id, title, content, categorySlug, categoryName, communitySlug, communityName, score, userVote, commentCount, createdAt]
+      properties:
+        id:
+          type: string
+          example: post-krs-semester-genap
+        title:
+          type: string
+          example: Tips menyusun jadwal KRS
+        content:
+          type: string
+          example: Cek jadwal blok praktikum dulu sebelum mengunci mata kuliah.
+        categorySlug:
+          oneOf:
+            - type: string
+            - type: "null"
+          example: berbagi
+        categoryName:
+          oneOf:
+            - type: string
+            - type: "null"
+          example: Berbagi
+        communitySlug:
+          type: string
+          example: informatika
+        communityName:
+          type: string
+          example: Teknik Informatika
+        score:
+          type: integer
+          example: 28
+        userVote:
+          type: integer
+          enum: [-1, 0, 1]
+          description: Suara pengguna yang sedang login, 0 bila tamu atau belum memilih
+          example: 0
+        commentCount:
+          type: integer
+          example: 4
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-12-14T08:30:00.000Z"
+
+    ForumPostInput:
+      type: object
+      required: [title, content, community]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        content:
+          type: string
+          minLength: 1
+          maxLength: 10000
+        community:
+          type: string
+          description: Slug komunitas yang sudah ada
+          example: informatika
+        category:
+          type: string
+          description: Slug kategori flair, opsional dan diverifikasi keberadaannya
+          example: diskusi
+
+    ForumPostResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          $ref: "#/components/schemas/ForumPost"
+
+    ForumPostListResponse:
+      type: object
+      required: [success, data, pagination]
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ForumPost"
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+
+    ForumComment:
+      type: object
+      description: Komentar datar tanpa identitas penulis, pohon balasan dibangun dari parentId
+      required: [id, postId, parentId, content, createdAt]
+      properties:
+        id:
+          type: string
+          example: cmt-1
+        postId:
+          type: string
+          example: post-krs-semester-genap
+        parentId:
+          oneOf:
+            - type: string
+            - type: "null"
+          example: null
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+          example: "2026-12-14T09:10:00.000Z"
+
+    ForumCommentInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        parentId:
+          type: string
+          description: Id komentar induk pada postingan yang sama, opsional
+          example: cmt-1
+
+    ForumCommentResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          $ref: "#/components/schemas/ForumComment"
+
+    ForumCommentListResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ForumComment"
+
+    VoteInput:
+      type: object
+      required: [value]
+      properties:
+        value:
+          type: integer
+          enum: [-1, 0, 1]
+          description: Suara mutlak, 0 membatalkan suara yang sudah diberikan
+          example: 1
+
+    VoteResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          required: [score, userVote]
+          properties:
+            score:
+              type: integer
+              example: 29
+            userVote:
+              type: integer
+              enum: [-1, 0, 1]
+              example: 1
+
+    ForumCategory:
+      type: object
+      required: [slug, name, postCount]
+      properties:
+        slug:
+          type: string
+          example: diskusi
+        name:
+          type: string
+          example: Diskusi
+        postCount:
+          type: integer
+          example: 2
+
+    ForumCategoryListResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ForumCategory"
+
+    ForumCommunity:
+      type: object
+      required: [slug, name, description, rules, memberCount, postCount, joined]
+      properties:
+        slug:
+          type: string
+          example: informatika
+        name:
+          type: string
+          example: Teknik Informatika
+        description:
+          type: string
+        rules:
+          type: array
+          maxItems: 8
+          items:
+            type: string
+        memberCount:
+          type: integer
+          example: 342
+        postCount:
+          type: integer
+          example: 2
+        joined:
+          type: boolean
+          description: Selalu false bila permintaan tanpa cookie sesi
+          example: false
+
+    ForumCommunityInput:
+      type: object
+      required: [name, slug, description]
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 50
+        slug:
+          type: string
+          pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          minLength: 2
+          maxLength: 50
+        description:
+          type: string
+          minLength: 10
+          maxLength: 300
+        rules:
+          type: array
+          maxItems: 8
+          items:
+            type: string
+
+    ForumCommunityResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          $ref: "#/components/schemas/ForumCommunity"
+
+    ForumCommunityListResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ForumCommunity"
+
+    MembershipResponse:
+      type: object
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          required: [joined, memberCount]
+          properties:
+            joined:
+              type: boolean
+              example: true
+            memberCount:
+              type: integer
+              example: 343
 
     Pagination:
       type: object

@@ -158,6 +158,75 @@ erDiagram
 | `jumlah_dibaca` | int default 0 | |
 | `dibuat_pada` / `diubah_pada` | timestamp | |
 
+## Tabel forum (sprint 2)
+
+Forum memakai enam tabel dengan nama kolom mengikuti `prisma/schema.prisma`. Forum bersifat anonim bagi pembaca, yaitu `authorId`, nama, dan email penulis tidak pernah ikut dalam respons API.
+
+### `forum_category` — flair kategori postingan
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | uuid PK | |
+| `slug` | text unique | dipakai di URL `/forum?kategori=` |
+| `name` | text | tampilan |
+
+### `forum_community` — komunitas f/ mahasiswa
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | uuid PK | |
+| `slug` | text unique | dipakai di URL `/f/[slug]` |
+| `name` | text | |
+| `description` | text | |
+| `rules` | text[] | maksimal 8 butir, divalidasi di lapisan input |
+| `created_at` | timestamp default now | |
+
+### `forum_post` — postingan diskusi
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | uuid PK | dipakai di URL `/forum/[id]` |
+| `title` | text | maksimal 200 karakter |
+| `content` | text | maksimal 10000 karakter |
+| `author_id` | uuid FK → users | tidak pernah ikut respons API |
+| `community_id` | uuid FK → forum_community | wajib |
+| `category_id` | uuid FK → forum_category null | flair opsional, dihapus bila kategori dihapus |
+| `score` | int default 0 | hasil jumlah vote, diperbarui bersama vote |
+| `created_at` / `updated_at` | timestamp | |
+
+### `forum_post_vote` — suara pengguna pada postingan
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | uuid PK | |
+| `post_id` | uuid FK → forum_post | |
+| `user_id` | uuid FK → users | |
+| `value` | int | 1, -1, atau 0 (batal suara) |
+
+Pasangan (`post_id`, `user_id`) unik sehingga satu pengguna hanya punya satu suara per postingan.
+
+### `forum_comment` — komentar dan balasan
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | uuid PK | |
+| `post_id` | uuid FK → forum_post | |
+| `author_id` | uuid FK → users | tidak pernah ikut respons API |
+| `parent_id` | uuid FK → forum_comment null | balasan satu tingkat, wajib satu postingan yang sama |
+| `content` | text | maksimal 2000 karakter |
+| `created_at` | timestamp default now | |
+
+### `forum_community_member` — keanggotaan komunitas
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | uuid PK | |
+| `community_id` | uuid FK → forum_community | |
+| `user_id` | uuid FK → users | |
+| `created_at` | timestamp default now | |
+
+Pasangan (`community_id`, `user_id`) unik. Bergabung dan keluar memakai endpoint yang sama, yaitu `POST /api/forum/communities/[slug]/join`, dan statusnya ditentukan server dari keberadaan baris ini.
+
 ## Aturan data
 
 - Semua tabel memakai `uuid` sebagai primary key.
@@ -172,7 +241,7 @@ erDiagram
 3. `npx prisma migrate dev` + seed kategori & akun admin
 4. Uji `lib/db.ts` dari endpoint `/api/health`
 
-Tabel forum (postingan, komentar, laporan) dirancang pada sprint berikutnya dan tidak termasuk di berkas ini.
+Tabel forum (postingan, komentar, suara, komunitas, dan keanggotaan) sudah dirancang pada sprint 2, rinciannya ada di bagian Tabel forum di atas.
 
 ## Berkas terkait
 

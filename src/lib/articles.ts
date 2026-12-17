@@ -1,7 +1,6 @@
 // Lapisan data artikel di atas Prisma. Halaman server memanggil fungsi baca;
 // route handler API memakai validasi, slug, dan penjaga admin di berkas ini.
 import { cache } from "react";
-import { NextResponse } from "next/server";
 import { prisma } from "./prisma";
 import { auth } from "./auth";
 import { parseArticleInput, type ArticleInput } from "./article-input";
@@ -50,10 +49,10 @@ export function toDetail(row: ArticleRow): ArticleDetail {
   };
 }
 
-// Amplop error bersama semua endpoint artikel (lihat public/openapi.yaml).
-export function apiError(message: string, status: number) {
-  return NextResponse.json({ success: false, message }, { status });
-}
+// Amplop error bersama semua endpoint aplikasi dibagikan di api.ts supaya
+// profil dan forum tidak mengimpor berkas artikel.
+import { prismaErrorCode } from "./api";
+export { apiError } from "./api";
 
 export async function getCategories(): Promise<Category[]> {
   const rows = await prisma.category.findMany({
@@ -141,14 +140,6 @@ export async function incrementReadCount(slug: string): Promise<number | null> {
 export async function categoryExists(slug: string): Promise<boolean> {
   const row = await prisma.category.findUnique({ where: { slug }, select: { id: true } });
   return row !== null;
-}
-
-// Kode error Prisma untuk baris yang tidak ada (P2025) dan bentrok kolom unik
-// (P2002). Dipakai supaya penulisan cukup satu query tanpa cek dulu.
-function prismaErrorCode(error: unknown): string | undefined {
-  if (typeof error !== "object" || error === null || !("code" in error)) return undefined;
-  const code = (error as { code?: unknown }).code;
-  return typeof code === "string" ? code : undefined;
 }
 
 // Slug dibuat dari judul; angka belakang menjamin unik bila judul sama.

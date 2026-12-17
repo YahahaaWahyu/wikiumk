@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { ArrowLeft, Plus, Users } from "lucide-react";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import ForumLeftRail from "@/components/forum/ForumLeftRail";
 import JoinButton from "@/components/forum/JoinButton";
-import { listForumCommunities } from "@/lib/forum-data";
+import { optionalUserId } from "@/lib/api";
+import { listForumCommunities } from "@/lib/forum";
 
 export const metadata: Metadata = {
   title: "Komunitas c/ Forum",
@@ -14,8 +16,9 @@ export const metadata: Metadata = {
 
 export const instant = false;
 
-export default function CommunitiesDirectoryPage() {
-  const communities = listForumCommunities();
+export default async function CommunitiesDirectoryPage() {
+  const userId = await optionalUserId(await headers());
+  const communities = await listForumCommunities(userId);
 
   return (
     <div className="flex min-h-screen flex-col">
