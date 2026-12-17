@@ -75,7 +75,7 @@ export default async function ForumPage({
                 Forum Mahasiswa
               </h1>
               <p className="mt-2 max-w-[54ch] text-[15px] text-muted">
-                Diskusi anonim seputar kuliah, beasiswa, organisasi, dan kehidupan kampus dalam komunitas f/.
+                Diskusi seputar kuliah, beasiswa, organisasi, dan kehidupan kampus dalam komunitas.
               </p>
             </div>
 
