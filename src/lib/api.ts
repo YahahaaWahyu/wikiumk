@@ -1,7 +1,7 @@
 // Amplop respons dan penjaga bersama endpoint aplikasi di luar Better Auth.
 // Dipakai route artikel, profil, dan forum supaya aturannya hanya ditulis sekali.
 import { NextResponse, type NextRequest } from "next/server";
-import { auth } from "./auth";
+import { auth, configuredSiteOrigin } from "./auth";
 
 // Amplop galat semua endpoint aplikasi (lihat public/openapi.yaml).
 export function apiError(message: string, status: number) {
@@ -24,10 +24,12 @@ export async function optionalUserId(headers: Headers): Promise<string | undefin
 }
 
 // Tolak permintaan lintas situs dengan mencocokkan header Origin terhadap
-// asal request. Origin hilang dianggap tidak cocok.
+// asal request atau NEXT_PUBLIC_SITE_URL (saat di belakang tunnel/proksi).
 export function originOk(request: NextRequest): boolean {
   const origin = request.headers.get("origin");
-  return origin !== null && origin === request.nextUrl.origin;
+  if (!origin) return false;
+  if (origin === request.nextUrl.origin) return true;
+  return origin === configuredSiteOrigin();
 }
 
 // Kode galat Prisma (misalnya P2002 bentrok unik atau P2025 baris tidak ada).

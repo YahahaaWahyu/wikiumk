@@ -9,10 +9,24 @@ import { prisma } from "./prisma";
 // admin plugin (set-role, ban, ...) dikenali untuk ADMIN.
 const roles = { ADMIN: defaultRoles.admin, USER: defaultRoles.user };
 
+export function configuredSiteOrigin(): string | null {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL;
+  if (!raw) return null;
+  try {
+    return new URL(raw).origin;
+  } catch {
+    return null;
+  }
+}
+
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
+  trustedOrigins: () => {
+    const origin = configuredSiteOrigin();
+    return origin ? [origin] : [];
+  },
   emailAndPassword: {
     enabled: true,
   },
