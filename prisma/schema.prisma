@@ -157,6 +157,7 @@ model ForumPost {
   title       String
   content     String
   authorId    String
+  isAnonymous Boolean         @default(false)
   communityId String
   categoryId  String?
   score       Int             @default(0)
@@ -190,6 +191,7 @@ model ForumComment {
   id        String        @id @default(uuid())
   postId    String
   authorId  String
+  isAnonymous Boolean   @default(false)
   parentId  String?
   content   String
   createdAt DateTime      @default(now())

@@ -37,6 +37,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       parsed.value.parentId ?? null,
       parsed.value.content,
       guard.userId,
+      parsed.value.isAnonymous,
     );
     if (!comment) return apiError("Postingan atau komentar induk tidak ditemukan", 404);
     return NextResponse.json({ success: true, data: comment }, { status: 201 });

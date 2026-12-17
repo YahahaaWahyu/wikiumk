@@ -1,6 +1,6 @@
 // Lapisan data forum di atas Prisma. Bentuk keluaran mengikuti tipe di
 // forum-data.ts supaya halaman server cukup mengganti sumber data.
-// Identitas penulis tidak pernah masuk respons, forum ditampilkan anonim.
+// Nama penulis hanya ikut respons bila penulis tidak memilih anonim.
 import { prisma } from "./prisma";
 import { prismaErrorCode } from "./api";
 import type { ForumPostInput, ForumCommunityInput } from "./forum-input";
@@ -11,10 +11,12 @@ interface ForumPostRow {
   id: string;
   title: string;
   content: string;
+  isAnonymous: boolean;
   score: number;
   createdAt: Date;
   community: { slug: string; name: string };
   category: { slug: string; name: string } | null;
+  author: { name: string };
   _count: { comments: number };
 }
 
@@ -30,6 +32,7 @@ interface ForumCommunityRow {
 const postInclude = {
   community: { select: { slug: true, name: true } },
   category: { select: { slug: true, name: true } },
+  author: { select: { name: true } },
   _count: { select: { comments: true } },
 } as const;
 
@@ -46,6 +49,7 @@ function toForumPost(row: ForumPostRow, userVote: 1 | -1 | 0): ForumPost {
     id: row.id,
     title: row.title,
     content: row.content,
+    authorName: row.isAnonymous ? null : row.author.name,
     categorySlug: row.category?.slug ?? null,
     categoryName: row.category?.name ?? null,
     communitySlug: row.community.slug,
@@ -169,12 +173,14 @@ export async function listForumComments(postId: string): Promise<ForumComment[]>
   const rows = await prisma.forumComment.findMany({
     where: { postId },
     orderBy: { createdAt: "desc" },
+    include: { author: { select: { name: true } } },
   });
   return rows.map((c) => ({
     id: c.id,
     postId: c.postId,
     parentId: c.parentId,
     content: c.content,
+    authorName: c.isAnonymous ? null : c.author.name,
     createdAt: c.createdAt.toISOString(),
   }));
 }
@@ -206,6 +212,7 @@ export async function createForumPost(
       authorId,
       communityId: community.id,
       categoryId,
+      isAnonymous: input.isAnonymous,
     },
     include: postInclude,
   });
@@ -219,6 +226,7 @@ export async function createForumComment(
   parentId: string | null,
   content: string,
   authorId: string,
+  isAnonymous: boolean,
 ): Promise<ForumComment | null> {
   const post = await prisma.forumPost.findUnique({ where: { id: postId }, select: { id: true } });
   if (!post) return null;
@@ -231,13 +239,15 @@ export async function createForumComment(
   }
 
   const row = await prisma.forumComment.create({
-    data: { postId, parentId, content, authorId },
+    data: { postId, parentId, content, authorId, isAnonymous },
+    include: { author: { select: { name: true } } },
   });
   return {
     id: row.id,
     postId: row.postId,
     parentId: row.parentId,
     content: row.content,
+    authorName: row.isAnonymous ? null : row.author.name,
     createdAt: row.createdAt.toISOString(),
   };
 }

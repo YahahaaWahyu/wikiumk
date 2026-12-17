@@ -19,6 +19,7 @@ export default function CommentForm({
 }) {
   const router = useRouter();
   const [content, setContent] = useState("");
+  const [isAnonymous, setIsAnonymous] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -41,6 +42,7 @@ export default function CommentForm({
         },
         body: JSON.stringify({
           content: trimmed,
+          isAnonymous,
           ...(parentId ? { parentId } : {}),
         }),
       });
@@ -56,6 +58,7 @@ export default function CommentForm({
           postId,
           parentId,
           content: trimmed,
+          authorName: null,
           createdAt: new Date().toISOString(),
         });
         setContent("");
@@ -116,6 +119,16 @@ export default function CommentForm({
           </div>
         </div>
       </div>
+
+      <label className="flex w-fit cursor-pointer items-center gap-2 text-[12px] text-muted">
+        <input
+          type="checkbox"
+          checked={isAnonymous}
+          onChange={(e) => setIsAnonymous(e.target.checked)}
+          className="h-3.5 w-3.5 rounded border-line-strong accent-brand"
+        />
+        Komentar anonim
+      </label>
 
       {error && (
         <p

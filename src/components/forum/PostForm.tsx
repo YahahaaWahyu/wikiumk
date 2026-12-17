@@ -25,6 +25,7 @@ export default function PostForm({
   const [category, setCategory] = useState("");
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [isAnonymous, setIsAnonymous] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -58,6 +59,7 @@ export default function PostForm({
           content: content.trim(),
           ...(category ? { category } : {}),
           community,
+          isAnonymous,
         }),
       });
 
@@ -173,10 +175,25 @@ export default function PostForm({
           maxLength={10000}
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          placeholder="Uraikan pertanyaan, pengalaman, atau usulan Anda secara jelas. Identitas Anda selalu ditampilkan sebagai Anonim."
+          placeholder="Uraikan pertanyaan, pengalaman, atau usulan Anda secara jelas."
           className="mt-2 w-full rounded-xl border border-line-strong bg-surface px-4 py-3 text-[14px] leading-relaxed text-ink placeholder:text-muted transition-colors duration-150 focus:border-brand focus:outline-none"
         />
       </div>
+
+      <label
+        htmlFor="forum-anonymous"
+        className="flex w-fit cursor-pointer items-center gap-2.5 text-[13px] text-ink"
+      >
+        <input
+          id="forum-anonymous"
+          name="isAnonymous"
+          type="checkbox"
+          checked={isAnonymous}
+          onChange={(e) => setIsAnonymous(e.target.checked)}
+          className="h-4 w-4 rounded border-line-strong accent-brand"
+        />
+        Posting anonim
+      </label>
 
       {error && (
         <p
@@ -189,7 +206,9 @@ export default function PostForm({
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
         <p className="text-[12px] text-muted">
-          Nama akun tidak ditampilkan di publik dan selalu tertulis sebagai Anonim.
+          {isAnonymous
+            ? "Postingan tampil sebagai Anonim dan nama Anda tidak ditampilkan."
+            : "Postingan tampil dengan nama tampilan Anda."}
         </p>
         <div className="flex items-center gap-3">
           <Link

@@ -6,11 +6,13 @@ export interface ForumPostInput {
   content: string;
   community: string;
   category?: string;
+  isAnonymous: boolean;
 }
 
 export interface ForumCommentInput {
   content: string;
   parentId?: string;
+  isAnonymous: boolean;
 }
 
 export interface ForumCommunityInput {
@@ -23,6 +25,14 @@ export interface ForumCommunityInput {
 function asObject(body: unknown): Record<string, unknown> | null {
   if (typeof body !== "object" || body === null || Array.isArray(body)) return null;
   return body as Record<string, unknown>;
+}
+
+// Pilihan anonim hanya benar bila bertipe boolean, selain itu dianggap false
+// supaya pengguna yang tidak mengirim field ini tetap tampil dengan nama.
+function asBoolean(value: unknown): boolean | null {
+  if (value === undefined) return false;
+  if (typeof value !== "boolean") return null;
+  return value;
 }
 
 // Postingan baru dari /forum/baru. Kategori flair bersifat opsional karena
@@ -47,10 +57,12 @@ export function parseForumPostInput(
   if (b.category !== undefined && typeof b.category !== "string") {
     return { ok: false, message: "Kategori harus berupa teks" };
   }
+  const isAnonymous = asBoolean(b.isAnonymous);
+  if (isAnonymous === null) return { ok: false, message: "isAnonymous harus boolean" };
   const category = typeof b.category === "string" ? b.category.trim() : "";
   return {
     ok: true,
-    value: { title, content, community, ...(category ? { category } : {}) },
+    value: { title, content, community, isAnonymous, ...(category ? { category } : {}) },
   };
 }
 
@@ -63,12 +75,16 @@ export function parseForumCommentInput(
 
   const content = typeof b.content === "string" ? b.content.trim() : "";
   if (!content) return { ok: false, message: "Komentar wajib diisi" };
-  if (content.length > 2000) return { ok: false, message: "Komentar maksimal 2000 karakter" };
+  if (content.length > 2000) {
+    return { ok: false, message: "Komentar maksimal 2000 karakter" };
+  }
   if (b.parentId !== undefined && typeof b.parentId !== "string") {
     return { ok: false, message: "parentId harus berupa teks" };
   }
+  const isAnonymous = asBoolean(b.isAnonymous);
+  if (isAnonymous === null) return { ok: false, message: "isAnonymous harus boolean" };
   const parentId = typeof b.parentId === "string" ? b.parentId.trim() : "";
-  return { ok: true, value: { content, ...(parentId ? { parentId } : {}) } };
+  return { ok: true, value: { content, isAnonymous, ...(parentId ? { parentId } : {}) } };
 }
 
 // Suara postingan. Nilai 0 berarti membatalkan suara yang sudah diberikan.

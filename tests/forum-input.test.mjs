@@ -24,6 +24,7 @@ test("postingan valid diterima, judul dan isi dirapikan", () => {
     title: "Judul Diskusi",
     content: "Isi diskusi",
     community: "informatika",
+    isAnonymous: false,
     category: "diskusi",
   });
 });
@@ -53,11 +54,23 @@ test("batas panjang postingan dijaga", () => {
 test("komentar valid diterima dengan parentId opsional", () => {
   const bareng = parseForumCommentInput({ content: "  Balasan  ", parentId: "cmt-1" });
   assert.equal(bareng.ok, true);
-  assert.deepEqual(bareng.value, { content: "Balasan", parentId: "cmt-1" });
+  assert.deepEqual(bareng.value, { content: "Balasan", isAnonymous: false, parentId: "cmt-1" });
 
   const sendiri = parseForumCommentInput({ content: "Komentar" });
   assert.equal(sendiri.ok, true);
-  assert.deepEqual(sendiri.value, { content: "Komentar" });
+  assert.deepEqual(sendiri.value, { content: "Komentar", isAnonymous: false });
+});
+
+test("pilihan anonim default false dan hanya menerima boolean", () => {
+  const postingan = parseForumPostInput({ ...post, isAnonymous: true });
+  assert.equal(postingan.ok, true);
+  assert.equal(postingan.value.isAnonymous, true);
+  assert.equal(parseForumPostInput({ ...post, isAnonymous: "ya" }).ok, false);
+
+  const komentar = parseForumCommentInput({ content: "ok", isAnonymous: true });
+  assert.equal(komentar.ok, true);
+  assert.equal(komentar.value.isAnonymous, true);
+  assert.equal(parseForumCommentInput({ content: "ok", isAnonymous: "ya" }).ok, false);
 });
 
 test("batas panjang komentar dijaga", () => {

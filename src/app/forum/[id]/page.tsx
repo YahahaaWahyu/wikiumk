@@ -85,7 +85,7 @@ export default async function ForumDetailPage({
                   <span aria-hidden="true" className="text-muted">
                     /
                   </span>
-                  <span className="text-muted">Anonim</span>
+                  <span className="text-muted">{post.authorName ?? "Anonim"}</span>
                   {post.categoryName && (
                     <>
                       <span aria-hidden="true" className="text-muted">

@@ -652,7 +652,7 @@ export default function HomeCanvas({
                   <div>
                     <div className="flex flex-wrap items-center gap-2 text-[12px]">
                       <span className="font-medium text-ink">f/{post.communitySlug}</span>
-                      <span className="text-muted">Anonim</span>
+                      <span className="text-muted">{post.authorName ?? "Anonim"}</span>
                       {post.categoryName && (
                         <span className={`font-medium ${forumCategoryTextClass(post.categorySlug)}`}>
                           {post.categoryName}

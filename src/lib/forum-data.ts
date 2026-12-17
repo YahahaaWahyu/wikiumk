@@ -24,6 +24,7 @@ export type ForumPost = {
   id: string;
   title: string;
   content: string;
+  authorName: string | null;
   categorySlug: string | null;
   categoryName: string | null;
   communitySlug: string;
@@ -39,6 +40,7 @@ export type ForumComment = {
   postId: string;
   parentId: string | null;
   content: string;
+  authorName: string | null;
   createdAt: string;
 };
 

@@ -9,7 +9,7 @@ import { listForumCategories, listForumCommunities } from "@/lib/forum";
 
 export const metadata: Metadata = {
   title: "Buat Postingan Forum",
-  description: "Mulai diskusi baru secara anonim di salah satu komunitas f/ PojokUMK.",
+  description: "Mulai diskusi baru di salah satu komunitas f/ PojokUMK.",
 };
 
 export const instant = false;

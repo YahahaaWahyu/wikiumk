@@ -43,7 +43,7 @@ function CommentNode({
             <MinusSquare size={14} strokeWidth={1.6} aria-hidden="true" />
           )}
         </button>
-        <span className="font-medium text-ink">Anonim</span>
+        <span className="font-medium text-ink">{comment.authorName ?? "Anonim"}</span>
         <span aria-hidden="true" className="text-muted">
           /
         </span>
