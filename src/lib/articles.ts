@@ -4,11 +4,13 @@ import { cache } from "react";
 import { prisma } from "./prisma";
 import { auth } from "./auth";
 import { parseArticleInput, type ArticleInput } from "./article-input";
+import { categorySlug, parseCategoryInput, type CategoryInput } from "./category-input";
 import { PER_PAGE, type ArticleDetail, type ArticleSummary, type Category, type Pagination } from "./data";
 
 // Validasi dipindah ke article-input.ts supaya bisa diuji tanpa memuat
 // Prisma dan auth; ekspor ulang supaya route tetap memakai berkas ini.
 export { parseArticleInput, type ArticleInput };
+export { parseCategoryInput, type CategoryInput };
 
 // Bentuk minimal baris artikel yang dibaca dari database, lengkap dengan
 // relasi kategori dan penulis. Dipakai pemetaan ke bentuk API (openapi.yaml).
@@ -140,6 +142,65 @@ export async function incrementReadCount(slug: string): Promise<number | null> {
 export async function categoryExists(slug: string): Promise<boolean> {
   const row = await prisma.category.findUnique({ where: { slug }, select: { id: true } });
   return row !== null;
+}
+
+// Hasil operasi tulis kategori. Status409 dipakai untuk kategori ganda dan
+// kategori berisi artikel supaya penghalangnya ikut terbaca lewat pesannya.
+export type CategoryWriteResult =
+  | { ok: true; data: Category }
+  | { ok: false; status: 409; message: string };
+
+export type DeleteCategoryResult =
+  | { ok: true; slug: string }
+  | { ok: false; status: 404 | 409; message: string };
+
+export async function createCategory(name: string): Promise<CategoryWriteResult> {
+  const slug = categorySlug(name);
+  if (await categoryExists(slug)) {
+    return { ok: false, status: 409, message: "Kategori dengan nama tersebut sudah ada" };
+  }
+  try {
+    const row = await prisma.category.create({ data: { name, slug } });
+    return { ok: true, data: { slug: row.slug, name: row.name, articleCount: 0 } };
+  } catch (error) {
+    // Balapan dua permintaan yang sama jatuh ke unik kolom slug.
+    if (prismaErrorCode(error) !== "P2002") throw error;
+    return { ok: false, status: 409, message: "Kategori dengan nama tersebut sudah ada" };
+  }
+}
+
+// Slug tidak ikut berubah saat nama diubah supaya link artikel tetap stabil,
+// aturan yang sama dengan ubah artikel.
+export async function renameCategory(slug: string, name: string): Promise<Category | null> {
+  try {
+    const row = await prisma.category.update({
+      where: { slug },
+      data: { name },
+      include: { _count: { select: { articles: true } } },
+    });
+    return { slug: row.slug, name: row.name, articleCount: row._count.articles };
+  } catch (error) {
+    if (prismaErrorCode(error) !== "P2025") throw error;
+    return null;
+  }
+}
+
+export async function deleteCategory(slug: string): Promise<DeleteCategoryResult> {
+  const row = await prisma.category.findUnique({
+    where: { slug },
+    include: { _count: { select: { articles: true } } },
+  });
+  if (!row) return { ok: false, status: 404, message: "Kategori tidak ditemukan" };
+  const jumlah = row._count.articles;
+  if (jumlah > 0) {
+    return {
+      ok: false,
+      status: 409,
+      message: `Kategori masih berisi ${jumlah} artikel dan tidak bisa dihapus`,
+    };
+  }
+  await prisma.category.delete({ where: { slug } });
+  return { ok: true, slug };
 }
 
 // Slug dibuat dari judul; angka belakang menjamin unik bila judul sama.

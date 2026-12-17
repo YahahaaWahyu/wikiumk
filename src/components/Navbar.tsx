@@ -23,6 +23,7 @@ const ADMIN_LINKS = [
   { href: "/beranda", label: "Jelajah" },
   { href: "/forum", label: "Forum" },
   { href: "/admin", label: "Kelola Artikel" },
+  { href: "/admin/kategori", label: "Kelola Kategori" },
   { href: "/admin/artikel/baru", label: "Tulis Baru" },
 ];
 
