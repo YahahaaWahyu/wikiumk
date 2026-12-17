@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Asal pengujian lewat domain dev, sebelumnya ditambahkan next dev sebagai
   // blok module.exports terpisah yang menimpa seluruh konfigurasi.
-  allowedDevOrigins: ["nextjs.dxnz.my.id"],
+  allowedDevOrigins: ["dxnz.my.id", "*.dxnz.my.id"],
   turbopack: {
     rules: {
       "*.css": {
