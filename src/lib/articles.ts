@@ -1,7 +1,6 @@
 // Lapisan data artikel di atas Prisma. Halaman server memanggil fungsi baca;
 // route handler API memakai validasi, slug, dan penjaga admin di berkas ini.
 import { cache } from "react";
-import { NextResponse } from "next/server";
 import { prisma } from "./prisma";
 import { auth } from "./auth";
 import { parseArticleInput, type ArticleInput } from "./article-input";
@@ -50,10 +49,9 @@ export function toDetail(row: ArticleRow): ArticleDetail {
   };
 }
 
-// Amplop error bersama semua endpoint artikel (lihat public/openapi.yaml).
-export function apiError(message: string, status: number) {
-  return NextResponse.json({ success: false, message }, { status });
-}
+// Amplop error bersama semua endpoint aplikasi dibagikan di api.ts supaya
+// profil dan forum tidak mengimpor berkas artikel.
+export { apiError } from "./api";
 
 export async function getCategories(): Promise<Category[]> {
   const rows = await prisma.category.findMany({

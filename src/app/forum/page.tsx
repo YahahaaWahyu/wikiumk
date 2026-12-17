@@ -11,8 +11,8 @@ import {
   listForumCategories,
   listForumCommunities,
   listForumPosts,
-  type ForumSort,
-} from "@/lib/forum-data";
+} from "@/lib/forum";
+import type { ForumSort } from "@/lib/forum-data";
 
 export const metadata: Metadata = {
   title: "Forum Mahasiswa",
@@ -41,9 +41,9 @@ export default async function ForumPage({
     sortParam === "top" || sortParam === "discussed" ? sortParam : "latest";
   const page = Math.max(1, Number(typeof sp.page === "string" ? sp.page : "1") || 1);
 
-  const categories = listForumCategories();
-  const communities = listForumCommunities();
-  const { data: posts, pagination } = listForumPosts({ category, sort, page });
+  const categories = await listForumCategories();
+  const communities = await listForumCommunities();
+  const { data: posts, pagination } = await listForumPosts({ category, sort, page });
 
   function buildHref(next: { category?: string; sort?: ForumSort; page?: number }) {
     const p = new URLSearchParams();

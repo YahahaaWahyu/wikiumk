@@ -5,7 +5,7 @@ import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import ForumLeftRail from "@/components/forum/ForumLeftRail";
 import JoinButton from "@/components/forum/JoinButton";
-import { listForumCommunities } from "@/lib/forum-data";
+import { listForumCommunities } from "@/lib/forum";
 
 export const metadata: Metadata = {
   title: "Komunitas c/ Forum",
@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 
 export const instant = false;
 
-export default function CommunitiesDirectoryPage() {
-  const communities = listForumCommunities();
+export default async function CommunitiesDirectoryPage() {
+  const communities = await listForumCommunities();
 
   return (
     <div className="flex min-h-screen flex-col">

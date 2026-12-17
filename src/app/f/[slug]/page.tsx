@@ -9,12 +9,8 @@ import ForumLeftRail from "@/components/forum/ForumLeftRail";
 import ForumPostCard from "@/components/forum/ForumPostCard";
 import ForumRightRail from "@/components/forum/ForumRightRail";
 import JoinButton from "@/components/forum/JoinButton";
-import {
-  getForumCommunity,
-  listForumCommunities,
-  listForumPosts,
-  type ForumSort,
-} from "@/lib/forum-data";
+import { getForumCommunity, listForumCommunities, listForumPosts } from "@/lib/forum";
+import type { ForumSort } from "@/lib/forum-data";
 
 export const instant = false;
 
@@ -32,7 +28,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const community = getForumCommunity(slug);
+  const community = await getForumCommunity(slug);
   if (!community) return { title: "Komunitas tidak ditemukan" };
   return {
     title: `f/${community.slug} - ${community.name}`,
@@ -48,7 +44,7 @@ export default async function CommunityDetailPage({
   searchParams: Promise<Params>;
 }) {
   const { slug } = await params;
-  const community = getForumCommunity(slug);
+  const community = await getForumCommunity(slug);
   if (!community) notFound();
 
   const sp = await searchParams;
@@ -57,8 +53,8 @@ export default async function CommunityDetailPage({
     sortParam === "top" || sortParam === "discussed" ? sortParam : "latest";
   const page = Math.max(1, Number(typeof sp.page === "string" ? sp.page : "1") || 1);
 
-  const communities = listForumCommunities();
-  const { data: posts, pagination } = listForumPosts({
+  const communities = await listForumCommunities();
+  const { data: posts, pagination } = await listForumPosts({
     community: community.slug,
     sort,
     page,

@@ -2,8 +2,7 @@ import Footer from "@/components/Footer";
 import HomeCanvas from "@/components/HomeCanvas";
 import Navbar from "@/components/Navbar";
 import { getCategories, listAllArticles } from "@/lib/articles";
-// shortcut: memakai data contoh statis sementara hingga src/lib/forum.ts tersedia.
-import { listForumCommunities, listForumPosts } from "@/lib/forum-data";
+import { listForumCommunities, listForumPosts } from "@/lib/forum";
 
 // Data dibaca per permintaan agar jumlah baca dan daftar artikel selalu segar.
 export const instant = false;
@@ -21,8 +20,8 @@ export default async function Home() {
   const previews = featured
     ? articles.map((a) => (a.slug === featured.slug ? a : { ...a, content: "" }))
     : articles;
-  const forumPosts = listForumPosts({ sort: "top", perPage: 3 }).data;
-  const forumCommunities = listForumCommunities();
+  const forumPosts = (await listForumPosts({ sort: "top", perPage: 3 })).data;
+  const forumCommunities = await listForumCommunities();
 
   return (
     <>

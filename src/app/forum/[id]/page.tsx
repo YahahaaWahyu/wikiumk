@@ -9,12 +9,8 @@ import ForumRightRail from "@/components/forum/ForumRightRail";
 import ForumShareButton from "@/components/forum/ForumShareButton";
 import ForumVoteControl from "@/components/forum/ForumVoteControl";
 import { formatDate } from "@/lib/data";
-import {
-  forumCategoryTextClass,
-  getForumCommunity,
-  getForumPost,
-  listForumComments,
-} from "@/lib/forum-data";
+import { forumCategoryTextClass } from "@/lib/forum-data";
+import { getForumCommunity, getForumPost, listForumComments } from "@/lib/forum";
 
 export const instant = false;
 
@@ -24,7 +20,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const post = getForumPost(id);
+  const post = await getForumPost(id);
   if (!post) return { title: "Diskusi tidak ditemukan" };
   return {
     title: `${post.title} - Forum`,
@@ -38,11 +34,11 @@ export default async function ForumDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const post = getForumPost(id);
+  const post = await getForumPost(id);
   if (!post) notFound();
 
-  const community = getForumCommunity(post.communitySlug);
-  const comments = listForumComments(post.id);
+  const community = await getForumCommunity(post.communitySlug);
+  const comments = await listForumComments(post.id);
 
   return (
     <div className="flex min-h-screen flex-col">

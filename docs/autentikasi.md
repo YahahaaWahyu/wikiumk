@@ -59,6 +59,18 @@ Buka [http://localhost:3000](http://localhost:3000).
 
 Endpoint `/api/auth/*` dikelola Better Auth; empat di antaranya (`sign-up/email`, `sign-in/email`, `sign-out`, `get-session`) tercantum di `public/openapi.yaml`. Sisanya tidak didokumentasikan. Sebagian endpoint yang mengubah sesi (misalnya `sign-out`) menolak request tanpa header `Origin` yang cocok dengan `BETTER_AUTH_URL` (403, pengecekan CSRF). Browser mengirimkannya otomatis; saat menguji lewat `curl`, sertakan `-H "Origin: http://localhost:3000"`.
 
+## Profil
+
+Halaman `/profil` mengubah nama lewat endpoint aplikasi `POST /api/profile`, bukan langsung ke Better Auth. Endpoint ini memeriksa sesi lebih dulu, lalu mencocokkan header `Origin` dengan asal permintaan, lalu menolak `name` yang bukan teks atau lebih dari 100 karakter dengan 400. Sesudah sukses, cookie sesi ikut tersalin sehingga nama baru langsung tampil pada Navbar tanpa memuat ulang halaman. Implementasinya membungkus `auth.api.updateUser` dengan validasi tipe di `src/lib/profile-input.ts`.
+
+Bagian sesi dan kata sandi pada halaman yang sama memakai endpoint Better Auth yang sudah ada, yaitu `GET /api/auth/list-sessions`, `POST /api/auth/revoke-session`, dan `POST /api/auth/change-password`. Kontrak lengkapnya tercantum di `public/openapi.yaml`.
+
+Gerbang pengujian profil dijalankan dengan server dev hidup:
+
+```bash
+node scripts/profile-gate.test.mjs
+```
+
 ## Menguji
 
 Lewat browser:
