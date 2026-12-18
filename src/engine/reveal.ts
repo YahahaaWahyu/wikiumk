@@ -70,8 +70,8 @@ function blockTween(el: HTMLElement, isIntro: boolean, paused: boolean) {
     ease: ease.out,
     delay,
     paused,
-    clearProps: kind === "fade" ? undefined : "transform",
-    scrollTrigger: isIntro ? undefined : { trigger: el, start: "top 92%", once: true },
+    ...(kind === "fade" ? {} : { clearProps: "transform" }),
+    ...(isIntro ? {} : { scrollTrigger: { trigger: el, start: "top 92%", once: true } }),
   });
 }
 
