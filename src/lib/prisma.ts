@@ -6,7 +6,14 @@ import { PrismaClient } from "../generated/prisma/client";
 // disimpan di globalThis, dan tiap klien membawa connection pool sendiri.
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
-const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
+const poolMax = Number(process.env.PG_POOL_MAX ?? 50);
+
+const adapter = new PrismaPg({
+  connectionString: process.env.DATABASE_URL,
+  max: Number.isFinite(poolMax) && poolMax > 0 ? poolMax : 50,
+  idleTimeoutMillis: 30_000,
+  connectionTimeoutMillis: 15_000,
+});
 
 export const prisma = globalForPrisma.prisma ?? new PrismaClient({ adapter });
 

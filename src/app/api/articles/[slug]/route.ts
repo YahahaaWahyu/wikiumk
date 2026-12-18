@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import {
   apiError,
@@ -45,6 +46,9 @@ export async function PUT(request: NextRequest, { params }: Params) {
     const { slug } = await params;
     const article = await updateArticle(slug, parsed.value);
     if (!article) return apiError("Artikel tidak ditemukan", 404);
+    revalidateTag("articles", { expire: 0 });
+    revalidateTag("categories", { expire: 0 });
+    revalidateTag(`article-${slug}`, { expire: 0 });
     return NextResponse.json({ success: true, data: article });
   } catch (error) {
     console.error(error);
@@ -60,6 +64,9 @@ export async function DELETE(request: NextRequest, { params }: Params) {
     const { slug } = await params;
     const removed = await deleteArticle(slug);
     if (!removed) return apiError("Artikel tidak ditemukan", 404);
+    revalidateTag("articles", { expire: 0 });
+    revalidateTag("categories", { expire: 0 });
+    revalidateTag(`article-${slug}`, { expire: 0 });
     return NextResponse.json({ success: true, data: { message: "Artikel dihapus" } });
   } catch (error) {
     console.error(error);

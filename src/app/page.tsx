@@ -1,27 +1,31 @@
+import { cacheLife, cacheTag } from "next/cache";
 import Footer from "@/components/Footer";
 import HomeCanvas from "@/components/HomeCanvas";
 import Navbar from "@/components/Navbar";
-import { getCategories, listAllArticles } from "@/lib/articles";
+import { findArticle, getCategories, listArticleSummaries } from "@/lib/articles";
 import { listForumCommunities, listForumPosts } from "@/lib/forum";
 
-// Data dibaca per permintaan agar jumlah baca dan daftar artikel selalu segar.
-export const instant = false;
-
 export default async function Home() {
-  const [articles, categories] = await Promise.all([
-    listAllArticles(),
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("articles", "categories", "forum-posts", "forum-communities");
+
+  const [summaries, categories, forumPostsRes, forumCommunities] = await Promise.all([
+    listArticleSummaries(),
     getCategories(),
+    listForumPosts({ sort: "top", perPage: 3 }),
+    listForumCommunities(),
   ]);
 
   // Hanya artikel unggulan yang butuh isi lengkap untuk kutipan dan estimasi
   // waktu baca. shortcut: sisanya dikosongkan, naikkan lagi kalau ada bagian baru
   // yang menampilkan isi artikel selain kartu unggulan.
-  const featured = [...articles].sort((a, b) => b.readCount - a.readCount)[0];
-  const previews = featured
-    ? articles.map((a) => (a.slug === featured.slug ? a : { ...a, content: "" }))
-    : articles;
-  const forumPosts = (await listForumPosts({ sort: "top", perPage: 3 })).data;
-  const forumCommunities = await listForumCommunities();
+  const featured = [...summaries].sort((a, b) => b.readCount - a.readCount)[0];
+  const featuredDetail = featured ? await findArticle(featured.slug) : null;
+  const previews = summaries.map((a) => ({
+    ...a,
+    content: featured && a.slug === featured.slug ? (featuredDetail?.content ?? "") : "",
+  }));
 
   return (
     <>
@@ -30,7 +34,7 @@ export default async function Home() {
         <HomeCanvas
           articles={previews}
           categories={categories}
-          forumPosts={forumPosts}
+          forumPosts={forumPostsRes.data}
           forumCommunities={forumCommunities}
         />
       </main>

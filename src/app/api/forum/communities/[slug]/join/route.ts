@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { apiError, originOk, requireUser } from "@/lib/api";
 import { toggleForumMembership } from "@/lib/forum";
@@ -16,6 +17,8 @@ export async function POST(
   try {
     const result = await toggleForumMembership(slug, guard.userId);
     if (!result) return apiError("Komunitas tidak ditemukan", 404);
+    revalidateTag("forum-communities", { expire: 0 });
+    revalidateTag(`forum-community-${slug}`, { expire: 0 });
     return NextResponse.json({ success: true, data: result });
   } catch (error) {
     console.error(error);

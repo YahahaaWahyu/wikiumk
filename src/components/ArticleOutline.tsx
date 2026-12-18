@@ -21,10 +21,33 @@ interface OutlineMeta {
   readMinutes: number;
 }
 
-export default function ArticleOutline({ meta }: { meta?: OutlineMeta }) {
+export default function ArticleOutline({
+  slug,
+  meta,
+}: {
+  slug?: string;
+  meta?: OutlineMeta;
+}) {
   const [items, setItems] = useState<HeadingItem[]>([]);
   const [activeId, setActiveId] = useState<string>("");
   const [copied, setCopied] = useState(false);
+  const [readCount, setReadCount] = useState<number | undefined>(meta?.readCount);
+
+  useEffect(() => {
+    if (!slug) return;
+    let active = true;
+    fetch(`/api/articles/${encodeURIComponent(slug)}/read`, { method: "POST" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body: { data?: { readCount?: number } } | null) => {
+        if (active && typeof body?.data?.readCount === "number") {
+          setReadCount(body.data.readCount);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [slug]);
 
   useEffect(() => {
     const prose = document.getElementById("article-prose");
@@ -132,7 +155,7 @@ export default function ArticleOutline({ meta }: { meta?: OutlineMeta }) {
               <div className="flex items-center justify-between gap-2">
                 <dt className="text-muted">Dibaca</dt>
                 <dd className="font-mono text-[12px] tabular-nums text-ink">
-                  {meta.readCount.toLocaleString("id-ID")} kali
+                  {(readCount ?? meta.readCount).toLocaleString("id-ID")} kali
                 </dd>
               </div>
             </dl>

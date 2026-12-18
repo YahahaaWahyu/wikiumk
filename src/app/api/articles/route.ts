@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import {
   apiError,
@@ -51,6 +52,8 @@ export async function POST(request: NextRequest) {
 
   try {
     const article = await createArticle(parsed.value, guard.userId);
+    revalidateTag("articles", { expire: 0 });
+    revalidateTag("categories", { expire: 0 });
     return NextResponse.json({ success: true, data: article }, { status: 201 });
   } catch (error) {
     console.error(error);

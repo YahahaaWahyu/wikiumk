@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { apiError, optionalUserId, originOk, requireUser } from "@/lib/api";
 import { createForumPost, listForumPosts } from "@/lib/forum";
@@ -61,6 +62,9 @@ export async function POST(request: NextRequest) {
         400,
       );
     }
+    revalidateTag("forum-posts", { expire: 0 });
+    revalidateTag("forum-categories", { expire: 0 });
+    revalidateTag("forum-communities", { expire: 0 });
     return NextResponse.json({ success: true, data: created.post }, { status: 201 });
   } catch (error) {
     console.error(error);

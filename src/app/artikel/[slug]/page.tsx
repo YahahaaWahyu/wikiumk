@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { cacheLife, cacheTag } from "next/cache";
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Clock, Eye } from "lucide-react";
@@ -8,47 +10,50 @@ import Footer from "@/components/Footer";
 import KatexLink from "@/components/KatexLink";
 import Navbar from "@/components/Navbar";
 import { mdxComponents } from "@/components/mdx";
-import { findArticle, incrementReadCount } from "@/lib/articles";
+import { findArticle, listArticleSummaries } from "@/lib/articles";
 import { categoryTextClass, formatDate } from "@/lib/data";
 import { mdxOptions } from "@/lib/mdx-options";
 
-// Data dibaca per permintaan agar hitungan pembaca dan pembaruan isi selalu mutakhir.
-export const instant = false;
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const article = await findArticle(slug);
-  if (!article) return { title: "Artikel tidak ditemukan" };
-  const base = article.summary || `Panduan ${article.title} di PojokUMK`;
-  const description =
-    base.length < 55
-      ? `${base} Informasi ${article.category.name} di PojokUMK Universitas Muria Kudus.`.slice(
-          0,
-          160,
-        )
-      : base;
-  return {
-    title: article.title,
-    description,
-    openGraph: { type: "article", url: `/artikel/${slug}` },
-    twitter: { card: "summary_large_image" },
-  };
+export async function generateStaticParams() {
+  try {
+    const articles = await listArticleSummaries();
+    return articles.map((a) => ({ slug: a.slug }));
+  } catch {
+    return [];
+  }
 }
 
-export default async function ArticlePage({
-  params,
+async function CachedArticleProse({
+  slug,
+  content,
+  updatedAt,
 }: {
-  params: Promise<{ slug: string }>;
+  slug: string;
+  content: string;
+  updatedAt: string;
 }) {
-  const { slug } = await params;
-  const article = await findArticle(slug);
-  if (!article) notFound();
+  "use cache";
+  cacheLife("days");
+  cacheTag("articles", `article-${slug}`, `article-prose-${slug}-${updatedAt}`);
 
-  const readCount = (await incrementReadCount(slug)) ?? article.readCount;
+  return (
+    <MDXRemote
+      source={content}
+      components={mdxComponents}
+      options={mdxOptions}
+    />
+  );
+}
+
+async function CachedArticleShell({ slug }: { slug: string }) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("articles", `article-${slug}`);
+
+  const article = await findArticle(slug);
+  if (!article) return null;
+
+  const readCount = article.readCount;
   const wasUpdated = article.updatedAt !== article.createdAt;
   const wordCount = article.content.trim().split(/\s+/).filter(Boolean).length;
   const readMinutes = Math.max(1, Math.ceil(wordCount / 200));
@@ -141,10 +146,10 @@ export default async function ArticlePage({
                 data-delay="0.08"
                 className="max-w-[720px] text-[16px] leading-[1.7] break-words sm:text-[17px]"
               >
-                <MDXRemote
-                  source={article.content}
-                  components={mdxComponents}
-                  options={mdxOptions}
+                <CachedArticleProse
+                  slug={article.slug}
+                  content={article.content}
+                  updatedAt={article.updatedAt}
                 />
               </div>
 
@@ -188,6 +193,7 @@ export default async function ArticlePage({
             </div>
 
             <ArticleOutline
+              slug={article.slug}
               meta={{
                 categoryName: article.category.name,
                 categorySlug: article.category.slug,
@@ -208,5 +214,61 @@ export default async function ArticlePage({
       </main>
       <Footer />
     </>
+  );
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const article = await findArticle(slug);
+  if (!article) return { title: "Artikel tidak ditemukan" };
+  const base = article.summary || `Panduan ${article.title} di PojokUMK`;
+  const description =
+    base.length < 55
+      ? `${base} Informasi ${article.category.name} di PojokUMK Universitas Muria Kudus.`.slice(
+          0,
+          160,
+        )
+      : base;
+  return {
+    title: article.title,
+    description,
+    openGraph: { type: "article", url: `/artikel/${slug}` },
+    twitter: { card: "summary_large_image" },
+  };
+}
+
+async function ResolvedArticle({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const view = await CachedArticleShell({ slug });
+  if (!view) notFound();
+  return view;
+}
+
+export default function ArticlePage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <>
+          <Navbar />
+          <main id="main" tabIndex={-1} className="flex flex-1 flex-col">
+            <div className="mx-auto w-full max-w-[1160px] px-4 pt-8 pb-20 sm:px-6 lg:px-10">
+              <div className="h-6 w-48 rounded bg-chrome" />
+              <div className="mt-6 h-12 max-w-[640px] rounded-xl bg-chrome" />
+            </div>
+          </main>
+          <Footer />
+        </>
+      }
+    >
+      <ResolvedArticle params={params} />
+    </Suspense>
   );
 }

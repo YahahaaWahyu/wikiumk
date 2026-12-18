@@ -19,6 +19,7 @@ export async function requireUser(
 
 // Membaca id pengguna dari sesi bila tersedia tanpa menggagalkan rute baca publik.
 export async function optionalUserId(headers: Headers): Promise<string | undefined> {
+  if (!headers.get("cookie")) return undefined;
   const session = await auth.api.getSession({ headers }).catch(() => null);
   return session?.user.id;
 }

@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { apiError, originOk, requireUser } from "@/lib/api";
 import { voteForumPost } from "@/lib/forum";
@@ -23,6 +24,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   try {
     const result = await voteForumPost(id, guard.userId, parsed.value);
     if (!result) return apiError("Postingan tidak ditemukan", 404);
+    revalidateTag(`forum-post-${id}`, { expire: 0 });
+    revalidateTag("forum-posts", "max");
     return NextResponse.json({ success: true, data: result });
   } catch (error) {
     console.error(error);

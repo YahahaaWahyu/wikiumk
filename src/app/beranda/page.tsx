@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 import { Suspense } from "react";
 import ArticleBrowser from "@/components/ArticleBrowser";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
-import { getCategories, listAllArticles } from "@/lib/articles";
+import { getCategories, listArticleSummaries } from "@/lib/articles";
 
 export const metadata: Metadata = {
   title: "Jelajah Artikel",
@@ -11,12 +12,13 @@ export const metadata: Metadata = {
     "Telusuri pengumuman akademik, panduan tugas akhir, dan agenda organisasi mahasiswa Universitas Muria Kudus.",
 };
 
-// Datanya dibaca per permintaan agar selalu sejalan dengan pembaruan admin.
-export const instant = false;
+async function CachedBerandaContent() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("articles", "categories");
 
-export default async function Beranda() {
   const [articles, categories] = await Promise.all([
-    listAllArticles(),
+    listArticleSummaries(),
     getCategories(),
   ]);
 
@@ -30,6 +32,10 @@ export default async function Beranda() {
     readCount: a.readCount,
   }));
 
+  return <ArticleBrowser articles={cardArticles} categories={categories} />;
+}
+
+export default async function Beranda() {
   return (
     <>
       <Navbar />
@@ -46,7 +52,7 @@ export default async function Beranda() {
             </div>
           }
         >
-          <ArticleBrowser articles={cardArticles} categories={categories} />
+          <CachedBerandaContent />
         </Suspense>
       </main>
       <Footer />

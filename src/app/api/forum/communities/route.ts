@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 import { apiError, optionalUserId, originOk, requireUser } from "@/lib/api";
 import { createForumCommunity, listForumCommunities } from "@/lib/forum";
@@ -33,6 +34,7 @@ export async function POST(request: NextRequest) {
   try {
     const created = await createForumCommunity(parsed.value, guard.userId);
     if (!created.ok) return apiError("Slug komunitas sudah dipakai", 409);
+    revalidateTag("forum-communities", { expire: 0 });
     return NextResponse.json({ success: true, data: created.community }, { status: 201 });
   } catch (error) {
     console.error(error);

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
 import { ArrowRight, BookMarked, Compass, FileCode2 } from "lucide-react";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import { site } from "@/data/site";
-import { getCategories, listAllArticles } from "@/lib/articles";
+import { getCategories, listArticleSummaries } from "@/lib/articles";
 import { categoryDotClass } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -13,12 +14,13 @@ export const metadata: Metadata = {
     "Mengenal PojokUMK sebagai pusat arsip pengetahuan akademik dan informasi kegiatan mahasiswa Universitas Muria Kudus.",
 };
 
-// Angka arsip diambil langsung dari database per permintaan.
-export const instant = false;
-
 export default async function TentangPage() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("articles", "categories");
+
   const [articles, categories] = await Promise.all([
-    listAllArticles(),
+    listArticleSummaries(),
     getCategories(),
   ]);
 

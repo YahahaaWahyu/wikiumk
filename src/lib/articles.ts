@@ -1,6 +1,7 @@
 // Lapisan data artikel di atas Prisma. Halaman server memanggil fungsi baca;
 // route handler API memakai validasi, slug, dan penjaga admin di berkas ini.
 import { cache } from "react";
+import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "./prisma";
 import { auth } from "./auth";
 import { parseArticleInput, type ArticleInput } from "./article-input";
@@ -55,6 +56,10 @@ import { prismaErrorCode } from "./api";
 export { apiError } from "./api";
 
 export async function getCategories(): Promise<Category[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("categories", "articles");
+
   const rows = await prisma.category.findMany({
     orderBy: { name: "asc" },
     include: { _count: { select: { articles: true } } },
@@ -62,13 +67,16 @@ export async function getCategories(): Promise<Category[]> {
   return rows.map((c) => ({ slug: c.slug, name: c.name, articleCount: c._count.articles }));
 }
 
-export async function searchArticles(
-  q?: string,
-  category?: string,
-  page = 1,
-  perPage = PER_PAGE,
+async function searchArticlesCached(
+  term: string,
+  category: string,
+  page: number,
+  perPage: number,
 ) {
-  const term = (q ?? "").trim();
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("articles");
+
   const where = {
     ...(category ? { category: { slug: category } } : {}),
     ...(term
@@ -103,17 +111,74 @@ export async function searchArticles(
   };
 }
 
-// cache supaya halaman dan generateMetadata dalam satu permintaan hanya
-// membaca database sekali.
-export const findArticle = cache(async (slug: string): Promise<ArticleDetail | null> => {
+export async function searchArticles(
+  q?: string,
+  category?: string,
+  page = 1,
+  perPage = PER_PAGE,
+) {
+  return searchArticlesCached((q ?? "").trim(), category ?? "", page, perPage);
+}
+
+async function getCachedArticle(slug: string): Promise<ArticleDetail | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("articles", `article-${slug}`);
+
   const row = await prisma.article.findUnique({ where: { slug }, include: articleInclude });
   return row ? toDetail(row) : null;
+}
+
+// cache supaya halaman dan generateMetadata dalam satu permintaan hanya
+// memanggil lapisan cache satu kali.
+export const findArticle = cache(async (slug: string): Promise<ArticleDetail | null> => {
+  return getCachedArticle(slug);
 });
+
+export type ArticleCardSummary = ArticleSummary & {
+  readCount: number;
+  updatedAt: string;
+};
+
+// Versi ringan tanpa kolom `content` untuk beranda dan daftar jelajah.
+export async function listArticleSummaries(): Promise<ArticleCardSummary[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("articles");
+
+  const rows = await prisma.article.findMany({
+    orderBy: { createdAt: "desc" },
+    select: {
+      slug: true,
+      title: true,
+      summary: true,
+      readCount: true,
+      createdAt: true,
+      updatedAt: true,
+      category: { select: { slug: true, name: true } },
+      author: { select: { name: true } },
+    },
+  });
+  return rows.map((row) => ({
+    slug: row.slug,
+    title: row.title,
+    summary: row.summary,
+    category: row.category,
+    author: row.author,
+    createdAt: row.createdAt.toISOString(),
+    readCount: row.readCount,
+    updatedAt: row.updatedAt.toISOString(),
+  }));
+}
 
 // Seluruh artikel untuk halaman publik yang menyaring dan memaginasi di klien.
 // Shortcut: mengambil semua baris sekaligus; aman untuk arsip kampus kecil,
 // ganti ke kueri berpaginasi bila jumlah artikel melebihi beberapa ratus.
 export async function listAllArticles(): Promise<ArticleDetail[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("articles");
+
   const rows = await prisma.article.findMany({
     orderBy: { createdAt: "desc" },
     include: articleInclude,

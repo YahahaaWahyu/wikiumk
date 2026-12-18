@@ -30,6 +30,14 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  session: {
+    // Simpan cache sesi bertanda tangan di cookie 60 detik supaya endpoint forum
+    // tidak memukul tabel session pada setiap permintaan di puncak trafik.
+    cookieCache: {
+      enabled: true,
+      maxAge: 60,
+    },
+  },
   plugins: [
     admin({
       defaultRole: "USER",
